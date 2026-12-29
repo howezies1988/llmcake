@@ -2,7 +2,9 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import AgentAvatar from './components/AgentAvatar.vue'
 import RoomFurniture from './components/RoomFurniture.vue'
+import StageLighting from './components/StageLighting.vue'
 import StageViewport from './components/StageViewport.vue'
+import TodSwitcher from './components/TodSwitcher.vue'
 import AvatarLibrary from './components/AvatarLibrary.vue'
 import LiveAvatarStage from './components/LiveAvatarStage.vue'
 import ThemedSelect from './components/ThemedSelect.vue'
@@ -36,6 +38,8 @@ import {
 import { overlaysFromManifest } from './assets/gear/catalog.js'
 import { furnitureFitsRoom, previewFurniture, previewRoom, previewStageSrc, stageAvatarStyle } from './domain/rooms.js'
 import { stageFocus } from './domain/stageView.js'
+import { lightsFromLayout, todLabel, visibleStageLights } from './domain/timeOfDay.js'
+import { useTimeOfDay } from './domain/useTimeOfDay.js'
 import { unverifiedCount } from './domain/claims.js'
 import { readQuery, writeQuery } from './domain/query.js'
 import { FALLBACK, sentenceForReason } from './domain/reasons.js'
@@ -196,6 +200,9 @@ const benchFurniture = computed(() => previewFurniture(gearItems.value, previewI
 const benchRoom = computed(() => previewRoom(avatarStage.value, previewItem.value, avatarFurniture.value))
 const benchStageStyle = computed(() => stageAvatarStyle(avatarLayouts.value[benchRoom.value], benchRoom.value, avatarStages.value))
 const benchFocus = computed(() => stageFocus(avatarLayouts.value[benchRoom.value]))
+const { band: todBand, override: todOverride, instant: todInstant, pick: pickTod } = useTimeOfDay()
+const benchLights = computed(() => visibleStageLights(lightsFromLayout(avatarLayouts.value[benchRoom.value]), benchFurniture.value))
+const todCaption = computed(() => todLabel(todBand.value, benchRoom.value, benchLights.value))
 
 const query = ref(readQuery())
 const libraryPage = computed(() => {
@@ -1081,6 +1088,8 @@ onUnmounted(() => {
         <div
           class="bench-avatar-scene"
           :class="{ staged: Boolean(avatarStageSrc), bedroom: benchRoom === 'bedroom', bathroom: benchRoom === 'bathroom', kitchen: benchRoom === 'kitchen', 'living-room': benchRoom === 'living_room' }"
+          :data-tod="avatarStageSrc ? todBand : undefined"
+          :data-tod-instant="avatarStageSrc && todInstant ? '1' : undefined"
           :style="benchStageStyle"
         >
           <StageViewport
@@ -1100,6 +1109,11 @@ onUnmounted(() => {
               :pieces="benchFurniture"
               :room="benchRoom"
             />
+            <StageLighting
+              v-if="avatarStageSrc"
+              :layout="avatarLayouts[benchRoom]"
+              :pieces="benchFurniture"
+            />
             <AgentAvatar
               :anchor-offsets="currentAvatar ? currentAvatar.anchor_offsets : null"
               :animations="currentAvatar ? currentAvatar.animations : null"
@@ -1114,6 +1128,13 @@ onUnmounted(() => {
             />
           </StageViewport>
         </div>
+        <TodSwitcher
+          v-if="avatarStageSrc"
+          :band="todBand"
+          :override="todOverride"
+          :label="todCaption"
+          @pick="pickTod"
+        />
         <label
           v-if="avatarCharacters.length"
           class="avatar-picker"
@@ -1290,6 +1311,8 @@ onUnmounted(() => {
       <div
         class="tryon-dock-scene"
         :class="{ staged: Boolean(avatarStageSrc), bedroom: benchRoom === 'bedroom', bathroom: benchRoom === 'bathroom', kitchen: benchRoom === 'kitchen', 'living-room': benchRoom === 'living_room' }"
+        :data-tod="avatarStageSrc ? todBand : undefined"
+        :data-tod-instant="avatarStageSrc && todInstant ? '1' : undefined"
         :style="benchStageStyle"
       >
         <StageViewport
@@ -1308,6 +1331,11 @@ onUnmounted(() => {
           <RoomFurniture
             :pieces="benchFurniture"
             :room="benchRoom"
+          />
+          <StageLighting
+            v-if="avatarStageSrc"
+            :layout="avatarLayouts[benchRoom]"
+            :pieces="benchFurniture"
           />
           <AgentAvatar
             :anchor-offsets="currentAvatar ? currentAvatar.anchor_offsets : null"

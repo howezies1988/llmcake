@@ -977,3 +977,190 @@
     transform: translateX(-50%);
   }
 }
+
+.avatar-stage.staged {
+  isolation: isolate;
+}
+
+.stage-tod-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.avatar-stage.living-room .stage-tod-layer,
+.avatar-stage.kitchen .stage-tod-layer {
+  z-index: 1;
+}
+
+.stage-tod-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background: var(--tod-scrim, transparent);
+  transition: background 3s steps(6, jump-none);
+}
+
+.stage-tod-halo {
+  --halo-core: rgb(255 224 154 / 82%);
+  --halo-mid: rgb(240 180 74 / 52%);
+  --halo-edge: rgb(200 120 40 / 24%);
+  position: absolute;
+  left: var(--light-x, 50%);
+  top: var(--light-y, 50%);
+  width: calc(var(--light-r, 12%) * 2);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+  image-rendering: pixelated;
+  opacity: var(--tod-halo-opacity, 0);
+  border-radius: 50%;
+  overflow: hidden;
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255 236 180 / 10%) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(90deg, rgb(31 27 24 / 8%) 0 2px, transparent 2px 4px),
+    radial-gradient(
+      circle closest-side,
+      var(--halo-core) 0 16%,
+      var(--halo-core) 16% 18%,
+      var(--halo-mid) 18% 36%,
+      var(--halo-mid) 36% 38%,
+      var(--halo-edge) 38% 56%,
+      var(--halo-edge) 56% 58%,
+      transparent 58% 100%
+    );
+  background-size: 4px 4px, 4px 4px, 100% 100%;
+  transition: opacity 3s steps(6, jump-none);
+}
+
+.stage-tod-halo[data-kind="hearth"] {
+  --halo-core: rgb(255 176 96 / 84%);
+  --halo-mid: rgb(232 120 56 / 50%);
+  --halo-edge: rgb(168 72 32 / 22%);
+}
+
+.stage-tod-halo[data-kind="string"] {
+  --halo-core: rgb(255 231 168 / 68%);
+  --halo-mid: rgb(242 196 92 / 38%);
+  --halo-edge: rgb(212 160 58 / 16%);
+}
+
+.stage-tod-halo[data-kind="lamp"],
+.stage-tod-halo[data-kind="hearth"] {
+  animation: stage-lamp-flicker 1.2s steps(2, jump-none) infinite;
+}
+
+[data-tod="morning"] {
+  --tod-scrim: rgb(255 198 130 / 14%);
+  --tod-halo-opacity: 0.34;
+}
+
+[data-tod="day"] {
+  --tod-scrim: rgb(210 220 230 / 2%);
+  --tod-halo-opacity: 0.1;
+}
+
+[data-tod="evening"] {
+  --tod-scrim: rgb(168 92 48 / 24%);
+  --tod-halo-opacity: 0.58;
+}
+
+[data-tod="night"] {
+  --tod-scrim: rgb(36 22 58 / 42%);
+  --tod-halo-opacity: 0.66;
+}
+
+[data-tod-instant] .stage-tod-scrim,
+[data-tod-instant] .stage-tod-halo {
+  transition: none;
+}
+
+@keyframes stage-lamp-flicker {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(0.82);
+  }
+}
+
+.tod-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem 0.7rem;
+  margin: 0.55rem auto 0.85rem;
+}
+
+.tod-switcher-label {
+  margin: 0;
+  font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Trebuchet MS", system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.tod-switcher-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.tod-switcher-auto,
+.tod-switcher-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  min-height: 1.55rem;
+  padding: 0.12rem 0.38rem;
+  border: 2px solid #1f1b18;
+  border-radius: 0;
+  background: #fff8ee;
+  color: #1f1b18;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 2px 2px 0 #1f1b18;
+  cursor: pointer;
+}
+
+.tod-switcher-auto[aria-pressed="true"],
+.tod-switcher-dot[aria-pressed="true"] {
+  background: #ffc82c;
+}
+
+.tod-switcher-pip {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 2px solid #1f1b18;
+  background: #c8b8a0;
+}
+
+.tod-switcher-dot[data-tod-dot="morning"] .tod-switcher-pip { background: #ffc682; }
+.tod-switcher-dot[data-tod-dot="day"] .tod-switcher-pip { background: #d2dce6; }
+.tod-switcher-dot[data-tod-dot="evening"] .tod-switcher-pip { background: #a85c30; }
+.tod-switcher-dot[data-tod-dot="night"] .tod-switcher-pip { background: #24163a; }
+
+.tod-switcher-auto:focus-visible,
+.tod-switcher-dot:focus-visible {
+  outline: 3px solid #2ec4ff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-tod-halo {
+    animation: none !important;
+  }
+
+  .stage-tod-scrim,
+  .stage-tod-halo {
+    transition: none;
+  }
+}

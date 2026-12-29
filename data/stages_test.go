@@ -119,6 +119,20 @@ func TestStagesEmbedded(t *testing.T) {
 	if !ok || kitchen.Datums.FloorY != 0.395 || kitchen.Avatar.Left != 70 || kitchen.Avatar.BottomY != 80 {
 		t.Fatalf("kitchen layout %+v", kitchen)
 	}
+	if len(layout.Lights) != 2 || layout.Lights[0].ID != "fireplace" || layout.Lights[0].Kind != "hearth" || layout.Lights[0].X != 23.3 {
+		t.Fatalf("living room lights %+v", layout.Lights)
+	}
+	if len(kitchen.Lights) != 1 || kitchen.Lights[0].ID != "stove-oven" || kitchen.Lights[0].Kind != "hearth" {
+		t.Fatalf("kitchen lights %+v", kitchen.Lights)
+	}
+	bedroom, ok := StageLayoutFor("bedroom")
+	if !ok || bedroom.Avatar.Left != 50 || len(bedroom.Lights) != 3 || bedroom.Lights[1].ID != "lamp-left" || bedroom.Lights[2].Kind != "lamp" {
+		t.Fatalf("bedroom layout %+v", bedroom)
+	}
+	bathroom, ok := StageLayoutFor("bathroom")
+	if !ok || bathroom.Avatar.Left != 50 || len(bathroom.Lights) != 1 || bathroom.Lights[0].ID != "vanity-sink" {
+		t.Fatalf("bathroom layout %+v", bathroom)
+	}
 	exclusive := ExclusiveFurniture("kitchen")
 	wantExclusive := map[string]bool{"refrigerator": true, "sink-cabinet": true, "stove-oven": true, "dining-table-kitchen": true}
 	for _, id := range exclusive {

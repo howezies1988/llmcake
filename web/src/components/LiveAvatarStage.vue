@@ -2,11 +2,15 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import AgentAvatar from './AgentAvatar.vue'
 import RoomFurniture from './RoomFurniture.vue'
+import StageLighting from './StageLighting.vue'
 import StageViewport from './StageViewport.vue'
+import TodSwitcher from './TodSwitcher.vue'
 import ThemedSelect from './ThemedSelect.vue'
 import { equippedIdsFromState, overlaysFromState } from '../assets/gear/catalog.js'
 import { furnitureForRoom, stageAvatarStyle } from '../domain/rooms.js'
 import { stageFocus } from '../domain/stageView.js'
+import { lightsFromLayout, todLabel, visibleStageLights } from '../domain/timeOfDay.js'
+import { useTimeOfDay } from '../domain/useTimeOfDay.js'
 import { getAvatarOptions, getAvatarState, patchAvatar, postGear } from '../adapters/api.js'
 
 const state = ref(null)
@@ -110,6 +114,9 @@ const furniture = computed(() => {
 })
 const stageStyle = computed(() => stageAvatarStyle(state.value && state.value.stage_layout, state.value && state.value.stage, stages.value))
 const focus = computed(() => stageFocus(state.value && state.value.stage_layout))
+const { band: todBand, override: todOverride, instant: todInstant, pick: pickTod } = useTimeOfDay()
+const stageLights = computed(() => visibleStageLights(lightsFromLayout(state.value && state.value.stage_layout), furniture.value))
+const todCaption = computed(() => todLabel(todBand.value, state.value && state.value.stage, stageLights.value))
 const equippedIds = computed(() => equippedIdsFromState(state.value && state.value.equipped_items))
 const gearItems = computed(() => overlaysFromState(state.value && state.value.equipped_items))
 const treatIds = computed(() => treats.value.map((row) => row.id))
@@ -460,6 +467,8 @@ onUnmounted(() => {
       <div
         class="live-avatar-scene"
         :class="{ bedroom: state.stage === 'bedroom', bathroom: state.stage === 'bathroom', kitchen: state.stage === 'kitchen', 'living-room': state.stage === 'living_room' }"
+        :data-tod="stageSrc ? todBand : undefined"
+        :data-tod-instant="stageSrc && todInstant ? '1' : undefined"
         :style="stageStyle"
       >
         <StageViewport
@@ -479,6 +488,11 @@ onUnmounted(() => {
             :pieces="furniture"
             :room="state.stage"
           />
+          <StageLighting
+            v-if="stageSrc"
+            :layout="state.stage_layout"
+            :pieces="furniture"
+          />
           <AgentAvatar
             :anchor-offsets="state.anchor_offsets"
             :animations="state.animations"
@@ -497,6 +511,13 @@ onUnmounted(() => {
           />
         </StageViewport>
       </div>
+      <TodSwitcher
+        v-if="stageSrc"
+        :band="todBand"
+        :override="todOverride"
+        :label="todCaption"
+        @pick="pickTod"
+      />
       <p class="live-avatar-name">
         {{ state.character.display_name }}
       </p>

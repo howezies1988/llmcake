@@ -1262,6 +1262,21 @@ components:
               type: number
             bottom_y:
               type: number
+        lights:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              x:
+                type: number
+              y:
+                type: number
+              radius:
+                type: number
+              kind:
+                type: string
     Furniture:
       type: object
       properties:

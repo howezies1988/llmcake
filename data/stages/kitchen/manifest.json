@@ -28,5 +28,8 @@
     {"id": "chair-front", "left": 24.5, "top": 70.0, "width": 6.0, "height": 16.0, "bottom_y": 86.0, "anchor": "bottom", "z": 1},
     {"id": "plant-grey-pot", "left": 93.5, "top": 48.5, "width": 6.0, "height": 14.0, "bottom_y": 62.5, "anchor": "bottom", "z": 0},
     {"id": "fridge-white", "left": 0.0, "top": 70.5, "width": 5.0, "height": 29.5, "bottom_y": 100.0, "anchor": "bottom", "z": 1}
+  ],
+  "lights": [
+    {"id": "stove-oven", "x": 71.8, "y": 38.0, "radius": 14.0, "kind": "hearth"}
   ]
 }

@@ -11,6 +11,13 @@ export type StageLayout = {
     left?: number;
     bottom_y?: number;
   };
+  lights?: {
+    id?: string;
+    x: number;
+    y: number;
+    radius: number;
+    kind: string;
+  }[];
 };
 
 export function furnitureFitsRoom(row: FurniturePiece | undefined, room: string): boolean {

@@ -20,5 +20,10 @@
     {"id": "lamp-right", "left": 59.8, "top": 16.5, "width": 3.9, "height": 11.0, "bottom_y": 27.5, "anchor": "bottom", "z": 0},
     {"id": "dresser", "left": 73.5, "top": 18.5, "width": 24.0, "height": 26.5, "bottom_y": 45.0, "anchor": "bottom", "z": 0},
     {"id": "rug-center", "left": 40.2, "top": 46.5, "width": 19.4, "height": 27.0, "bottom_y": 73.5, "anchor": "bottom", "z": -1}
+  ],
+  "lights": [
+    {"id": "string-lights", "x": 50.0, "y": 10.0, "radius": 16.0, "kind": "string"},
+    {"id": "lamp-left", "x": 38.2, "y": 18.5, "radius": 11.0, "kind": "lamp"},
+    {"id": "lamp-right", "x": 61.8, "y": 18.5, "radius": 11.0, "kind": "lamp"}
   ]
 }

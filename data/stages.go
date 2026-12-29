@@ -224,10 +224,20 @@ func loadStages() {
 	})
 }
 
-// StageLayout is the plate datums and default avatar stand for one room.
+// StageLight is one CSS halo anchor on a room plate, in percent of the plate.
+type StageLight struct {
+	ID     string  `json:"id,omitempty"`
+	X      float64 `json:"x"`
+	Y      float64 `json:"y"`
+	Radius float64 `json:"radius"`
+	Kind   string  `json:"kind"`
+}
+
+// StageLayout is the plate datums, default avatar stand, and light anchors for one room.
 type StageLayout struct {
-	Datums StageDatums `json:"datums"`
-	Avatar StageAvatar `json:"avatar"`
+	Datums StageDatums  `json:"datums"`
+	Avatar StageAvatar  `json:"avatar"`
+	Lights []StageLight `json:"lights,omitempty"`
 }
 
 // StageDatums are normalized plate seams, 0 at the top of the inner frame.
@@ -266,6 +276,74 @@ type livingRoomDoc struct {
 		Anchor  string  `json:"anchor"`
 		Z       int     `json:"z"`
 	} `json:"objects"`
+	Lights []StageLight `json:"lights"`
+}
+
+func roomLayoutFromDoc(doc livingRoomDoc) StageLayout {
+	return StageLayout{
+		Datums: StageDatums{
+			WallTopY:     doc.Datums.WallTopY,
+			WainscotTopY: doc.Datums.WainscotTopY,
+			FloorY:       doc.Datums.FloorY,
+			FloorBottomY: doc.Datums.FloorBottomY,
+		},
+		Avatar: StageAvatar{Left: doc.Avatar.Left, BottomY: doc.Avatar.BottomY},
+		Lights: append([]StageLight(nil), doc.Lights...),
+	}
+}
+
+func validateRoomLights(room string, lights []StageLight, furn map[string]Furniture) error {
+	if len(lights) == 0 {
+		return fmt.Errorf("data: %s lights", room)
+	}
+	seen := map[string]bool{}
+	for _, light := range lights {
+		if light.Kind != "hearth" && light.Kind != "lamp" && light.Kind != "string" {
+			return fmt.Errorf("data: %s light kind %q", room, light.Kind)
+		}
+		if light.X < 0 || light.X > 100 || light.Y < 0 || light.Y > 100 {
+			return fmt.Errorf("data: %s light position %q", room, light.ID)
+		}
+		if light.Radius <= 0 || light.Radius > 40 {
+			return fmt.Errorf("data: %s light radius %q", room, light.ID)
+		}
+		if light.ID == "" {
+			continue
+		}
+		if seen[light.ID] {
+			return fmt.Errorf("data: %s duplicate light %q", room, light.ID)
+		}
+		seen[light.ID] = true
+		it, ok := furn[light.ID]
+		if !ok {
+			return fmt.Errorf("data: %s light %q", room, light.ID)
+		}
+		allowed := false
+		for _, id := range it.Rooms {
+			if id == room {
+				allowed = true
+				break
+			}
+		}
+		if !allowed {
+			return fmt.Errorf("data: %s light room %q", room, light.ID)
+		}
+	}
+	return nil
+}
+
+func storeRoomLayout(room string, doc livingRoomDoc, furn map[string]Furniture) error {
+	if err := validateRoomLights(room, doc.Lights, furn); err != nil {
+		return err
+	}
+	if doc.Avatar.Left <= 0 || doc.Avatar.Left > 100 || doc.Avatar.BottomY <= 0 || doc.Avatar.BottomY > 100 {
+		return fmt.Errorf("data: %s avatar", room)
+	}
+	if stageLayouts == nil {
+		stageLayouts = map[string]StageLayout{}
+	}
+	stageLayouts[room] = roomLayoutFromDoc(doc)
+	return nil
 }
 
 func loadLivingRoomSlots(furn map[string]Furniture) (map[string]map[string]FurnitureSlot, error) {
@@ -286,16 +364,11 @@ func loadLivingRoomSlots(furn map[string]Furniture) (map[string]map[string]Furni
 	if doc.Avatar.Left <= 0 || doc.Avatar.Left > 100 || doc.Avatar.BottomY <= 0 || doc.Avatar.BottomY > 100 {
 		return nil, fmt.Errorf("data: living room avatar")
 	}
+	if err := validateRoomLights("living_room", doc.Lights, furn); err != nil {
+		return nil, err
+	}
 	stageLayouts = map[string]StageLayout{
-		"living_room": {
-			Datums: StageDatums{
-				WallTopY:     doc.Datums.WallTopY,
-				WainscotTopY: doc.Datums.WainscotTopY,
-				FloorY:       doc.Datums.FloorY,
-				FloorBottomY: doc.Datums.FloorBottomY,
-			},
-			Avatar: StageAvatar{Left: doc.Avatar.Left, BottomY: doc.Avatar.BottomY},
-		},
+		"living_room": roomLayoutFromDoc(doc),
 	}
 	out := map[string]map[string]FurnitureSlot{}
 	for _, obj := range doc.Objects {
@@ -347,6 +420,9 @@ func loadBedroomSlots(furn map[string]Furniture, out map[string]map[string]Furni
 	if doc.ID != "bedroom" || len(doc.Objects) == 0 {
 		return fmt.Errorf("data: bedroom manifest header")
 	}
+	if err := storeRoomLayout("bedroom", doc, furn); err != nil {
+		return err
+	}
 	for _, obj := range doc.Objects {
 		it, ok := furn[obj.ID]
 		if !ok {
@@ -395,6 +471,9 @@ func loadBathroomSlots(furn map[string]Furniture, out map[string]map[string]Furn
 	}
 	if doc.ID != "bathroom" || len(doc.Objects) == 0 {
 		return fmt.Errorf("data: bathroom manifest header")
+	}
+	if err := storeRoomLayout("bathroom", doc, furn); err != nil {
+		return err
 	}
 	for _, obj := range doc.Objects {
 		it, ok := furn[obj.ID]
@@ -451,16 +530,8 @@ func loadKitchenSlots(furn map[string]Furniture, out map[string]map[string]Furni
 	if doc.Avatar.Left <= 0 || doc.Avatar.Left > 100 || doc.Avatar.BottomY <= 0 || doc.Avatar.BottomY > 100 {
 		return fmt.Errorf("data: kitchen avatar")
 	}
-	if stageLayouts == nil {
-		stageLayouts = map[string]StageLayout{}
-	}
-	stageLayouts["kitchen"] = StageLayout{
-		Datums: StageDatums{
-			WallTopY:     doc.Datums.WallTopY,
-			FloorY:       doc.Datums.FloorY,
-			FloorBottomY: doc.Datums.FloorBottomY,
-		},
-		Avatar: StageAvatar{Left: doc.Avatar.Left, BottomY: doc.Avatar.BottomY},
+	if err := storeRoomLayout("kitchen", doc, furn); err != nil {
+		return err
 	}
 	for _, obj := range doc.Objects {
 		it, ok := furn[obj.ID]
@@ -507,6 +578,7 @@ func StageLayouts() (map[string]StageLayout, error) {
 	}
 	out := make(map[string]StageLayout, len(stageLayouts))
 	for id, layout := range stageLayouts {
+		layout.Lights = append([]StageLight(nil), layout.Lights...)
 		out[id] = layout
 	}
 	return out, nil
@@ -519,7 +591,11 @@ func StageLayoutFor(id string) (StageLayout, bool) {
 		return StageLayout{}, false
 	}
 	layout, ok := stageLayouts[id]
-	return layout, ok
+	if !ok {
+		return StageLayout{}, false
+	}
+	layout.Lights = append([]StageLight(nil), layout.Lights...)
+	return layout, true
 }
 
 // StageCatalog returns the baked room plates.
