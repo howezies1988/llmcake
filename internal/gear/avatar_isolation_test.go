@@ -52,9 +52,9 @@ func TestOtherBotGearAndAvatarChangesPreserveCharacterAndStage(t *testing.T) {
 		name string
 		run  func()
 	}{
-		{"purchase", func() { gearAction(b, "ball-cap", false) }},
-		{"equip", func() { gearAction(b, "ball-cap", true) }},
-		{"unequip", func() { gearAction(b, "ball-cap", false) }},
+		{"purchase", func() { gearAction(b, "baseball-cap", false) }},
+		{"equip", func() { gearAction(b, "baseball-cap", true) }},
+		{"unequip", func() { gearAction(b, "baseball-cap", false) }},
 		{"buy room", func() { gearAction(b, "kitchen", true) }},
 		{"avatar patch", func() { patch(b, AvatarPatch{Character: regPtr(chars[1])}) }},
 		{"room patch", func() { patch(b, AvatarPatch{Stage: regPtr("none")}) }},
@@ -83,7 +83,7 @@ func TestSavedAvatarWithInvalidPartKeepsCharacter(t *testing.T) {
 		check  func(Avatar) bool
 	}{
 		{"unknown item", func(av *Avatar) { av.EquippedItems.HeldProp = "not-a-real-item" }, func(av Avatar) bool { return av.EquippedItems.HeldProp == "" }},
-		{"wrong slot", func(av *Avatar) { av.EquippedItems.Clothing = "ball-cap" }, func(av Avatar) bool { return av.EquippedItems.Clothing == "" }},
+		{"wrong slot", func(av *Avatar) { av.EquippedItems.Clothing = "baseball-cap" }, func(av Avatar) bool { return av.EquippedItems.Clothing == "" }},
 		{"invalid color", func(av *Avatar) { av.ProfileConfig.BG = "#000000" }, func(av Avatar) bool { return av.ProfileConfig.BG == defaultProfile().BG }},
 		{"invalid seed", func(av *Avatar) { av.Seed = "NOT VALID!" }, func(av Avatar) bool { return seedPattern.MatchString(av.Seed) }},
 		{"invalid style", func(av *Avatar) { av.Style = "retired-style" }, func(av Avatar) bool { return av.Style == AvatarStyle }},
@@ -93,7 +93,7 @@ func TestSavedAvatarWithInvalidPartKeepsCharacter(t *testing.T) {
 			home := t.TempDir()
 			ctx := context.Background()
 			bot := "bot-a"
-			for _, id := range []string{"ball-cap", "living_room"} {
+			for _, id := range []string{"baseball-cap", "living_room"} {
 				if _, err := ApplyForBot(ctx, home, bot, id, true, 1000); err != nil {
 					t.Fatal(err)
 				}
@@ -139,7 +139,7 @@ func TestSavedAvatarWithInvalidPartKeepsCharacter(t *testing.T) {
 				t.Fatal("partially invalid avatar was discarded")
 			}
 			got := *st.Avatar
-			if got.Character != chosen || got.Stage != "living_room" || got.ProfileConfig.Skin != skin || got.EquippedItems.Hair != "ball-cap" {
+			if got.Character != chosen || got.Stage != "living_room" || got.ProfileConfig.Skin != skin || got.EquippedItems.Hair != "baseball-cap" {
 				t.Fatalf("valid fields lost: %+v", got)
 			}
 			if !tc.check(got) {
@@ -217,13 +217,13 @@ func TestConcurrentAvatarPatchesDoNotClobber(t *testing.T) {
 
 func TestRenamedGearMatchesCatalogAndManifest(t *testing.T) {
 	want := map[string]string{
-		"chef-hat":     "Snowflake Beanie",
-		"bucket-hat":   "Cowboy Hat",
-		"visor":        "Rainbow Cap",
-		"bandana":      "Candy Stripe Top Hat",
-		"beret":        "Elf Hat",
-		"heart-frames": "Heart Frames",
-		"hat_santa":    "Rainbow Pom Beanie",
+		"snowflake-beanie":     "Snowflake Beanie",
+		"cowboy-hat":           "Cowboy Hat",
+		"rainbow-cap":          "Rainbow Cap",
+		"candy-stripe-top-hat": "Candy Stripe Top Hat",
+		"elf-hat":              "Elf Hat",
+		"heart-frames":         "Heart Frames",
+		"rainbow-pom-beanie":   "Rainbow Pom Beanie",
 	}
 	raw, err := os.ReadFile(filepath.Join("..", "..", "data", "gear", "manifest.json"))
 	if err != nil {

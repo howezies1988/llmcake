@@ -31,7 +31,7 @@ func TestGearCatalogHasNoOwnership(t *testing.T) {
 	if bytes.Contains(body, []byte(`"owned"`)) || bytes.Contains(body, []byte(`"equipped"`)) {
 		t.Fatalf("catalog leaked ownership: %s", body)
 	}
-	if !bytes.Contains(body, []byte(`"slot_items"`)) || !bytes.Contains(body, []byte(`"ball-cap"`)) {
+	if !bytes.Contains(body, []byte(`"slot_items"`)) || !bytes.Contains(body, []byte(`"baseball-cap"`)) {
 		t.Fatalf("catalog missing items: %s", body)
 	}
 }
@@ -63,7 +63,7 @@ func TestAvatarOptionsOmitUnowned(t *testing.T) {
 	if err := json.NewDecoder(resp.Body).Decode(&opt); err != nil {
 		t.Fatal(err)
 	}
-	if len(opt.Items["hair"]) != 1 || opt.Items["hair"][0] != "ball-cap" {
+	if len(opt.Items["hair"]) != 1 || opt.Items["hair"][0] != "baseball-cap" {
 		t.Fatalf("%+v", opt.Items)
 	}
 	if len(opt.Items["bottoms"]) != 0 {
@@ -407,7 +407,7 @@ func TestAvatarStateAndSpritePNG(t *testing.T) {
 	}
 	afterGear.Body.Close()
 	chip := worn.EquippedItems["hair"]
-	if chip.SKU != "ball-cap" || chip.Slot != "hair" || chip.Label == "" || chip.ID != "ball-cap" {
+	if chip.SKU != "baseball-cap" || chip.Slot != "hair" || chip.Label == "" || chip.ID != "baseball-cap" {
 		t.Fatalf("equipped %+v", worn.EquippedItems)
 	}
 }
@@ -588,7 +588,7 @@ func TestAvatarSVGHeadersAndPatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	optResp.Body.Close()
-	opt.Avatar.EquippedItems.Hair = "ball-cap"
+	opt.Avatar.EquippedItems.Hair = "baseball-cap"
 	payload, err := json.Marshal(opt.Avatar)
 	if err != nil {
 		t.Fatal(err)
@@ -786,7 +786,7 @@ func TestGearAndTreatPurchasesRespectExpansionSpend(t *testing.T) {
 
 	// Chef Hat costs 6. Lifetime (8) would cover it, the real wallet (2) cannot.
 	if code := post("/v1/gear/chef-hat", `{"equip":true}`); code != http.StatusUnprocessableEntity {
-		t.Fatalf("chef-hat purchase with wallet 2: status %d, want 422", code)
+		t.Fatalf("snowflake-beanie purchase with wallet 2: status %d, want 422", code)
 	}
 	// Desk Rent costs 2 and fits the wallet exactly.
 	if code := post("/v1/gear/treat", `{"treat_id":"studio-tab"}`); code != http.StatusCreated {
@@ -799,8 +799,8 @@ func TestGearAndTreatPurchasesRespectExpansionSpend(t *testing.T) {
 	if code := post("/v1/gear/treat", `{"treat_id":"frosting-refill"}`); code != http.StatusPaymentRequired {
 		t.Fatalf("frosting-refill treat with wallet 0: status %d, want 402", code)
 	}
-	if code := post("/v1/gear/buy", `{"item_id":"ball-cap"}`); code != http.StatusUnprocessableEntity {
-		t.Fatalf("ball-cap purchase with wallet 0: status %d, want 422", code)
+	if code := post("/v1/gear/buy", `{"item_id":"baseball-cap"}`); code != http.StatusUnprocessableEntity {
+		t.Fatalf("baseball-cap purchase with wallet 0: status %d, want 422", code)
 	}
 	if got := balance(); got != 0 {
 		t.Fatalf("wallet after rejected purchases = %d, want 0", got)
@@ -821,7 +821,7 @@ func TestAvatarStateEquippedItemsFollowGearState(t *testing.T) {
 	ts := httptest.NewServer(New(eng, "", nil).Handler())
 	defer ts.Close()
 
-	for _, id := range []string{"coffee_mediumroast", "chef-hat"} {
+	for _, id := range []string{"medium-roast", "snowflake-beanie"} {
 		resp, err := http.Post(ts.URL+"/v1/gear/"+id, "application/json", bytes.NewReader([]byte(`{"equip":true}`)))
 		if err != nil {
 			t.Fatal(err)
@@ -838,7 +838,7 @@ func TestAvatarStateEquippedItemsFollowGearState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !st.Equipped["coffee_mediumroast"] || !st.Equipped["chef-hat"] {
+	if !st.Equipped["medium-roast"] || !st.Equipped["snowflake-beanie"] {
 		t.Fatalf("gear state should keep hat and held prop equipped: %+v", st.Equipped)
 	}
 	av := gear.ResolveAvatar(home, st)
@@ -863,7 +863,7 @@ func TestAvatarStateEquippedItemsFollowGearState(t *testing.T) {
 	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]string{"held_prop": "coffee_mediumroast", "hair": "chef-hat"}
+	want := map[string]string{"held_prop": "medium-roast", "hair": "snowflake-beanie"}
 	for slot, id := range want {
 		chip := got.EquippedItems[slot]
 		if chip.ID != id || chip.SKU != id || chip.Label == "" {

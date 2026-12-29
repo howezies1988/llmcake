@@ -7,14 +7,14 @@
       "room_affinity": "kitchen",
       "require": {
         "hat": [
-          "crown-crumb"
+          "crown"
         ],
         "hand": [
-          "cake_cheese",
-          "cake_chocolate",
-          "cake_matcha",
-          "cake_redvelvet",
-          "cake_strawberry"
+          "cheesecake",
+          "chocolate-cake",
+          "matcha-cake",
+          "red-velvet-cake",
+          "strawberry-cake"
         ],
         "eyewear": [
           "gold-monocle"
@@ -36,28 +36,28 @@
       "room_affinity": "kitchen",
       "require": {
         "hat": [
-          "ball-cap"
+          "baseball-cap"
         ],
         "hand": [
-          "coffee_darkroast",
-          "coffee_espresso",
-          "coffee_foam",
-          "coffee_lightroast",
-          "coffee_mediumroast",
-          "coffee_mocha",
-          "soda_cola",
-          "soda_orange",
-          "soda_dark",
-          "soda_lemonlime",
-          "eggs_brown",
-          "eggs_fried",
-          "eggs_overeasy",
-          "eggs_scrambled",
-          "eggs_softboiled",
-          "eggs_white"
+          "dark-roast",
+          "espresso-coffee",
+          "foam-coffee",
+          "light-roast",
+          "medium-roast",
+          "mocha",
+          "cola",
+          "orange-soda",
+          "dark-cola",
+          "lemon-lime-soda",
+          "brown-egg",
+          "fried-egg",
+          "over-easy-eggs",
+          "scrambled-eggs",
+          "soft-boiled-egg",
+          "white-egg"
         ],
         "eyewear": [
-          "aviators"
+          "diner-aviators"
         ]
       },
       "reward": {
@@ -76,23 +76,23 @@
       "room_affinity": "bedroom",
       "require": {
         "hat": [
-          "chef-hat"
+          "snowflake-beanie"
         ],
         "hand": [
-          "coffee_greentea",
-          "coffee_tea",
-          "boba_coffee",
-          "boba_mango",
-          "boba_matcha",
-          "boba_milktea",
-          "boba_strawberry",
-          "boba_taro",
-          "boba_thai",
-          "onigiri_1",
-          "onigiri_2",
-          "onigiri_3",
-          "onigiri_4",
-          "onigiri_5"
+          "green-tea",
+          "tea",
+          "coffee-boba",
+          "mango-boba",
+          "matcha-boba",
+          "milk-tea-boba",
+          "strawberry-boba",
+          "taro-boba",
+          "thai-tea-boba",
+          "onigiri",
+          "salmon-onigiri",
+          "ume-onigiri",
+          "yaki-onigiri",
+          "nori-onigiri"
         ],
         "eyewear": [
           "round-glasses"
@@ -114,21 +114,21 @@
       "room_affinity": "living_room",
       "require": {
         "hat": [
-          "visor"
+          "rainbow-cap"
         ],
         "hand": [
-          "soda_cola",
-          "soda_orange",
-          "soda_dark",
-          "soda_lemonlime",
-          "popsicle_blue",
-          "popsicle_green",
-          "popsicle_pink",
-          "popsicle_red",
-          "popsicle_yellow"
+          "cola",
+          "orange-soda",
+          "dark-cola",
+          "lemon-lime-soda",
+          "blue-popsicle",
+          "green-popsicle",
+          "pink-popsicle",
+          "red-popsicle",
+          "yellow-popsicle"
         ],
         "eyewear": [
-          "visor-tint"
+          "arcade-visor-lens"
         ]
       },
       "reward": {
@@ -147,17 +147,17 @@
       "room_affinity": "living_room",
       "require": {
         "hat": [
-          "party-cone"
+          "rainbow-hat"
         ],
         "hand": [
-          "icecream_1scoop",
-          "icecream_2scoops",
-          "icecream_3scoops",
-          "popsicle_blue",
-          "popsicle_green",
-          "popsicle_pink",
-          "popsicle_red",
-          "popsicle_yellow"
+          "ice-cream",
+          "double-scoop",
+          "triple-scoop",
+          "blue-popsicle",
+          "green-popsicle",
+          "pink-popsicle",
+          "red-popsicle",
+          "yellow-popsicle"
         ],
         "eyewear": [
           "heart-frames"
@@ -179,23 +179,23 @@
       "room_affinity": "bedroom",
       "require": {
         "hat": [
-          "hat_santa"
+          "rainbow-pom-beanie"
         ],
         "hand": [
-          "soymilk_almond",
-          "soymilk_banana",
-          "soymilk_choco",
-          "soymilk_chocomint",
-          "soymilk_coffee",
-          "soymilk_mango",
-          "soymilk_match",
-          "soymilk_peach",
-          "soymilk_soy",
-          "soymilk_strawberry",
-          "coffee_milkjug"
+          "almond-milk",
+          "banana-milk",
+          "chocolate-soy-milk",
+          "chocomint-soy-milk",
+          "coffee-milk",
+          "mango-milk",
+          "matcha-soy-milk",
+          "peach-milk",
+          "soy-milk",
+          "strawberry-milk",
+          "milk-jug"
         ],
         "eyewear": [
-          "sleep-mask"
+          "nap-mask"
         ]
       },
       "reward": {
@@ -214,11 +214,11 @@
       "room_affinity": "living_room",
       "require": {
         "hat": [
-          "hat_wizard"
+          "wizard-hat"
         ],
         "hand": [
-          "tool_cauldron",
-          "tool_hammer"
+          "cauldron",
+          "scroll"
         ],
         "eyewear": [
           "round-glasses"
@@ -240,12 +240,12 @@
       "room_affinity": "living_room",
       "require": {
         "hat": [
-          "paper-toque"
+          "trapper-hat"
         ],
         "hand": [
-          "tool_wooden_sword",
-          "tool_quiver",
-          "tool_axe"
+          "lumber-stack",
+          "metal-ingot",
+          "battery-pack"
         ],
         "eyewear": [
           "safety-goggles"
@@ -267,20 +267,20 @@
       "room_affinity": "living_room",
       "require": {
         "hat": [
-          "ball-cap"
+          "baseball-cap"
         ],
         "hand": [
-          "boba_coffee",
-          "boba_mango",
-          "boba_matcha",
-          "boba_milktea",
-          "boba_strawberry",
-          "boba_taro",
-          "boba_thai",
-          "soda_cola",
-          "soda_orange",
-          "soda_dark",
-          "soda_lemonlime"
+          "coffee-boba",
+          "mango-boba",
+          "matcha-boba",
+          "milk-tea-boba",
+          "strawberry-boba",
+          "taro-boba",
+          "thai-tea-boba",
+          "cola",
+          "orange-soda",
+          "dark-cola",
+          "lemon-lime-soda"
         ],
         "eyewear": [
           "pixel-shades"
@@ -302,22 +302,22 @@
       "room_affinity": "kitchen",
       "require": {
         "hat": [
-          "bandana"
+          "candy-stripe-top-hat"
         ],
         "hand": [
-          "cake_cheese",
-          "cake_chocolate",
-          "cake_matcha",
-          "cake_redvelvet",
-          "cake_strawberry",
-          "jam_blueberry",
-          "jam_grape",
-          "jam_kiwi",
-          "jam_peach",
-          "jam_strawberry",
-          "icecream_1scoop",
-          "icecream_2scoops",
-          "icecream_3scoops"
+          "cheesecake",
+          "chocolate-cake",
+          "matcha-cake",
+          "red-velvet-cake",
+          "strawberry-cake",
+          "blueberry-jam",
+          "grape-jam",
+          "kiwi-jam",
+          "peach-jam",
+          "strawberry-jam",
+          "ice-cream",
+          "double-scoop",
+          "triple-scoop"
         ],
         "eyewear": [
           "gold-monocle"
@@ -339,16 +339,16 @@
       "room_affinity": "living_room",
       "require": {
         "hat": [
-          "chef-cloche"
+          "top-hat"
         ],
         "hand": [
-          "coffee_greentea",
-          "coffee_tea",
-          "cake_cheese",
-          "cake_chocolate",
-          "cake_matcha",
-          "cake_redvelvet",
-          "cake_strawberry"
+          "green-tea",
+          "tea",
+          "cheesecake",
+          "chocolate-cake",
+          "matcha-cake",
+          "red-velvet-cake",
+          "strawberry-cake"
         ],
         "eyewear": [
           "gold-monocle"
@@ -370,11 +370,11 @@
       "room_affinity": "living_room",
       "require": {
         "hat": [
-          "headband-ears"
+          "jester-hat"
         ],
         "hand": [
-          "tool_emerald_sword",
-          "tool_torch"
+          "pickle",
+          "plunger"
         ],
         "eyewear": [
           "heart-frames"
@@ -396,15 +396,15 @@
       "room_affinity": "living_room",
       "require": {
         "hat": [
-          "bucket-hat"
+          "cowboy-hat"
         ],
         "hand": [
-          "tool_pickaxe",
-          "tool_tankard",
-          "tool_acorn"
+          "grain-sack",
+          "rope-coil",
+          "bucket"
         ],
         "eyewear": [
-          "aviators"
+          "diner-aviators"
         ]
       },
       "reward": {
@@ -423,40 +423,40 @@
       "room_affinity": "living_room",
       "require": {
         "hat": [
-          "beret"
+          "elf-hat"
         ],
         "hand": [
-          "tool_bow",
-          "fruit_apple-slice",
-          "fruit_apple",
-          "fruit_banana",
-          "fruit_blueberry",
-          "fruit_cherry",
-          "fruit_grape_red",
-          "fruit_greengrape",
-          "fruit_kiwi",
-          "fruit_lemon",
-          "fruit_lime",
-          "fruit_orange",
-          "fruit_orange_slice",
-          "fruit_peach",
-          "fruit_strawberry",
-          "fruit_watermelon",
-          "fruit_watermelon_slice",
-          "vegetable_bellpepper_green",
-          "vegetable_bellpepper_red",
-          "vegetable_bellpepper_yellow",
-          "vegetable_carrot",
-          "vegetable_corn",
-          "vegetable_cucumber",
-          "vegetable_eggplant",
-          "vegetable_garlic",
-          "vegetable_ginger",
-          "vegetable_jalapeno",
-          "vegetable_onion",
-          "vegetable_potato",
-          "vegetable_pumpkin",
-          "vegetable_tomato"
+          "watering-can",
+          "apple-slice",
+          "apple",
+          "banana",
+          "blueberry",
+          "cherry",
+          "red-grapes",
+          "green-grapes",
+          "kiwi",
+          "lemon",
+          "lime",
+          "orange",
+          "orange-slice",
+          "peach",
+          "strawberry",
+          "watermelon",
+          "watermelon-slice",
+          "green-pepper",
+          "red-pepper",
+          "yellow-pepper",
+          "carrot",
+          "corn",
+          "cucumber",
+          "eggplant",
+          "garlic",
+          "ginger",
+          "jalapeno",
+          "onion",
+          "potato",
+          "pumpkin",
+          "tomato"
         ],
         "eyewear": [
           "safety-goggles"
@@ -478,33 +478,33 @@
       "room_affinity": "kitchen",
       "require": {
         "hat": [
-          "hat_sombrero"
+          "sombrero"
         ],
         "hand": [
-          "fruit_apple-slice",
-          "fruit_apple",
-          "fruit_banana",
-          "fruit_blueberry",
-          "fruit_cherry",
-          "fruit_grape_red",
-          "fruit_greengrape",
-          "fruit_kiwi",
-          "fruit_lemon",
-          "fruit_lime",
-          "fruit_orange",
-          "fruit_orange_slice",
-          "fruit_peach",
-          "fruit_strawberry",
-          "fruit_watermelon",
-          "fruit_watermelon_slice",
-          "cheese_blue",
-          "cheese_camembert",
-          "cheese_gouda",
-          "cheese_mozzarella",
-          "soda_cola",
-          "soda_orange",
-          "soda_dark",
-          "soda_lemonlime"
+          "apple-slice",
+          "apple",
+          "banana",
+          "blueberry",
+          "cherry",
+          "red-grapes",
+          "green-grapes",
+          "kiwi",
+          "lemon",
+          "lime",
+          "orange",
+          "orange-slice",
+          "peach",
+          "strawberry",
+          "watermelon",
+          "watermelon-slice",
+          "blue-cheese",
+          "camembert",
+          "gouda",
+          "mozzarella",
+          "cola",
+          "orange-soda",
+          "dark-cola",
+          "lemon-lime-soda"
         ],
         "eyewear": [
           "pixel-shades"
@@ -526,23 +526,23 @@
       "room_affinity": "kitchen",
       "require": {
         "hat": [
-          "chef-cloche",
-          "bandana"
+          "top-hat",
+          "candy-stripe-top-hat"
         ],
         "hand": [
-          "tool_shield",
-          "tool_staff"
+          "oven-mitt",
+          "wooden-spoon"
         ],
         "eyewear_any": true,
         "eyewear": [
           "round-glasses",
-          "sleep-mask",
+          "nap-mask",
           "pixel-shades",
           "safety-goggles",
-          "visor-tint",
+          "arcade-visor-lens",
           "heart-frames",
           "gold-monocle",
-          "aviators"
+          "diner-aviators"
         ]
       },
       "reward": {
@@ -561,14 +561,14 @@
       "room_affinity": "bathroom",
       "require": {
         "hat": [
-          "chef-hat"
+          "snowflake-beanie"
         ],
         "hand": [
-          "tool_torch",
-          "tool_acorn"
+          "plunger",
+          "bucket"
         ],
         "eyewear": [
-          "sleep-mask"
+          "nap-mask"
         ]
       },
       "reward": {
@@ -587,13 +587,13 @@
       "room_affinity": "living_room",
       "require": {
         "hat": [
-          "paper-toque"
+          "trapper-hat"
         ],
         "hand": [
-          "tool_backpack"
+          "backpack"
         ],
         "eyewear": [
-          "aviators"
+          "diner-aviators"
         ]
       },
       "reward": {
@@ -610,13 +610,13 @@
       "name": "Boba Flight",
       "kind": "owned",
       "items": [
-        "boba_coffee",
-        "boba_mango",
-        "boba_matcha",
-        "boba_milktea",
-        "boba_strawberry",
-        "boba_taro",
-        "boba_thai"
+        "coffee-boba",
+        "mango-boba",
+        "matcha-boba",
+        "milk-tea-boba",
+        "strawberry-boba",
+        "taro-boba",
+        "thai-tea-boba"
       ],
       "count": 3,
       "reward": {
@@ -633,13 +633,13 @@
       "name": "Boba Completionist",
       "kind": "owned",
       "items": [
-        "boba_coffee",
-        "boba_mango",
-        "boba_matcha",
-        "boba_milktea",
-        "boba_strawberry",
-        "boba_taro",
-        "boba_thai"
+        "coffee-boba",
+        "mango-boba",
+        "matcha-boba",
+        "milk-tea-boba",
+        "strawberry-boba",
+        "taro-boba",
+        "thai-tea-boba"
       ],
       "count": 7,
       "reward": {
@@ -656,11 +656,11 @@
       "name": "Patisserie Case",
       "kind": "owned",
       "items": [
-        "cake_cheese",
-        "cake_chocolate",
-        "cake_matcha",
-        "cake_redvelvet",
-        "cake_strawberry"
+        "cheesecake",
+        "chocolate-cake",
+        "matcha-cake",
+        "red-velvet-cake",
+        "strawberry-cake"
       ],
       "count": 3,
       "reward": {
@@ -677,11 +677,11 @@
       "name": "Grand Bakery",
       "kind": "owned",
       "items": [
-        "cake_cheese",
-        "cake_chocolate",
-        "cake_matcha",
-        "cake_redvelvet",
-        "cake_strawberry"
+        "cheesecake",
+        "chocolate-cake",
+        "matcha-cake",
+        "red-velvet-cake",
+        "strawberry-cake"
       ],
       "count": 5,
       "reward": {
@@ -698,22 +698,22 @@
       "name": "Fruit Stand",
       "kind": "owned",
       "items": [
-        "fruit_apple-slice",
-        "fruit_apple",
-        "fruit_banana",
-        "fruit_blueberry",
-        "fruit_cherry",
-        "fruit_grape_red",
-        "fruit_greengrape",
-        "fruit_kiwi",
-        "fruit_lemon",
-        "fruit_lime",
-        "fruit_orange",
-        "fruit_orange_slice",
-        "fruit_peach",
-        "fruit_strawberry",
-        "fruit_watermelon",
-        "fruit_watermelon_slice"
+        "apple-slice",
+        "apple",
+        "banana",
+        "blueberry",
+        "cherry",
+        "red-grapes",
+        "green-grapes",
+        "kiwi",
+        "lemon",
+        "lime",
+        "orange",
+        "orange-slice",
+        "peach",
+        "strawberry",
+        "watermelon",
+        "watermelon-slice"
       ],
       "count": 5,
       "reward": {
@@ -730,22 +730,22 @@
       "name": "Orchard Keeper",
       "kind": "owned",
       "items": [
-        "fruit_apple-slice",
-        "fruit_apple",
-        "fruit_banana",
-        "fruit_blueberry",
-        "fruit_cherry",
-        "fruit_grape_red",
-        "fruit_greengrape",
-        "fruit_kiwi",
-        "fruit_lemon",
-        "fruit_lime",
-        "fruit_orange",
-        "fruit_orange_slice",
-        "fruit_peach",
-        "fruit_strawberry",
-        "fruit_watermelon",
-        "fruit_watermelon_slice"
+        "apple-slice",
+        "apple",
+        "banana",
+        "blueberry",
+        "cherry",
+        "red-grapes",
+        "green-grapes",
+        "kiwi",
+        "lemon",
+        "lime",
+        "orange",
+        "orange-slice",
+        "peach",
+        "strawberry",
+        "watermelon",
+        "watermelon-slice"
       ],
       "count": 16,
       "reward": {
@@ -762,20 +762,20 @@
       "name": "Farmers' Market",
       "kind": "owned",
       "items": [
-        "vegetable_bellpepper_green",
-        "vegetable_bellpepper_red",
-        "vegetable_bellpepper_yellow",
-        "vegetable_carrot",
-        "vegetable_corn",
-        "vegetable_cucumber",
-        "vegetable_eggplant",
-        "vegetable_garlic",
-        "vegetable_ginger",
-        "vegetable_jalapeno",
-        "vegetable_onion",
-        "vegetable_potato",
-        "vegetable_pumpkin",
-        "vegetable_tomato"
+        "green-pepper",
+        "red-pepper",
+        "yellow-pepper",
+        "carrot",
+        "corn",
+        "cucumber",
+        "eggplant",
+        "garlic",
+        "ginger",
+        "jalapeno",
+        "onion",
+        "potato",
+        "pumpkin",
+        "tomato"
       ],
       "count": 5,
       "reward": {
@@ -792,20 +792,20 @@
       "name": "Harvest Haul",
       "kind": "owned",
       "items": [
-        "vegetable_bellpepper_green",
-        "vegetable_bellpepper_red",
-        "vegetable_bellpepper_yellow",
-        "vegetable_carrot",
-        "vegetable_corn",
-        "vegetable_cucumber",
-        "vegetable_eggplant",
-        "vegetable_garlic",
-        "vegetable_ginger",
-        "vegetable_jalapeno",
-        "vegetable_onion",
-        "vegetable_potato",
-        "vegetable_pumpkin",
-        "vegetable_tomato"
+        "green-pepper",
+        "red-pepper",
+        "yellow-pepper",
+        "carrot",
+        "corn",
+        "cucumber",
+        "eggplant",
+        "garlic",
+        "ginger",
+        "jalapeno",
+        "onion",
+        "potato",
+        "pumpkin",
+        "tomato"
       ],
       "count": 14,
       "reward": {
@@ -822,14 +822,14 @@
       "name": "Coffee & Tea Bar",
       "kind": "owned",
       "items": [
-        "coffee_darkroast",
-        "coffee_espresso",
-        "coffee_foam",
-        "coffee_lightroast",
-        "coffee_mediumroast",
-        "coffee_mocha",
-        "coffee_greentea",
-        "coffee_tea"
+        "dark-roast",
+        "espresso-coffee",
+        "foam-coffee",
+        "light-roast",
+        "medium-roast",
+        "mocha",
+        "green-tea",
+        "tea"
       ],
       "count": 3,
       "reward": {
@@ -846,34 +846,34 @@
       "name": "Breakfast Tray",
       "kind": "owned",
       "items": [
-        "coffee_darkroast",
-        "coffee_espresso",
-        "coffee_foam",
-        "coffee_lightroast",
-        "coffee_mediumroast",
-        "coffee_milkjug",
-        "coffee_mocha",
-        "eggs_brown",
-        "eggs_fried",
-        "eggs_overeasy",
-        "eggs_scrambled",
-        "eggs_softboiled",
-        "eggs_white",
-        "pastry_baguette",
-        "pastry_bread",
-        "pastry_brioche",
-        "pastry_croissant",
-        "pastry_pretzel",
-        "soymilk_almond",
-        "soymilk_banana",
-        "soymilk_choco",
-        "soymilk_chocomint",
-        "soymilk_coffee",
-        "soymilk_mango",
-        "soymilk_match",
-        "soymilk_peach",
-        "soymilk_soy",
-        "soymilk_strawberry"
+        "dark-roast",
+        "espresso-coffee",
+        "foam-coffee",
+        "light-roast",
+        "medium-roast",
+        "milk-jug",
+        "mocha",
+        "brown-egg",
+        "fried-egg",
+        "over-easy-eggs",
+        "scrambled-eggs",
+        "soft-boiled-egg",
+        "white-egg",
+        "baguette",
+        "bread",
+        "brioche",
+        "croissant",
+        "pretzel",
+        "almond-milk",
+        "banana-milk",
+        "chocolate-soy-milk",
+        "chocomint-soy-milk",
+        "coffee-milk",
+        "mango-milk",
+        "matcha-soy-milk",
+        "peach-milk",
+        "soy-milk",
+        "strawberry-milk"
       ],
       "count": 3,
       "reward": {
@@ -887,44 +887,44 @@
       "groups": [
         {
           "any": [
-            "eggs_brown",
-            "eggs_fried",
-            "eggs_overeasy",
-            "eggs_scrambled",
-            "eggs_softboiled",
-            "eggs_white"
+            "brown-egg",
+            "fried-egg",
+            "over-easy-eggs",
+            "scrambled-eggs",
+            "soft-boiled-egg",
+            "white-egg"
           ],
           "count": 1
         },
         {
           "any": [
-            "pastry_baguette",
-            "pastry_bread",
-            "pastry_brioche",
-            "pastry_croissant",
-            "pastry_pretzel"
+            "baguette",
+            "bread",
+            "brioche",
+            "croissant",
+            "pretzel"
           ],
           "count": 1
         },
         {
           "any": [
-            "coffee_darkroast",
-            "coffee_espresso",
-            "coffee_foam",
-            "coffee_lightroast",
-            "coffee_mediumroast",
-            "coffee_mocha",
-            "soymilk_almond",
-            "soymilk_banana",
-            "soymilk_choco",
-            "soymilk_chocomint",
-            "soymilk_coffee",
-            "soymilk_mango",
-            "soymilk_match",
-            "soymilk_peach",
-            "soymilk_soy",
-            "soymilk_strawberry",
-            "coffee_milkjug"
+            "dark-roast",
+            "espresso-coffee",
+            "foam-coffee",
+            "light-roast",
+            "medium-roast",
+            "mocha",
+            "almond-milk",
+            "banana-milk",
+            "chocolate-soy-milk",
+            "chocomint-soy-milk",
+            "coffee-milk",
+            "mango-milk",
+            "matcha-soy-milk",
+            "peach-milk",
+            "soy-milk",
+            "strawberry-milk",
+            "milk-jug"
           ],
           "count": 1
         }
@@ -935,20 +935,20 @@
       "name": "Charcuterie Board",
       "kind": "owned",
       "items": [
-        "cheese_blue",
-        "cheese_camembert",
-        "cheese_gouda",
-        "cheese_mozzarella",
-        "jam_blueberry",
-        "jam_grape",
-        "jam_kiwi",
-        "jam_peach",
-        "jam_strawberry",
-        "pastry_baguette",
-        "pastry_bread",
-        "pastry_brioche",
-        "pastry_croissant",
-        "pastry_pretzel"
+        "blue-cheese",
+        "camembert",
+        "gouda",
+        "mozzarella",
+        "blueberry-jam",
+        "grape-jam",
+        "kiwi-jam",
+        "peach-jam",
+        "strawberry-jam",
+        "baguette",
+        "bread",
+        "brioche",
+        "croissant",
+        "pretzel"
       ],
       "count": 3,
       "reward": {
@@ -962,30 +962,30 @@
       "groups": [
         {
           "any": [
-            "cheese_blue",
-            "cheese_camembert",
-            "cheese_gouda",
-            "cheese_mozzarella"
+            "blue-cheese",
+            "camembert",
+            "gouda",
+            "mozzarella"
           ],
           "count": 1
         },
         {
           "any": [
-            "jam_blueberry",
-            "jam_grape",
-            "jam_kiwi",
-            "jam_peach",
-            "jam_strawberry"
+            "blueberry-jam",
+            "grape-jam",
+            "kiwi-jam",
+            "peach-jam",
+            "strawberry-jam"
           ],
           "count": 1
         },
         {
           "any": [
-            "pastry_baguette",
-            "pastry_bread",
-            "pastry_brioche",
-            "pastry_croissant",
-            "pastry_pretzel"
+            "baguette",
+            "bread",
+            "brioche",
+            "croissant",
+            "pretzel"
           ],
           "count": 1
         }
@@ -996,19 +996,19 @@
       "name": "Sweet Tooth",
       "kind": "owned",
       "items": [
-        "icecream_1scoop",
-        "icecream_2scoops",
-        "icecream_3scoops",
-        "jam_blueberry",
-        "jam_grape",
-        "jam_kiwi",
-        "jam_peach",
-        "jam_strawberry",
-        "popsicle_blue",
-        "popsicle_green",
-        "popsicle_pink",
-        "popsicle_red",
-        "popsicle_yellow"
+        "ice-cream",
+        "double-scoop",
+        "triple-scoop",
+        "blueberry-jam",
+        "grape-jam",
+        "kiwi-jam",
+        "peach-jam",
+        "strawberry-jam",
+        "blue-popsicle",
+        "green-popsicle",
+        "pink-popsicle",
+        "red-popsicle",
+        "yellow-popsicle"
       ],
       "count": 3,
       "reward": {
@@ -1022,29 +1022,29 @@
       "groups": [
         {
           "any": [
-            "icecream_1scoop",
-            "icecream_2scoops",
-            "icecream_3scoops"
+            "ice-cream",
+            "double-scoop",
+            "triple-scoop"
           ],
           "count": 1
         },
         {
           "any": [
-            "popsicle_blue",
-            "popsicle_green",
-            "popsicle_pink",
-            "popsicle_red",
-            "popsicle_yellow"
+            "blue-popsicle",
+            "green-popsicle",
+            "pink-popsicle",
+            "red-popsicle",
+            "yellow-popsicle"
           ],
           "count": 1
         },
         {
           "any": [
-            "jam_blueberry",
-            "jam_grape",
-            "jam_kiwi",
-            "jam_peach",
-            "jam_strawberry"
+            "blueberry-jam",
+            "grape-jam",
+            "kiwi-jam",
+            "peach-jam",
+            "strawberry-jam"
           ],
           "count": 1
         }
@@ -1055,26 +1055,26 @@
       "name": "Corner Store",
       "kind": "owned",
       "items": [
-        "coffee_milkjug",
-        "onigiri_1",
-        "onigiri_2",
-        "onigiri_3",
-        "onigiri_4",
-        "onigiri_5",
-        "soda_cola",
-        "soda_dark",
-        "soda_lemonlime",
-        "soda_orange",
-        "soymilk_almond",
-        "soymilk_banana",
-        "soymilk_choco",
-        "soymilk_chocomint",
-        "soymilk_coffee",
-        "soymilk_mango",
-        "soymilk_match",
-        "soymilk_peach",
-        "soymilk_soy",
-        "soymilk_strawberry"
+        "milk-jug",
+        "onigiri",
+        "salmon-onigiri",
+        "ume-onigiri",
+        "yaki-onigiri",
+        "nori-onigiri",
+        "cola",
+        "dark-cola",
+        "lemon-lime-soda",
+        "orange-soda",
+        "almond-milk",
+        "banana-milk",
+        "chocolate-soy-milk",
+        "chocomint-soy-milk",
+        "coffee-milk",
+        "mango-milk",
+        "matcha-soy-milk",
+        "peach-milk",
+        "soy-milk",
+        "strawberry-milk"
       ],
       "count": 3,
       "reward": {
@@ -1088,36 +1088,36 @@
       "groups": [
         {
           "any": [
-            "soda_cola",
-            "soda_orange",
-            "soda_dark",
-            "soda_lemonlime"
+            "cola",
+            "orange-soda",
+            "dark-cola",
+            "lemon-lime-soda"
           ],
           "count": 1
         },
         {
           "any": [
-            "soymilk_almond",
-            "soymilk_banana",
-            "soymilk_choco",
-            "soymilk_chocomint",
-            "soymilk_coffee",
-            "soymilk_mango",
-            "soymilk_match",
-            "soymilk_peach",
-            "soymilk_soy",
-            "soymilk_strawberry",
-            "coffee_milkjug"
+            "almond-milk",
+            "banana-milk",
+            "chocolate-soy-milk",
+            "chocomint-soy-milk",
+            "coffee-milk",
+            "mango-milk",
+            "matcha-soy-milk",
+            "peach-milk",
+            "soy-milk",
+            "strawberry-milk",
+            "milk-jug"
           ],
           "count": 1
         },
         {
           "any": [
-            "onigiri_1",
-            "onigiri_2",
-            "onigiri_3",
-            "onigiri_4",
-            "onigiri_5"
+            "onigiri",
+            "salmon-onigiri",
+            "ume-onigiri",
+            "yaki-onigiri",
+            "nori-onigiri"
           ],
           "count": 1
         }
@@ -1128,31 +1128,31 @@
       "name": "Bento Box",
       "kind": "owned",
       "items": [
-        "eggs_brown",
-        "eggs_fried",
-        "eggs_overeasy",
-        "eggs_scrambled",
-        "eggs_softboiled",
-        "eggs_white",
-        "onigiri_1",
-        "onigiri_2",
-        "onigiri_3",
-        "onigiri_4",
-        "onigiri_5",
-        "vegetable_bellpepper_green",
-        "vegetable_bellpepper_red",
-        "vegetable_bellpepper_yellow",
-        "vegetable_carrot",
-        "vegetable_corn",
-        "vegetable_cucumber",
-        "vegetable_eggplant",
-        "vegetable_garlic",
-        "vegetable_ginger",
-        "vegetable_jalapeno",
-        "vegetable_onion",
-        "vegetable_potato",
-        "vegetable_pumpkin",
-        "vegetable_tomato"
+        "brown-egg",
+        "fried-egg",
+        "over-easy-eggs",
+        "scrambled-eggs",
+        "soft-boiled-egg",
+        "white-egg",
+        "onigiri",
+        "salmon-onigiri",
+        "ume-onigiri",
+        "yaki-onigiri",
+        "nori-onigiri",
+        "green-pepper",
+        "red-pepper",
+        "yellow-pepper",
+        "carrot",
+        "corn",
+        "cucumber",
+        "eggplant",
+        "garlic",
+        "ginger",
+        "jalapeno",
+        "onion",
+        "potato",
+        "pumpkin",
+        "tomato"
       ],
       "count": 3,
       "reward": {
@@ -1166,41 +1166,41 @@
       "groups": [
         {
           "any": [
-            "onigiri_1",
-            "onigiri_2",
-            "onigiri_3",
-            "onigiri_4",
-            "onigiri_5"
+            "onigiri",
+            "salmon-onigiri",
+            "ume-onigiri",
+            "yaki-onigiri",
+            "nori-onigiri"
           ],
           "count": 1
         },
         {
           "any": [
-            "eggs_brown",
-            "eggs_fried",
-            "eggs_overeasy",
-            "eggs_scrambled",
-            "eggs_softboiled",
-            "eggs_white"
+            "brown-egg",
+            "fried-egg",
+            "over-easy-eggs",
+            "scrambled-eggs",
+            "soft-boiled-egg",
+            "white-egg"
           ],
           "count": 1
         },
         {
           "any": [
-            "vegetable_bellpepper_green",
-            "vegetable_bellpepper_red",
-            "vegetable_bellpepper_yellow",
-            "vegetable_carrot",
-            "vegetable_corn",
-            "vegetable_cucumber",
-            "vegetable_eggplant",
-            "vegetable_garlic",
-            "vegetable_ginger",
-            "vegetable_jalapeno",
-            "vegetable_onion",
-            "vegetable_potato",
-            "vegetable_pumpkin",
-            "vegetable_tomato"
+            "green-pepper",
+            "red-pepper",
+            "yellow-pepper",
+            "carrot",
+            "corn",
+            "cucumber",
+            "eggplant",
+            "garlic",
+            "ginger",
+            "jalapeno",
+            "onion",
+            "potato",
+            "pumpkin",
+            "tomato"
           ],
           "count": 1
         }
@@ -1211,15 +1211,15 @@
       "name": "Late-Night Fridge",
       "kind": "owned",
       "items": [
-        "cheese_blue",
-        "cheese_camembert",
-        "cheese_gouda",
-        "cheese_mozzarella",
-        "soda_cola",
-        "soda_dark",
-        "soda_lemonlime",
-        "soda_orange",
-        "tool_emerald_sword"
+        "blue-cheese",
+        "camembert",
+        "gouda",
+        "mozzarella",
+        "cola",
+        "dark-cola",
+        "lemon-lime-soda",
+        "orange-soda",
+        "pickle"
       ],
       "count": 3,
       "reward": {
@@ -1233,25 +1233,25 @@
       "groups": [
         {
           "any": [
-            "tool_emerald_sword"
+            "pickle"
           ],
           "count": 1
         },
         {
           "any": [
-            "cheese_blue",
-            "cheese_camembert",
-            "cheese_gouda",
-            "cheese_mozzarella"
+            "blue-cheese",
+            "camembert",
+            "gouda",
+            "mozzarella"
           ],
           "count": 1
         },
         {
           "any": [
-            "soda_cola",
-            "soda_orange",
-            "soda_dark",
-            "soda_lemonlime"
+            "cola",
+            "orange-soda",
+            "dark-cola",
+            "lemon-lime-soda"
           ],
           "count": 1
         }
@@ -1262,8 +1262,8 @@
       "name": "Line Cook",
       "kind": "owned",
       "items": [
-        "tool_shield",
-        "tool_staff"
+        "oven-mitt",
+        "wooden-spoon"
       ],
       "count": 2,
       "reward": {
@@ -1281,9 +1281,9 @@
       "name": "Chore Day",
       "kind": "owned",
       "items": [
-        "tool_torch",
-        "tool_acorn",
-        "tool_tankard"
+        "plunger",
+        "bucket",
+        "rope-coil"
       ],
       "count": 3,
       "reward": {
@@ -1301,8 +1301,8 @@
       "name": "Yard Work",
       "kind": "owned",
       "items": [
-        "tool_bow",
-        "tool_pickaxe"
+        "watering-can",
+        "grain-sack"
       ],
       "count": 2,
       "reward": {
@@ -1320,9 +1320,9 @@
       "name": "Tinker Crew",
       "kind": "owned",
       "items": [
-        "tool_axe",
-        "tool_quiver",
-        "tool_wooden_sword"
+        "battery-pack",
+        "metal-ingot",
+        "lumber-stack"
       ],
       "count": 3,
       "reward": {
@@ -1340,8 +1340,8 @@
       "name": "Spell & Stew",
       "kind": "owned",
       "items": [
-        "tool_cauldron",
-        "tool_hammer"
+        "cauldron",
+        "scroll"
       ],
       "count": 2,
       "reward": {
@@ -1359,9 +1359,9 @@
       "name": "Dungeon Loot",
       "kind": "owned",
       "items": [
-        "tool_spear",
-        "tool_quiver",
-        "tool_hammer"
+        "supply-chest",
+        "metal-ingot",
+        "scroll"
       ],
       "count": 3,
       "reward": {
@@ -1379,9 +1379,9 @@
       "name": "Camp Prep",
       "kind": "owned",
       "items": [
-        "tool_backpack",
-        "tool_tankard",
-        "tool_acorn"
+        "backpack",
+        "rope-coil",
+        "bucket"
       ],
       "count": 3,
       "reward": {
@@ -1399,9 +1399,9 @@
       "name": "Kitchen Chaos",
       "kind": "owned",
       "items": [
-        "tool_cauldron",
-        "tool_emerald_sword",
-        "tool_shield"
+        "cauldron",
+        "pickle",
+        "oven-mitt"
       ],
       "count": 3,
       "reward": {
@@ -1420,37 +1420,37 @@
       "kind": "room",
       "room_affinity": "kitchen",
       "items": [
-        "tool_shield",
-        "tool_staff",
-        "tool_cauldron",
-        "cake_cheese",
-        "cake_chocolate",
-        "cake_matcha",
-        "cake_redvelvet",
-        "cake_strawberry",
-        "coffee_darkroast",
-        "coffee_espresso",
-        "coffee_foam",
-        "coffee_lightroast",
-        "coffee_mediumroast",
-        "coffee_mocha",
-        "coffee_greentea",
-        "coffee_tea",
-        "eggs_brown",
-        "eggs_fried",
-        "eggs_overeasy",
-        "eggs_scrambled",
-        "eggs_softboiled",
-        "eggs_white",
-        "cheese_blue",
-        "cheese_camembert",
-        "cheese_gouda",
-        "cheese_mozzarella",
-        "pastry_baguette",
-        "pastry_bread",
-        "pastry_brioche",
-        "pastry_croissant",
-        "pastry_pretzel"
+        "oven-mitt",
+        "wooden-spoon",
+        "cauldron",
+        "cheesecake",
+        "chocolate-cake",
+        "matcha-cake",
+        "red-velvet-cake",
+        "strawberry-cake",
+        "dark-roast",
+        "espresso-coffee",
+        "foam-coffee",
+        "light-roast",
+        "medium-roast",
+        "mocha",
+        "green-tea",
+        "tea",
+        "brown-egg",
+        "fried-egg",
+        "over-easy-eggs",
+        "scrambled-eggs",
+        "soft-boiled-egg",
+        "white-egg",
+        "blue-cheese",
+        "camembert",
+        "gouda",
+        "mozzarella",
+        "baguette",
+        "bread",
+        "brioche",
+        "croissant",
+        "pretzel"
       ],
       "reward": {
         "badge": "Kitchen Hand",
@@ -1467,9 +1467,9 @@
       "kind": "room",
       "room_affinity": "bathroom",
       "items": [
-        "tool_torch",
-        "tool_acorn",
-        "sleep-mask"
+        "plunger",
+        "bucket",
+        "nap-mask"
       ],
       "reward": {
         "badge": "Spa Day",
@@ -1486,19 +1486,19 @@
       "kind": "room",
       "room_affinity": "living_room",
       "items": [
-        "tool_bow",
-        "tool_hammer",
-        "tool_spear",
-        "tool_backpack",
-        "boba_coffee",
-        "boba_mango",
-        "boba_matcha",
-        "boba_milktea",
-        "boba_strawberry",
-        "boba_taro",
-        "boba_thai",
-        "coffee_greentea",
-        "coffee_tea"
+        "watering-can",
+        "scroll",
+        "supply-chest",
+        "backpack",
+        "coffee-boba",
+        "mango-boba",
+        "matcha-boba",
+        "milk-tea-boba",
+        "strawberry-boba",
+        "taro-boba",
+        "thai-tea-boba",
+        "green-tea",
+        "tea"
       ],
       "reward": {
         "badge": "House Guest",
@@ -1515,22 +1515,22 @@
       "kind": "room",
       "room_affinity": "bedroom",
       "items": [
-        "sleep-mask",
-        "chef-hat",
-        "hat_santa",
-        "soymilk_almond",
-        "soymilk_banana",
-        "soymilk_choco",
-        "soymilk_chocomint",
-        "soymilk_coffee",
-        "soymilk_mango",
-        "soymilk_match",
-        "soymilk_peach",
-        "soymilk_soy",
-        "soymilk_strawberry",
-        "coffee_milkjug",
-        "coffee_greentea",
-        "coffee_tea"
+        "nap-mask",
+        "snowflake-beanie",
+        "rainbow-pom-beanie",
+        "almond-milk",
+        "banana-milk",
+        "chocolate-soy-milk",
+        "chocomint-soy-milk",
+        "coffee-milk",
+        "mango-milk",
+        "matcha-soy-milk",
+        "peach-milk",
+        "soy-milk",
+        "strawberry-milk",
+        "milk-jug",
+        "green-tea",
+        "tea"
       ],
       "reward": {
         "badge": "Tucked In",

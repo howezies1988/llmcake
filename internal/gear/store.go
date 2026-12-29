@@ -194,6 +194,7 @@ func ApplyWithWalletCounterForBot(ctx context.Context, home, botID, id string, e
 	if err != nil {
 		return State{}, fmt.Errorf("%w", ErrUnknown)
 	}
+	id = item.ID
 	if home == "" {
 		return State{}, fmt.Errorf("gear: empty home")
 	}
@@ -325,9 +326,11 @@ func SetWishlistForBot(ctx context.Context, home, botID, itemID string) (State, 
 		return State{}, fmt.Errorf("gear: %w", err)
 	}
 	if itemID != "" {
-		if _, err := Lookup(itemID); err != nil {
+		it, err := Lookup(itemID)
+		if err != nil {
 			return State{}, fmt.Errorf("%w", ErrUnknown)
 		}
+		itemID = it.ID
 	}
 	if home == "" {
 		return State{}, fmt.Errorf("gear: empty home")
@@ -530,7 +533,33 @@ func readDoc(root *os.Root) (fileDoc, error) {
 	doc.Treats = nil
 	doc.TreatSpends = 0
 	doc.Avatar = nil
+	for _, b := range doc.Bots {
+		migrateLegacyGearIDs(b)
+	}
 	return doc, nil
+}
+
+// migrateLegacyGearIDs rewrites persisted catalog ids to the current label slugs.
+// Reads still resolve aliases if a file has not been rewritten yet.
+func migrateLegacyGearIDs(bdoc *botDoc) {
+	if bdoc == nil {
+		return
+	}
+	for i := range bdoc.Buys {
+		bdoc.Buys[i].ID = data.CanonicalGearID(bdoc.Buys[i].ID)
+	}
+	bdoc.WishlistID = data.CanonicalGearID(bdoc.WishlistID)
+	if bdoc.Avatar == nil {
+		return
+	}
+	eq := &bdoc.Avatar.EquippedItems
+	eq.Hair = data.CanonicalGearID(eq.Hair)
+	eq.Eyewear = data.CanonicalGearID(eq.Eyewear)
+	eq.NeckTattoo = data.CanonicalGearID(eq.NeckTattoo)
+	eq.Clothing = data.CanonicalGearID(eq.Clothing)
+	eq.HeldProp = data.CanonicalGearID(eq.HeldProp)
+	eq.HeldPropLeft = data.CanonicalGearID(eq.HeldPropLeft)
+	eq.Bottoms = data.CanonicalGearID(eq.Bottoms)
 }
 
 func wearSlot(it Item) string {
@@ -557,39 +586,40 @@ func collapse(bdoc botDoc) State {
 	retiredFirst := map[string]int{}
 	equippedBySlot := map[string]string{}
 	for _, b := range bdoc.Buys {
-		it, err := Lookup(b.ID)
+		id := data.CanonicalGearID(b.ID)
+		it, err := Lookup(id)
 		if err != nil {
 			// Exclude retired/missing-catalog items from Spent so slices are never trapped.
-			if _, ok := retiredFirst[b.ID]; !ok && b.Price > 0 {
-				retiredFirst[b.ID] = b.Price
+			if _, ok := retiredFirst[id]; !ok && b.Price > 0 {
+				retiredFirst[id] = b.Price
 				st.RefundedRetiredSlices += b.Price
 			}
 			continue
 		}
-		if _, ok := first[b.ID]; !ok {
-			first[b.ID] = b.Price
+		if _, ok := first[id]; !ok {
+			first[id] = b.Price
 			st.Spent += b.Price
 		}
-		st.Owned[b.ID] = true
+		st.Owned[id] = true
 		slot := wearSlot(it)
 		if b.Equipped {
 			if it.Category != "furniture" {
-				if prev, ok := equippedBySlot[slot]; ok && prev != b.ID {
+				if prev, ok := equippedBySlot[slot]; ok && prev != id {
 					st.Equipped[prev] = false
 				}
-				equippedBySlot[slot] = b.ID
+				equippedBySlot[slot] = id
 			}
-			st.Equipped[b.ID] = true
+			st.Equipped[id] = true
 		} else {
-			if equippedBySlot[slot] == b.ID {
+			if equippedBySlot[slot] == id {
 				delete(equippedBySlot, slot)
 			}
-			st.Equipped[b.ID] = false
+			st.Equipped[id] = false
 		}
 	}
 	if bdoc.WishlistID != "" {
-		if _, err := Lookup(bdoc.WishlistID); err == nil {
-			st.WishlistID = bdoc.WishlistID
+		if it, err := Lookup(bdoc.WishlistID); err == nil {
+			st.WishlistID = it.ID
 		}
 	}
 	if bdoc.TreatSpends > 0 {

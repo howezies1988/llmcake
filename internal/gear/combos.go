@@ -136,6 +136,7 @@ func Combos() ([]Combo, error) {
 func idSet(ids []string) map[string]bool {
 	out := map[string]bool{}
 	for _, id := range ids {
+		id = data.CanonicalGearID(id)
 		if id != "" {
 			out[id] = true
 		}
