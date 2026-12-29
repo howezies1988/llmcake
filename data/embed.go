@@ -1,4 +1,4 @@
-// Package data embeds the lexicon, cake catalog, CC0 avatar portraits, gear overlays, and stage plates.
+// Package data embeds the lexicon, cake catalog, CC0 avatar portraits, gear overlays, stage plates, and gear sets.
 package data
 
 import (
@@ -26,6 +26,9 @@ var gearFS embed.FS
 
 //go:embed stages/manifest.json stages/*.png stages/furniture/*.png stages/living_room/manifest.json stages/bedroom/manifest.json stages/bathroom/manifest.json stages/kitchen/manifest.json
 var stageFS embed.FS
+
+//go:embed combos.json
+var combosJSON []byte
 
 // AvatarClip is one offline-baked sprite strip.
 type AvatarClip struct {

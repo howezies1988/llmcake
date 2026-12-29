@@ -23,8 +23,17 @@ import {
   type Claim,
   type FurniturePiece,
   type GearItem,
+  type GearCombo,
   type Treat,
 } from "@/adapters/api";
+import {
+  presentCombos,
+  readActiveCombo,
+  readAuraOn,
+  writeActiveCombo,
+  writeAuraOn,
+  type ComboPresentation,
+} from "@/domain/combos";
 
 export type FeedEntry = {
   id: string;
@@ -59,8 +68,15 @@ type CakeContextValue = {
   equipped: Set<string>;
   wishlistId: string;
   items: GearItem[];
+  sets: GearCombo[];
   gearManifest: GearManifestItem[];
   treatIds: string[];
+  highlightSetId: string;
+  setLook: ComboPresentation;
+  setAuraOn: boolean;
+  toggleSetAura: () => void;
+  selectSet: (id: string) => void;
+  huntSet: (setId: string, missingId: string) => void;
   avatarKey: number;
   avatarCharacters: AvatarCharacter[];
   avatarCharacter: string;
@@ -96,6 +112,10 @@ export function CakeProvider({ children }: { children: ReactNode }) {
   const [equipped, setEquipped] = useState<Set<string>>(new Set());
   const [wishlistId, setWishlistId] = useState("");
   const [items, setItems] = useState<GearItem[]>([]);
+  const [sets, setSets] = useState<GearCombo[]>([]);
+  const [highlightSetId, setHighlightSetId] = useState("");
+  const [activeSetId, setActiveSetId] = useState(() => readActiveCombo());
+  const [setAuraOn, setSetAuraOn] = useState(() => readAuraOn());
   const [gearManifest, setGearManifest] = useState<GearManifestItem[]>([]);
   const [treats, setTreats] = useState<Treat[]>([]);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -144,6 +164,7 @@ export function CakeProvider({ children }: { children: ReactNode }) {
       setBalance(bal.balance);
       setBalanceInfo(bal);
       setItems(gear.items);
+      setSets(gear.combos);
       setTreats(gear.treats);
       setAvatarKey(Date.now());
       setWishlistId(gear.wishlist_id);
@@ -272,6 +293,44 @@ export function CakeProvider({ children }: { children: ReactNode }) {
     [showToast],
   );
 
+  const ownedIds = useMemo(() => [...owned], [owned]);
+  const equippedIds = useMemo(() => [...equipped], [equipped]);
+  const slotById = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const row of gearManifest) {
+      if (!row.sku) continue;
+      out[row.sku] = row.slot === "eyewear" ? "eyewear" : row.slot === "head" ? "hair" : row.slot;
+    }
+    return out;
+  }, [gearManifest]);
+  const setLook = useMemo(
+    () => presentCombos(sets, ownedIds, equippedIds, avatarStage, activeSetId, setAuraOn, slotById),
+    [sets, ownedIds, equippedIds, avatarStage, activeSetId, setAuraOn, slotById],
+  );
+
+  const toggleSetAura = useCallback(() => {
+    setSetAuraOn((cur) => {
+      const next = !cur;
+      writeAuraOn(next);
+      return next;
+    });
+  }, []);
+
+  const selectSet = useCallback((id: string) => {
+    setActiveSetId(id);
+    writeActiveCombo(id);
+    setSetAuraOn(true);
+    writeAuraOn(true);
+  }, []);
+
+  const huntSet = useCallback(
+    (setId: string, missingId: string) => {
+      setHighlightSetId(setId);
+      if (missingId) pinWishlist(missingId);
+    },
+    [pinWishlist],
+  );
+
   const value = useMemo(
     () => ({
       balance,
@@ -282,7 +341,14 @@ export function CakeProvider({ children }: { children: ReactNode }) {
       equipped,
       wishlistId,
       items,
+      sets,
       gearManifest,
+      highlightSetId,
+      setLook,
+      setAuraOn,
+      toggleSetAura,
+      selectSet,
+      huntSet,
       treatIds: treats.filter((tr) => tr.active && (!tr.expires_unix_ms || tr.expires_unix_ms > nowMs)).map((tr) => tr.id),
       avatarKey,
       avatarCharacters,
@@ -301,7 +367,7 @@ export function CakeProvider({ children }: { children: ReactNode }) {
           ? `${balance.toLocaleString("en-US")} ${balance === 1 ? "Slice" : "Slices"}`
           : "Cake off-line",
     }),
-    [balance, balanceInfo, online, error, owned, equipped, wishlistId, items, gearManifest, treats, nowMs, avatarKey, avatarCharacters, avatarCharacter, avatarStage, avatarFurniture, avatarLayouts, pickCharacter, feed, toast, confettiKey, toggleItem, pinWishlist],
+    [balance, balanceInfo, online, error, owned, equipped, wishlistId, items, sets, gearManifest, highlightSetId, setLook, setAuraOn, toggleSetAura, selectSet, huntSet, treats, nowMs, avatarKey, avatarCharacters, avatarCharacter, avatarStage, avatarFurniture, avatarLayouts, pickCharacter, feed, toast, confettiKey, toggleItem, pinWishlist],
   );
 
   return <CakeContext.Provider value={value}>{children}</CakeContext.Provider>;

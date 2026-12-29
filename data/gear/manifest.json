@@ -48,7 +48,7 @@
       "category": "outfits_hats",
       "min_rank": 1,
       "blurb": "Cocoa rims with bright cyan lenses.",
-      "wardrobe_slot": "hair"
+      "wardrobe_slot": "eyewear"
     },
     {
       "sku": "bucket-hat",
@@ -228,7 +228,7 @@
       "category": "outfits_hats",
       "min_rank": 1,
       "blurb": "Cream band with a closed-eye stitch.",
-      "wardrobe_slot": "hair"
+      "wardrobe_slot": "eyewear"
     },
     {
       "sku": "pixel-shades",
@@ -246,7 +246,7 @@
       "category": "outfits_hats",
       "min_rank": 2,
       "blurb": "Blocky black lenses.",
-      "wardrobe_slot": "hair"
+      "wardrobe_slot": "eyewear"
     },
     {
       "sku": "safety-goggles",
@@ -264,7 +264,7 @@
       "category": "outfits_hats",
       "min_rank": 2,
       "blurb": "Cream strap and gold rims.",
-      "wardrobe_slot": "hair"
+      "wardrobe_slot": "eyewear"
     },
     {
       "sku": "visor-tint",
@@ -282,7 +282,7 @@
       "category": "outfits_hats",
       "min_rank": 2,
       "blurb": "Translucent cyan strip.",
-      "wardrobe_slot": "hair"
+      "wardrobe_slot": "eyewear"
     },
     {
       "sku": "heart-frames",
@@ -300,7 +300,7 @@
       "category": "outfits_hats",
       "min_rank": 2,
       "blurb": "Heart-shaped lenses that make even legacy code look adorable.",
-      "wardrobe_slot": "hair"
+      "wardrobe_slot": "eyewear"
     },
     {
       "sku": "gold-monocle",
@@ -318,7 +318,7 @@
       "category": "outfits_hats",
       "min_rank": 3,
       "blurb": "Single lens on the right.",
-      "wardrobe_slot": "hair"
+      "wardrobe_slot": "eyewear"
     },
     {
       "sku": "aviators",
@@ -336,7 +336,7 @@
       "category": "outfits_hats",
       "min_rank": 3,
       "blurb": "Gold wire with cocoa tint.",
-      "wardrobe_slot": "hair"
+      "wardrobe_slot": "eyewear"
     },
     {
       "sku": "boba_coffee",

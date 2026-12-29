@@ -534,6 +534,9 @@ func readDoc(root *os.Root) (fileDoc, error) {
 }
 
 func wearSlot(it Item) string {
+	if ov, ok := data.GearLookup(it.ID); ok && ov.Slot == "eyewear" {
+		return "eyewear"
+	}
 	switch it.Category {
 	case "desk_objects":
 		return "held_prop"
@@ -541,6 +544,8 @@ func wearSlot(it Item) string {
 		return "held_prop_left"
 	case "tattoos":
 		return "neck_tattoo"
+	case "outfits_hats":
+		return "hair"
 	default:
 		return it.Category
 	}

@@ -8,6 +8,7 @@ import { equippedIdsFromState, overlaysFromState } from '../assets/gear/catalog.
 import { furnitureForRoom, stageAvatarStyle } from '../domain/rooms.js'
 import { stageFocus } from '../domain/stageView.js'
 import { getAvatarOptions, getAvatarState, patchAvatar, postGear } from '../adapters/api.js'
+import { presentCombos, readActiveCombo, readAuraOn, writeAuraOn } from '../domain/combos.js'
 
 const state = ref(null)
 const characters = ref([])
@@ -113,8 +114,35 @@ const focus = computed(() => stageFocus(state.value && state.value.stage_layout)
 const equippedIds = computed(() => equippedIdsFromState(state.value && state.value.equipped_items))
 const gearItems = computed(() => overlaysFromState(state.value && state.value.equipped_items))
 const treatIds = computed(() => treats.value.map((row) => row.id))
+const setAuraOn = ref(true)
+const ownedIds = computed(() => (state.value && Array.isArray(state.value.owned_ids) ? state.value.owned_ids : []))
+const setCatalog = computed(() => (state.value && Array.isArray(state.value.combos) ? state.value.combos : []))
+const slotById = computed(() => {
+  const items = state.value && state.value.equipped_items ? state.value.equipped_items : {}
+  const out = {}
+  for (const slot of Object.keys(items)) {
+    const row = items[slot]
+    if (row && (row.sku || row.id)) out[row.sku || row.id] = slot
+  }
+  return out
+})
+const setLook = computed(() => presentCombos(
+  setCatalog.value,
+  ownedIds.value,
+  equippedIds.value,
+  state.value && state.value.stage ? state.value.stage : '',
+  readActiveCombo(activeBot.value),
+  setAuraOn.value,
+  slotById.value,
+))
 
-const aura = computed(() => treats.value.length > 0)
+const aura = computed(() => treats.value.length > 0 || Boolean(setLook.value.activeAura))
+
+function toggleSetAura() {
+  if (!setLook.value.badge) return
+  setAuraOn.value = !setAuraOn.value
+  writeAuraOn(activeBot.value, setAuraOn.value)
+}
 
 function showToast(text) {
   toast.value = text
@@ -359,6 +387,7 @@ onMounted(async () => {
   const params = new globalThis.URLSearchParams(globalThis.location.search)
   minimal.value = params.get('minimal') === '1'
   if (!props.botId) localBotId.value = storedBot()
+  setAuraOn.value = readAuraOn(activeBot.value)
   await Promise.all([refresh(), loadCharacters(), loadBotChoices()])
   connectEvents()
   treatTimer = globalThis.setInterval(() => {
@@ -437,12 +466,24 @@ onUnmounted(() => {
       v-if="state"
       class="status-pills live-avatar-pills"
     >
-      <span
+      <button
         class="pill pill-rank live-avatar-rank"
         :class="{ flash: rankFlash }"
-        data-testid="live-avatar-rank"
+        :data-testid="setLook.badge ? 'live-set-badge' : 'live-avatar-rank'"
+        type="button"
+        @click="toggleSetAura"
       >
         Rank {{ state.ledger.baker_rank }} · {{ state.ledger.baker_rank_title }}
+        <template v-if="setLook.badge">
+          · {{ setLook.badge }}
+        </template>
+      </button>
+      <span
+        v-if="setLook.roomVibe"
+        class="set-vibe-pill"
+        data-testid="live-set-vibe"
+      >
+        {{ setLook.roomVibe }}
       </span>
       <span
         class="pill pill-wallet"
@@ -494,6 +535,10 @@ onUnmounted(() => {
             :equipped-ids="equippedIds"
             :gear-items="gearItems"
             :treat-ids="treatIds"
+            :set-aura="setLook.activeAura"
+            :set-fx="setLook.activeFx"
+            :set-shape="setLook.activeShape"
+            :room-vibe="Boolean(setLook.roomVibe)"
           />
         </StageViewport>
       </div>

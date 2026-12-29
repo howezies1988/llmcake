@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
+import { progressCombos, comboChipForItem } from '../domain/combos.js'
 import ThemedSelect from './ThemedSelect.vue'
 import WardrobeItemArt from './WardrobeItemArt.vue'
 
@@ -42,9 +43,29 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  sets: {
+    type: Array,
+    default: () => [],
+  },
+  ownedIds: {
+    type: Array,
+    default: () => [],
+  },
+  highlightSetId: {
+    type: String,
+    default: '',
+  },
+  equippedIds: {
+    type: Array,
+    default: () => [],
+  },
+  room: {
+    type: String,
+    default: '',
+  },
 })
 
-const emit = defineEmits(['action', 'pin', 'preview'])
+const emit = defineEmits(['action', 'pin', 'preview', 'hunt-set', 'select-set'])
 
 const categories = [
   { id: 'all', label: 'All' },
@@ -78,6 +99,7 @@ const statusFilter = ref('all')
 const searchQuery = ref('')
 const sortBy = ref('catalog')
 const view = ref('showcase')
+const setsOpen = ref(false)
 
 try {
   const saved = globalThis.localStorage?.getItem(VIEW_KEY)
@@ -340,6 +362,45 @@ onUnmounted(() => {
   clearConfirm()
 })
 
+const setRows = computed(() => progressCombos(props.sets, props.ownedIds, props.equippedIds, props.room, props.slotById))
+const completedSetCount = computed(() => setRows.value.filter((row) => row.complete).length)
+
+const openChipId = ref('')
+const pinnedChipId = ref('')
+
+function chipFor(item) {
+  return comboChipForItem(props.sets, props.ownedIds, item.id, props.equippedIds, props.room, props.slotById)
+}
+
+function toggleChip(item, event) {
+  event.stopPropagation()
+  if (pinnedChipId.value === item.id) {
+    pinnedChipId.value = ''
+    openChipId.value = ''
+    return
+  }
+  pinnedChipId.value = item.id
+  openChipId.value = item.id
+}
+
+function leaveChip(item) {
+  if (pinnedChipId.value !== item.id) openChipId.value = ''
+}
+
+function itemById(id) {
+  return props.items.find((row) => row.id === id) || null
+}
+
+function isSetMissing(item) {
+  if (!props.highlightSetId) return false
+  const row = setRows.value.find((set) => set.id === props.highlightSetId)
+  return Boolean(row && row.missing.includes(item.id))
+}
+
+function huntSet(row) {
+  emit('hunt-set', row)
+}
+
 function primaryButtonText(item) {
   if (props.busyId === item.id) return 'Working…'
   if (item.owned) return item.equipped ? 'Unequip' : 'Equip'
@@ -411,6 +472,69 @@ function primaryButtonText(item) {
         >
           Compact
         </button>
+      </div>
+    </div>
+
+    <div
+      v-if="setRows.length"
+      class="sets-strip"
+      data-testid="sets-strip"
+    >
+      <button
+        class="sets-strip-toggle"
+        data-testid="sets-strip-toggle"
+        type="button"
+        :aria-expanded="setsOpen ? 'true' : 'false'"
+        @click="setsOpen = !setsOpen"
+      >
+        Combos: {{ completedSetCount }} / {{ setRows.length }}
+      </button>
+      <div
+        v-if="setsOpen"
+        class="sets-strip-grid"
+        data-testid="sets-strip-grid"
+      >
+        <article
+          v-for="row in setRows"
+          :key="row.id"
+          class="set-card"
+          :data-testid="'set-card-' + row.id"
+        >
+          <h3>{{ row.name }} · {{ row.owned }}/{{ row.total }}</h3>
+          <div class="set-silhouettes">
+            <span
+              v-for="id in row.items"
+              :key="id"
+              class="set-silhouette"
+              :class="row.missing.includes(id) ? 'missing' : 'owned'"
+              :title="(itemById(id) && itemById(id).name) || id"
+            >
+              <img
+                v-if="itemById(id) && itemById(id).url"
+                alt=""
+                :src="itemById(id).url"
+              >
+            </span>
+          </div>
+          <button
+            v-if="row.complete"
+            class="sets-pin-btn"
+            type="button"
+            :data-testid="'set-wear-' + row.id"
+            @click="emit('select-set', row.id)"
+          >
+            Wear {{ row.reward.badge }}
+          </button>
+          <button
+            v-else
+            class="sets-pin-btn"
+            type="button"
+            :data-testid="'set-pin-' + row.id"
+            @click="huntSet(row)"
+          >
+            Pin Missing Pieces
+          </button>
+        </article>
       </div>
     </div>
 
@@ -522,8 +646,10 @@ function primaryButtonText(item) {
             locked: isRankLocked(item),
             starter: isStarter(item),
             'is-room-card': item.category === 'rooms',
+            'set-missing': isSetMissing(item),
           },
         ]"
+        :data-set-missing="isSetMissing(item) ? '1' : '0'"
         tabindex="0"
         @focusin="emit('preview', item)"
         @focusout="onCardFocusOut"
@@ -566,6 +692,35 @@ function primaryButtonText(item) {
               class="starter-pill"
             >
               Starter
+            </span>
+            <span
+              v-if="chipFor(item)"
+              class="set-chip-wrap"
+              @mouseenter="openChipId = item.id"
+              @mouseleave="leaveChip(item)"
+            >
+              <button
+                class="set-chip"
+                type="button"
+                :aria-expanded="openChipId === item.id ? 'true' : 'false'"
+                :data-testid="'set-chip-' + item.id"
+                @click="toggleChip(item, $event)"
+              >
+                {{ chipFor(item).label }}
+              </button>
+              <span
+                v-if="openChipId === item.id"
+                class="set-chip-list"
+                :data-testid="'set-chip-list-' + item.id"
+              >
+                <span
+                  v-for="row in chipFor(item).rows"
+                  :key="row.id"
+                  class="set-chip"
+                >
+                  {{ row.label }}
+                </span>
+              </span>
             </span>
           </div>
 

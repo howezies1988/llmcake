@@ -166,6 +166,11 @@ export async function getGear(botId = '') {
     botName: typeof body.bot_name === 'string' ? body.bot_name : '',
     refundedRetiredSlices: refunded,
     refunded_retired_slices: refunded,
+    combos: Array.isArray(body.combos) ? body.combos : [],
+    comboProgress: Array.isArray(body.combo_progress) ? body.combo_progress : [],
+    completedCombos: Array.isArray(body.completed_combos) ? body.completed_combos : [],
+    ownedIds: Array.isArray(body.owned_ids) ? body.owned_ids : [],
+    equippedIds: Array.isArray(body.equipped_ids) ? body.equipped_ids : [],
   }
 }
 

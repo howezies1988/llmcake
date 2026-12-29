@@ -80,7 +80,7 @@ func TestAvatarOptionsHaveNoNullSlotLists(t *testing.T) {
 		if err := json.Unmarshal(body, &raw); err != nil {
 			t.Fatal(err)
 		}
-		for _, slot := range []string{"hair", "neck_tattoo", "clothing", "held_prop", "held_prop_left", "bottoms"} {
+		for _, slot := range []string{"hair", "eyewear", "neck_tattoo", "clothing", "held_prop", "held_prop_left", "bottoms"} {
 			items, ok := raw.Items[slot]
 			if !ok {
 				t.Fatalf("avatar/options%s: items missing slot %q: %s", q, slot, body)

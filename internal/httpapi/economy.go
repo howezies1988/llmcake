@@ -32,12 +32,17 @@ type balanceJSON struct {
 }
 
 type gearListJSON struct {
-	BotID                 string       `json:"bot_id"`
-	BotName               string       `json:"bot_name"`
-	Items                 []gear.Item  `json:"items"`
-	WishlistID            string       `json:"wishlist_id"`
-	Treats                []gear.Treat `json:"treats"`
-	RefundedRetiredSlices int          `json:"refunded_retired_slices,omitempty"`
+	BotID                 string               `json:"bot_id"`
+	BotName               string               `json:"bot_name"`
+	Items                 []gear.Item          `json:"items"`
+	WishlistID            string               `json:"wishlist_id"`
+	Treats                []gear.Treat         `json:"treats"`
+	RefundedRetiredSlices int                  `json:"refunded_retired_slices,omitempty"`
+	Combos                []gear.Combo         `json:"combos"`
+	ComboProgress         []gear.ComboProgress `json:"combo_progress"`
+	CompletedCombos       []string             `json:"completed_combos"`
+	OwnedIDs              []string             `json:"owned_ids"`
+	EquippedIDs           []string             `json:"equipped_ids"`
 }
 
 type wishlistJSON struct {
@@ -110,6 +115,23 @@ func (s *Server) gear(w http.ResponseWriter, r *http.Request) {
 	if list, lerr := s.backend.List(r.Context()); lerr == nil {
 		allRecs = list.Records
 	}
+	owned := gear.OwnedIDs(st)
+	equipped := gear.EquippedIDs(st)
+	combos, err := gear.Combos()
+	if err != nil {
+		s.writeErr(w, http.StatusInternalServerError, "internal", "")
+		return
+	}
+	room := ""
+	if st.Avatar != nil {
+		room = st.Avatar.Stage
+	}
+	progress := gear.ProgressCombos(owned, equipped, room)
+	completed := gear.CompletedCombos(owned, equipped, room)
+	completedIDs := make([]string, 0, len(completed))
+	for _, combo := range completed {
+		completedIDs = append(completedIDs, combo.ID)
+	}
 	s.writeJSON(w, http.StatusOK, gearListJSON{
 		BotID:                 botID,
 		BotName:               s.botDisplayName(allRecs, botID, explicitName),
@@ -117,7 +139,27 @@ func (s *Server) gear(w http.ResponseWriter, r *http.Request) {
 		WishlistID:            st.WishlistID,
 		Treats:                gear.DecorateTreats(st, time.Now()),
 		RefundedRetiredSlices: st.RefundedRetiredSlices,
+		Combos:                combos,
+		ComboProgress:         progress,
+		CompletedCombos:       completedIDs,
+		OwnedIDs:              owned,
+		EquippedIDs:           equipped,
 	}, "")
+}
+
+func (s *Server) gearCombos(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		s.writeErr(w, http.StatusMethodNotAllowed, "method-not-allowed", "")
+		return
+	}
+	combos, err := gear.Combos()
+	if err != nil {
+		s.writeErr(w, http.StatusInternalServerError, "internal", "")
+		return
+	}
+	s.writeJSON(w, http.StatusOK, struct {
+		Combos []gear.Combo `json:"combos"`
+	}{Combos: combos}, "")
 }
 
 func (s *Server) gearBuy(w http.ResponseWriter, r *http.Request) {

@@ -214,6 +214,11 @@ paths:
       responses:
         "200":
           description: Shop items with owned and equipped flags.
+  /v1/gear/combos:
+    get:
+      responses:
+        "200":
+          description: Declarative combo catalog. Outfit, owned, and room completion is derived.
   /v1/gear/catalog:
     get:
       responses:
@@ -810,6 +815,66 @@ components:
       properties:
         version:
           type: integer
+    GearCombo:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+        items:
+          type: array
+          items:
+            type: string
+        count:
+          type: integer
+        groups:
+          type: array
+          items:
+            type: object
+            properties:
+              any:
+                type: array
+                items:
+                  type: string
+              count:
+                type: integer
+        require:
+          type: object
+          properties:
+            hat:
+              type: array
+              items:
+                type: string
+            eyewear:
+              type: array
+              items:
+                type: string
+            eyewear_any:
+              type: boolean
+            hand:
+              type: array
+              items:
+                type: string
+        room_affinity:
+          type: string
+        reward:
+          type: object
+          properties:
+            badge:
+              type: string
+            aura:
+              type: string
+            fx:
+              type: string
+            color:
+              type: string
+            shape:
+              type: string
+            motion:
+              type: string
     GearCatalog:
       type: object
       properties:
@@ -1042,6 +1107,8 @@ components:
       properties:
         hair:
           type: string
+        eyewear:
+          type: string
         neck_tattoo:
           type: string
         clothing:
@@ -1195,6 +1262,22 @@ components:
           type: array
         stage_layout:
           $ref: "#/components/schemas/StageLayout"
+        owned_ids:
+          type: array
+          items:
+            type: string
+        equipped_ids:
+          type: array
+          items:
+            type: string
+        combos:
+          type: array
+          items:
+            $ref: "#/components/schemas/GearCombo"
+        completed_combos:
+          type: array
+          items:
+            type: string
         state_hash:
           type: string
         refunded_retired_slices:

@@ -53,7 +53,7 @@ func TestGearLibraryEmbedded(t *testing.T) {
 	}
 	want := map[string]GearShop{
 		"ball-cap":           {SKU: "ball-cap", Price: 2, Category: "outfits_hats", WardrobeSlot: "hair", MinRank: 1},
-		"round-glasses":      {SKU: "round-glasses", Price: 2, Category: "outfits_hats", WardrobeSlot: "hair", MinRank: 1},
+		"round-glasses":      {SKU: "round-glasses", Price: 2, Category: "outfits_hats", WardrobeSlot: "eyewear", MinRank: 1},
 		"coffee_mediumroast": {SKU: "coffee_mediumroast", Price: 3, Category: "desk_objects", WardrobeSlot: "held_prop", MinRank: 1},
 		"fruit_apple":        {SKU: "fruit_apple", Price: 3, Category: "hobbies", WardrobeSlot: "held_prop_left", MinRank: 1},
 		"tool_backpack":      {SKU: "tool_backpack", Price: 3, Category: "desk_objects", WardrobeSlot: "held_prop", MinRank: 1},

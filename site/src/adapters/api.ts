@@ -1,3 +1,5 @@
+import type { GearCombo } from "@/domain/combos";
+
 export type Balance = {
   slices: number;
   spent: number;
@@ -31,10 +33,13 @@ export type Treat = {
   expires_unix_ms?: number;
 };
 
+export type { GearCombo };
+
 export type GearResponse = {
   items: GearItem[];
   wishlist_id: string;
   treats: Treat[];
+  combos: GearCombo[];
 };
 
 export type Claim = {
@@ -107,6 +112,7 @@ export async function getGear(): Promise<GearResponse> {
     items: body.items as GearItem[],
     wishlist_id: typeof body.wishlist_id === "string" ? body.wishlist_id : "",
     treats: Array.isArray(body.treats) ? (body.treats as Treat[]) : [],
+    combos: Array.isArray(body.combos) ? (body.combos as GearCombo[]) : [],
   };
 }
 

@@ -130,7 +130,7 @@ function roomObjects(
 }
 
 export function AgentPreview() {
-  const { equipped, balanceInfo, balanceLabel, items, gearManifest, wishlistId, pinWishlist, toggleItem, online, avatarKey, avatarCharacters, avatarCharacter, avatarStage, avatarFurniture, avatarLayouts, pickCharacter, confettiKey, treatIds } = useCake();
+  const { equipped, balanceInfo, balanceLabel, items, gearManifest, wishlistId, pinWishlist, toggleItem, online, avatarKey, avatarCharacters, avatarCharacter, avatarStage, avatarFurniture, avatarLayouts, pickCharacter, confettiKey, treatIds, setLook, toggleSetAura } = useCake();
   const currentAvatar = avatarCharacters.find((row) => row.id === avatarCharacter);
   const catalog = items;
   const unowned = catalog.filter((it) => !it.owned);
@@ -181,9 +181,15 @@ export function AgentPreview() {
       </div>
 
       <div className="avatar-stage-hud mb-3 flex flex-wrap gap-2">
-        <span className="voxel-chip bg-frosting text-white">
+        <button type="button" className="voxel-chip bg-frosting text-white" data-testid="front-set-badge" onClick={toggleSetAura}>
           Rank {balanceInfo.baker_rank} · {balanceInfo.baker_rank_title}
-        </span>
+          {setLook.badge ? ` · ${setLook.badge}` : ""}
+        </button>
+        {setLook.roomVibe ? (
+          <span className="set-vibe-pill" data-testid="front-set-vibe">
+            {setLook.roomVibe}
+          </span>
+        ) : null}
         <span className="voxel-chip bg-white">
           <VoxelGlyph id="slice" className="h-4 w-4" />
           {balanceInfo.balance} slices
@@ -222,6 +228,10 @@ export function AgentPreview() {
               equippedIds={equippedIds}
               gearItems={gearItems}
               treatIds={treatIds}
+              setAura={setLook.activeAura}
+              setFx={setLook.activeFx}
+              setShape={setLook.activeShape}
+              roomVibe={Boolean(setLook.roomVibe)}
             />
           ) : (
             <p className="relative z-[1] mb-6 font-display text-sm font-bold">Avatar offline</p>

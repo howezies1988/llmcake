@@ -19,10 +19,11 @@ const AvatarStyle = "voxel-art"
 var seedPattern = regexp.MustCompile(`^[a-z0-9]{1,32}$`)
 
 // AvatarSlots is the fixed slot order used by catalog, options, and SVG.
-var AvatarSlots = []string{"hair", "neck_tattoo", "clothing", "held_prop", "held_prop_left", "bottoms"}
+var AvatarSlots = []string{"hair", "eyewear", "neck_tattoo", "clothing", "held_prop", "held_prop_left", "bottoms"}
 
 var slotItems = map[string][]string{
-	"hair":           {"chef-hat", "ball-cap", "round-glasses", "bucket-hat", "visor", "bandana", "paper-toque", "beret", "headband-ears", "party-cone", "chef-cloche", "crown-crumb", "sleep-mask", "pixel-shades", "safety-goggles", "visor-tint", "heart-frames", "gold-monocle", "aviators"},
+	"hair":           {"chef-hat", "ball-cap", "bucket-hat", "visor", "bandana", "paper-toque", "beret", "headband-ears", "party-cone", "chef-cloche", "crown-crumb"},
+	"eyewear":        {"round-glasses", "sleep-mask", "pixel-shades", "safety-goggles", "visor-tint", "heart-frames", "gold-monocle", "aviators"},
 	"clothing":       {},
 	"neck_tattoo":    {},
 	"held_prop":      {},
@@ -42,8 +43,12 @@ func init() {
 		if itemSlot[ov.SKU] != "" {
 			continue
 		}
-		slotItems[ov.WardrobeSlot] = append(slotItems[ov.WardrobeSlot], ov.SKU)
-		itemSlot[ov.SKU] = ov.WardrobeSlot
+		slot := ov.WardrobeSlot
+		if slot == "eyewear" {
+			slot = "eyewear"
+		}
+		slotItems[slot] = append(slotItems[slot], ov.SKU)
+		itemSlot[ov.SKU] = slot
 	}
 }
 
@@ -70,6 +75,7 @@ type ProfileConfig struct {
 // EquippedItems is one wardrobe id per avatar slot. Empty means unequipped.
 type EquippedItems struct {
 	Hair         string `json:"hair"`
+	Eyewear      string `json:"eyewear"`
 	NeckTattoo   string `json:"neck_tattoo"`
 	Clothing     string `json:"clothing"`
 	HeldProp     string `json:"held_prop"`
@@ -107,6 +113,7 @@ type ProfilePatch struct {
 // EquippedItemsPatch updates only the slots that are present. Empty string clears a slot.
 type EquippedItemsPatch struct {
 	Hair         *string `json:"hair"`
+	Eyewear      *string `json:"eyewear"`
 	NeckTattoo   *string `json:"neck_tattoo"`
 	Clothing     *string `json:"clothing"`
 	HeldProp     *string `json:"held_prop"`
@@ -340,6 +347,8 @@ func equippedFromGear(st State) EquippedItems {
 		switch itemSlot[it.ID] {
 		case "hair":
 			eq.Hair = it.ID
+		case "eyewear":
+			eq.Eyewear = it.ID
 		case "neck_tattoo":
 			eq.NeckTattoo = it.ID
 		case "clothing":
@@ -379,6 +388,8 @@ func slotValue(eq EquippedItems, slot string) string {
 	switch slot {
 	case "hair":
 		return eq.Hair
+	case "eyewear":
+		return eq.Eyewear
 	case "neck_tattoo":
 		return eq.NeckTattoo
 	case "clothing":
@@ -606,6 +617,9 @@ func MergeAvatar(cur Avatar, patch AvatarPatch) Avatar {
 		if patch.EquippedItems.Hair != nil {
 			cur.EquippedItems.Hair = *patch.EquippedItems.Hair
 		}
+		if patch.EquippedItems.Eyewear != nil {
+			cur.EquippedItems.Eyewear = *patch.EquippedItems.Eyewear
+		}
 		if patch.EquippedItems.NeckTattoo != nil {
 			cur.EquippedItems.NeckTattoo = *patch.EquippedItems.NeckTattoo
 		}
@@ -735,6 +749,7 @@ func avatarFromBotDoc(bdoc botDoc, home, botID string, st State) *Avatar {
 		}
 		for slot, value := range map[string]*string{
 			"hair":           &av.EquippedItems.Hair,
+			"eyewear":        &av.EquippedItems.Eyewear,
 			"neck_tattoo":    &av.EquippedItems.NeckTattoo,
 			"clothing":       &av.EquippedItems.Clothing,
 			"held_prop":      &av.EquippedItems.HeldProp,

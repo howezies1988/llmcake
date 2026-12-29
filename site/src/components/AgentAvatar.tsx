@@ -60,6 +60,10 @@ export function AgentAvatar({
   bounds = null,
   boundsSource = "",
   gearItems = [],
+  setAura = "",
+  setFx = "",
+  setShape = "",
+  roomVibe = false,
 }: {
   character: string;
   animations?: AvatarAnimations;
@@ -72,6 +76,10 @@ export function AgentAvatar({
   bounds?: SilhouetteBounds | null;
   boundsSource?: string;
   gearItems?: GearOverlayItem[];
+  setAura?: string;
+  setFx?: string;
+  setShape?: string;
+  roomVibe?: boolean;
 }) {
   const [clip, setClip] = useState<ClipName>("idle");
   const [playKey, setPlayKey] = useState(0);
@@ -320,7 +328,7 @@ export function AgentAvatar({
         data-testid="agent-avatar"
       >
         <div className="agent-avatar-motion">
-          <GearLayers clip="idle" equippedIds={equippedIds} fit={fit} baseline={baseline} offsets={anchorOffsets} skipIds={pngSkipIds} treatIds={treatIds} />
+          <GearLayers clip="idle" equippedIds={equippedIds} fit={fit} baseline={baseline} offsets={anchorOffsets} skipIds={pngSkipIds} treatIds={treatIds} setAura={setAura} setFx={setFx} setShape={setShape} roomVibe={roomVibe} />
           {pngGear.map((row) => (
             <img
               key={row.url}
@@ -360,7 +368,7 @@ export function AgentAvatar({
         className={`agent-avatar-motion${isCssMove(animations, clip) ? ` agent-avatar-move-${clip}` : ""}`}
       >
         <div className="agent-avatar-ground">
-        <GearLayers clip={clip} equippedIds={equippedIds} fit={fit} baseline={baseline} offsets={anchorOffsets} skipIds={pngSkipIds} treatIds={treatIds} />
+        <GearLayers clip={clip} equippedIds={equippedIds} fit={fit} baseline={baseline} offsets={anchorOffsets} skipIds={pngSkipIds} treatIds={treatIds} setAura={setAura} setFx={setFx} setShape={setShape} roomVibe={roomVibe} />
         {pngGear.map((row) => (
           <img
             key={row.url}

@@ -57,6 +57,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/v1/balance", s.balance)
 	s.mux.HandleFunc("/v1/gear", s.gear)
 	s.mux.HandleFunc("/v1/gear/catalog", s.gearCatalog)
+	s.mux.HandleFunc("/v1/gear/combos", s.gearCombos)
 	s.mux.HandleFunc("/v1/gear/buy", s.gearBuy)
 	s.mux.HandleFunc("/v1/gear/wishlist", s.gearWishlist)
 	s.mux.HandleFunc("/v1/gear/treat", s.gearTreat)

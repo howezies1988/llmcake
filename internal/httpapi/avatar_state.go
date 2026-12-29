@@ -49,21 +49,25 @@ type avatarStateChip struct {
 }
 
 type avatarStateJSON struct {
-	BotID         string                            `json:"bot_id"`
-	BotName       string                            `json:"bot_name"`
-	Character     avatarStateCharacter              `json:"character"`
-	Animations    map[string]data.AvatarClip        `json:"animations,omitempty"`
-	AnchorOffsets map[string]data.AvatarAnchorNudge `json:"anchor_offsets,omitempty"`
-	Bounds        *data.AvatarBounds                `json:"bounds,omitempty"`
-	BoundsSource  string                            `json:"bounds_source,omitempty"`
-	Ledger        avatarStateLedger                 `json:"ledger"`
-	ActiveTreats  []avatarStateTreat                `json:"active_treats"`
-	EquippedItems map[string]avatarStateChip        `json:"equipped_items"`
-	Stage         string                            `json:"stage"`
-	StageURL      string                            `json:"stage_url,omitempty"`
-	Furniture     []data.FurniturePublic            `json:"furniture,omitempty"`
-	StageLayout   *data.StageLayout                 `json:"stage_layout,omitempty"`
-	StateHash     string                            `json:"state_hash"`
+	BotID           string                            `json:"bot_id"`
+	BotName         string                            `json:"bot_name"`
+	Character       avatarStateCharacter              `json:"character"`
+	Animations      map[string]data.AvatarClip        `json:"animations,omitempty"`
+	AnchorOffsets   map[string]data.AvatarAnchorNudge `json:"anchor_offsets,omitempty"`
+	Bounds          *data.AvatarBounds                `json:"bounds,omitempty"`
+	BoundsSource    string                            `json:"bounds_source,omitempty"`
+	Ledger          avatarStateLedger                 `json:"ledger"`
+	ActiveTreats    []avatarStateTreat                `json:"active_treats"`
+	EquippedItems   map[string]avatarStateChip        `json:"equipped_items"`
+	Stage           string                            `json:"stage"`
+	StageURL        string                            `json:"stage_url,omitempty"`
+	Furniture       []data.FurniturePublic            `json:"furniture,omitempty"`
+	StageLayout     *data.StageLayout                 `json:"stage_layout,omitempty"`
+	OwnedIDs        []string                          `json:"owned_ids"`
+	EquippedIDs     []string                          `json:"equipped_ids"`
+	Combos          []gear.Combo                      `json:"combos,omitempty"`
+	CompletedCombos []string                          `json:"completed_combos"`
+	StateHash       string                            `json:"state_hash"`
 }
 
 func (s *Server) avatarState(w http.ResponseWriter, r *http.Request) {
@@ -216,6 +220,18 @@ func (s *Server) buildAvatarState(r *http.Request) (avatarStateJSON, error) {
 	if layout, ok := data.StageLayoutFor(av.Stage); ok {
 		out.StageLayout = &layout
 	}
+	owned := gear.OwnedIDs(gst)
+	equippedIDs := gear.EquippedIDs(gst)
+	out.OwnedIDs = owned
+	out.EquippedIDs = equippedIDs
+	if combos, err := gear.Combos(); err == nil {
+		out.Combos = combos
+	}
+	completed := gear.CompletedCombos(owned, equippedIDs, av.Stage)
+	out.CompletedCombos = make([]string, 0, len(completed))
+	for _, combo := range completed {
+		out.CompletedCombos = append(out.CompletedCombos, combo.ID)
+	}
 	out.StateHash = avatarStateHash(out)
 	return out, nil
 }
@@ -224,6 +240,8 @@ func slotValue(eq gear.EquippedItems, slot string) string {
 	switch slot {
 	case "hair":
 		return eq.Hair
+	case "eyewear":
+		return eq.Eyewear
 	case "neck_tattoo":
 		return eq.NeckTattoo
 	case "clothing":
