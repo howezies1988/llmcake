@@ -1,16 +1,20 @@
+import { canonicalGearId } from './gearAliases.js'
+
 const COMBO_KEY = 'llmcake.activeCombo'
 const AURA_KEY = 'llmcake.comboAuraOn'
 
 export function idSet(ids) {
   const have = {}
   for (const id of ids || []) {
-    if (id) have[id] = true
+    const canon = canonicalGearId(id)
+    if (canon) have[canon] = true
   }
   return have
 }
 
 function slotOf(id, slotById) {
-  return (slotById && slotById[id]) || ''
+  if (!slotById) return ''
+  return slotById[id] || slotById[canonicalGearId(id)] || ''
 }
 
 function hasAny(ids, have) {
@@ -102,7 +106,7 @@ export function comboProgressLabel(row) {
 
 export function comboChipsForItem(combos, ownedIDs, equippedIDs, room, slotById, itemId) {
   return progressCombos(combos, ownedIDs, equippedIDs, room, slotById)
-    .filter((row) => (row.items || []).includes(itemId))
+    .filter((row) => (row.items || []).includes(canonicalGearId(itemId)))
     .map((row) => ({
       id: row.id,
       name: row.name,

@@ -75,7 +75,7 @@ func TestGearManifestAndAvatarOverlayState(t *testing.T) {
 	if strings.Contains(string(raw), `"license"`) || strings.Contains(string(raw), `"file"`) {
 		t.Fatalf("manifest leaked source fields: %s", raw)
 	}
-	if !strings.Contains(string(raw), `"fruit_apple"`) || !strings.Contains(string(raw), `/v1/gear/hand/fruit_apple.png`) {
+	if !strings.Contains(string(raw), `"apple"`) || !strings.Contains(string(raw), `/v1/gear/hand/fruit_apple.png`) {
 		t.Fatalf("manifest %s", raw)
 	}
 
@@ -103,7 +103,7 @@ func TestGearManifestAndAvatarOverlayState(t *testing.T) {
 		t.Fatal(err)
 	}
 	chip := st.EquippedItems["hair"]
-	if chip.SKU != "ball-cap" || chip.URL != "/v1/gear/head/ball-cap.png" || chip.Anchor != "head" {
+	if chip.SKU != "baseball-cap" || chip.URL != "/v1/gear/head/ball-cap.png" || chip.Anchor != "head" {
 		t.Fatalf("overlay %+v", chip)
 	}
 	if chip.Scale == 0 {
@@ -120,7 +120,7 @@ func TestBuyOverlayLibraryItem(t *testing.T) {
 	}
 	raw, _ := io.ReadAll(list.Body)
 	list.Body.Close()
-	if list.StatusCode != 200 || !strings.Contains(string(raw), `"fruit_apple"`) {
+	if list.StatusCode != 200 || !strings.Contains(string(raw), `"apple"`) {
 		t.Fatalf("shop missing overlay sku: %s", raw)
 	}
 	for i := 0; i < 3; i++ {
@@ -147,7 +147,7 @@ func TestBuyOverlayLibraryItem(t *testing.T) {
 		t.Fatal(err)
 	}
 	chip := st.EquippedItems["held_prop_left"]
-	if chip.SKU != "fruit_apple" || chip.URL != "/v1/gear/hand/fruit_apple.png" || chip.Anchor != "hand_left" {
+	if chip.SKU != "apple" || chip.URL != "/v1/gear/hand/fruit_apple.png" || chip.Anchor != "hand_left" {
 		t.Fatalf("equipped %+v", chip)
 	}
 }

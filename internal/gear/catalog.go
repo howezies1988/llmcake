@@ -74,33 +74,33 @@ type Item struct {
 
 var items = []Item{
 	// Common (Day 1-2 immediate hook, min_rank: 1, 1-3 slices)
-	{ID: "ball-cap", Name: "Baseball Cap", Price: 2, Cost: 2, Rarity: "common", Category: "outfits_hats", MinRank: 1, Blurb: "Red cap with a curved brim."},
+	{ID: "baseball-cap", Name: "Baseball Cap", Price: 2, Cost: 2, Rarity: "common", Category: "outfits_hats", MinRank: 1, Blurb: "Red cap with a curved brim."},
 	{ID: "round-glasses", Name: "Round Glasses", Price: 2, Cost: 2, Rarity: "common", Category: "outfits_hats", MinRank: 1, Blurb: "Cocoa rims with bright cyan lenses."},
 
 	// Uncommon (Week 1-2 identity, min_rank: 2, 4-7 slices)
-	{ID: "chef-hat", Name: "Snowflake Beanie", Price: 6, Cost: 6, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "A cozy snowflake beanie for bots that stay cool under pressure."},
+	{ID: "snowflake-beanie", Name: "Snowflake Beanie", Price: 6, Cost: 6, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "A cozy snowflake beanie for bots that stay cool under pressure."},
 
 	// Epic (Month 1 real choices, min_rank: 3, 10-14 slices)
 
 	// Legendary (Endgame prestige, min_rank: 4, 21-28 slices)
 
 	// Remaining wardrobe list.
-	{ID: "bucket-hat", Name: "Cowboy Hat", Price: 3, Cost: 3, Rarity: "common", Category: "outfits_hats", MinRank: 1, Blurb: "Rounds up stray pull requests, then rides off into the sunset."},
-	{ID: "visor", Name: "Rainbow Cap", Price: 5, Cost: 5, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "A multicolor cap that makes every commit a little brighter."},
-	{ID: "bandana", Name: "Candy Stripe Top Hat", Price: 4, Cost: 4, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Dress to impress. May contain traces of peppermint."},
-	{ID: "paper-toque", Name: "Trapper Hat", Price: 6, Cost: 6, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Red plaid flaps and a dark brim."},
-	{ID: "beret", Name: "Elf Hat", Price: 5, Cost: 5, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Pointy enough to catch secrets whispered on the staging branch."},
-	{ID: "headband-ears", Name: "Jester Hat", Price: 6, Cost: 6, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Three points with gold bells."},
-	{ID: "party-cone", Name: "Rainbow Hat", Price: 8, Cost: 8, Rarity: "epic", Category: "outfits_hats", MinRank: 3, Blurb: "Pointed hat with a rainbow crown."},
-	{ID: "chef-cloche", Name: "Top Hat", Price: 8, Cost: 8, Rarity: "epic", Category: "outfits_hats", MinRank: 3, Blurb: "Purple top hat with a dark band."},
-	{ID: "crown-crumb", Name: "Crown", Price: 15, Cost: 15, Rarity: "legendary", Category: "outfits_hats", MinRank: 4, Blurb: "Gold crown with red jewels."},
-	{ID: "sleep-mask", Name: "Nap Mask", Price: 2, Cost: 2, Rarity: "common", Category: "outfits_hats", MinRank: 1, Blurb: "Cream band with a closed-eye stitch."},
+	{ID: "cowboy-hat", Name: "Cowboy Hat", Price: 3, Cost: 3, Rarity: "common", Category: "outfits_hats", MinRank: 1, Blurb: "Rounds up stray pull requests, then rides off into the sunset."},
+	{ID: "rainbow-cap", Name: "Rainbow Cap", Price: 5, Cost: 5, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "A multicolor cap that makes every commit a little brighter."},
+	{ID: "candy-stripe-top-hat", Name: "Candy Stripe Top Hat", Price: 4, Cost: 4, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Dress to impress. May contain traces of peppermint."},
+	{ID: "trapper-hat", Name: "Trapper Hat", Price: 6, Cost: 6, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Red plaid flaps and a dark brim."},
+	{ID: "elf-hat", Name: "Elf Hat", Price: 5, Cost: 5, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Pointy enough to catch secrets whispered on the staging branch."},
+	{ID: "jester-hat", Name: "Jester Hat", Price: 6, Cost: 6, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Three points with gold bells."},
+	{ID: "rainbow-hat", Name: "Rainbow Hat", Price: 8, Cost: 8, Rarity: "epic", Category: "outfits_hats", MinRank: 3, Blurb: "Pointed hat with a rainbow crown."},
+	{ID: "top-hat", Name: "Top Hat", Price: 8, Cost: 8, Rarity: "epic", Category: "outfits_hats", MinRank: 3, Blurb: "Purple top hat with a dark band."},
+	{ID: "crown", Name: "Crown", Price: 15, Cost: 15, Rarity: "legendary", Category: "outfits_hats", MinRank: 4, Blurb: "Gold crown with red jewels."},
+	{ID: "nap-mask", Name: "Nap Mask", Price: 2, Cost: 2, Rarity: "common", Category: "outfits_hats", MinRank: 1, Blurb: "Cream band with a closed-eye stitch."},
 	{ID: "pixel-shades", Name: "Pixel Shades", Price: 5, Cost: 5, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Blocky black lenses."},
 	{ID: "safety-goggles", Name: "Safety Goggles", Price: 6, Cost: 6, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Cream strap and gold rims."},
-	{ID: "visor-tint", Name: "Arcade Visor Lens", Price: 5, Cost: 5, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Translucent cyan strip."},
+	{ID: "arcade-visor-lens", Name: "Arcade Visor Lens", Price: 5, Cost: 5, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Translucent cyan strip."},
 	{ID: "heart-frames", Name: "Heart Frames", Price: 6, Cost: 6, Rarity: "uncommon", Category: "outfits_hats", MinRank: 2, Blurb: "Heart-shaped lenses that make even legacy code look adorable."},
 	{ID: "gold-monocle", Name: "Gold Monocle", Price: 9, Cost: 9, Rarity: "epic", Category: "outfits_hats", MinRank: 3, Blurb: "Single lens on the right."},
-	{ID: "aviators", Name: "Diner Aviators", Price: 9, Cost: 9, Rarity: "epic", Category: "outfits_hats", MinRank: 3, Blurb: "Gold wire with cocoa tint."},
+	{ID: "diner-aviators", Name: "Diner Aviators", Price: 9, Cost: 9, Rarity: "epic", Category: "outfits_hats", MinRank: 3, Blurb: "Gold wire with cocoa tint."},
 	// Rooms and furniture. One room may be equipped; furniture pieces stack.
 	{ID: "living_room", Name: "Living Room", Price: 7, Cost: 7, Rarity: "uncommon", Category: "rooms", MinRank: 1, Blurb: "Warm wall and wood floor behind your avatar.", URL: "/v1/stages/living_room.png"},
 	{ID: "kitchen", Name: "Kitchen", Price: 7, Cost: 7, Rarity: "uncommon", Category: "rooms", MinRank: 1, Blurb: "Light grey wall and dark tile for the live stage.", URL: "/v1/stages/kitchen.png"},
@@ -221,8 +221,9 @@ func Decorate(st State) []Item {
 	return out
 }
 
-// Lookup returns a shop item by id.
+// Lookup returns a shop item by id. Legacy catalog ids resolve to the current slug.
 func Lookup(id string) (Item, error) {
+	id = data.CanonicalGearID(id)
 	if it, ok := byID[id]; ok {
 		if ov, found := data.GearLookup(it.ID); found {
 			it.URL = ov.URL

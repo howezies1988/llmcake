@@ -1,3 +1,5 @@
+import { canonicalGearId } from "@/domain/gearAliases";
+
 type Cell = [number, number, number, number, string];
 
 const INK = "#2a1b2e";
@@ -43,7 +45,7 @@ const GLYPHS: Record<string, Cell[]> = {
     [10, 8, 2, 2, "#2ec4ff"],
     [3, 12, 10, 1, INK],
   ],
-  "chef-hat": [
+  "snowflake-beanie": [
     [4, 3, 8, 5, "#f8ecd0"],
     [3, 5, 2, 3, "#f8ecd0"],
     [11, 5, 2, 3, "#f8ecd0"],
@@ -84,7 +86,7 @@ const GLYPHS: Record<string, Cell[]> = {
     [6, 10, 4, 2, "#fff7ea"],
     [11, 9, 1, 1, "#ffc82c"],
   ],
-  "ball-cap": [
+  "baseball-cap": [
     [4, 4, 8, 5, "#3868b0"],
     [2, 9, 12, 3, "#7c5838"],
     [7, 3, 2, 2, "#f8ecd0"],
@@ -94,45 +96,45 @@ const GLYPHS: Record<string, Cell[]> = {
     [9, 6, 6, 5, "#3868b0"],
     [7, 8, 2, 1, "#201c28"],
   ],
-  "bucket-hat": [
+  "cowboy-hat": [
     [4, 4, 8, 5, "#f8ecd0"],
     [2, 9, 12, 3, "#7c5838"],
   ],
-  "visor": [
+  "rainbow-cap": [
     [2, 8, 12, 3, "#3868b0"],
   ],
-  "bandana": [
+  "candy-stripe-top-hat": [
     [3, 6, 10, 5, "#4070b8"],
     [12, 7, 2, 3, "#7c5838"],
   ],
-  "paper-toque": [
+  "trapper-hat": [
     [4, 3, 8, 6, "#f8ecd0"],
     [3, 9, 10, 2, "#d4a840"],
   ],
-  "beret": [
+  "elf-hat": [
     [3, 5, 10, 5, "#28447c"],
     [7, 3, 2, 2, "#7c5838"],
   ],
-  "headband-ears": [
+  "jester-hat": [
     [2, 3, 3, 4, "#e8d098"],
     [11, 3, 3, 4, "#e8d098"],
     [4, 7, 8, 2, "#f8ecd0"],
   ],
-  "party-cone": [
+  "rainbow-hat": [
     [6, 2, 4, 10, "#d4a840"],
     [7, 5, 1, 1, "#4070b8"],
   ],
-  "chef-cloche": [
+  "top-hat": [
     [3, 5, 10, 6, "#f8ecd0"],
     [7, 3, 2, 2, "#d4a840"],
   ],
-  "crown-crumb": [
+  "crown": [
     [2, 6, 12, 5, "#d4a840"],
     [3, 3, 2, 4, "#d4a840"],
     [7, 2, 2, 5, "#d4a840"],
     [11, 3, 2, 4, "#d4a840"],
   ],
-  "sleep-mask": [
+  "nap-mask": [
     [2, 6, 12, 4, "#f8ecd0"],
     [4, 7, 3, 2, "#201c28"],
     [9, 7, 3, 2, "#201c28"],
@@ -145,7 +147,7 @@ const GLYPHS: Record<string, Cell[]> = {
     [2, 6, 5, 4, "#d4a840"],
     [9, 6, 5, 4, "#d4a840"],
   ],
-  "visor-tint": [
+  "arcade-visor-lens": [
     [1, 6, 14, 4, "#3868b0"],
   ],
   "heart-frames": [
@@ -155,7 +157,7 @@ const GLYPHS: Record<string, Cell[]> = {
   "gold-monocle": [
     [8, 5, 5, 5, "#d4a840"],
   ],
-  "aviators": [
+  "diner-aviators": [
     [1, 6, 6, 4, "#d4a840"],
     [9, 6, 6, 4, "#d4a840"],
   ],
@@ -245,7 +247,7 @@ export function VoxelGlyph({
   className?: string;
   title?: string;
 }) {
-  const rows = GLYPHS[id] ?? GLYPHS.slice;
+  const rows = GLYPHS[canonicalGearId(id)] ?? GLYPHS.slice;
   return (
     <svg
       viewBox="0 0 16 16"

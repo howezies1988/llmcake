@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"llmcake/data"
 	"llmcake/internal/gear"
 )
 
@@ -127,15 +128,16 @@ func drawFace(b *strings.Builder, cx, cy float64, nudge int) {
 }
 
 func drawHair(b *strings.Builder, id, hair string) {
+	id = data.CanonicalGearID(id)
 	isoCube(b, 80, 22, 25, 12.5, 18, hair)
 	isoCube(b, 62, 32, 8, 4, 16, hair)
 	isoCube(b, 98, 30, 8, 4, 12, hair)
 	isoCube(b, 72, 36, 7, 3.5, 8, hair)
 	switch id {
-	case "chef-hat":
+	case "snowflake-beanie":
 		isoCube(b, 80, 4, 20, 10, 16, "#f8ecd0")
 		isoCube(b, 80, 16, 23, 11.5, 5, "#f8ecd0")
-	case "ball-cap":
+	case "baseball-cap":
 		isoCube(b, 80, 10, 18, 9, 10, "#3868b0")
 		isoCube(b, 80, 18, 22, 11, 4, "#7c5838")
 		isoCube(b, 80, 6, 3, 1.5, 3, "#f8ecd0")
@@ -144,32 +146,32 @@ func drawHair(b *strings.Builder, id, hair string) {
 		isoCube(b, 92, 44, 6, 3, 6, "#7c5838")
 		isoCube(b, 68, 44, 4, 2, 4, "#2ec4ff")
 		isoCube(b, 92, 44, 4, 2, 4, "#2ec4ff")
-	case "bucket-hat":
+	case "cowboy-hat":
 		isoCube(b, 80, 10, 16, 8, 10, "#f8ecd0")
 		isoCube(b, 80, 18, 22, 11, 4, "#7c5838")
-	case "visor":
+	case "rainbow-cap":
 		isoCube(b, 80, 16, 22, 11, 4, "#3868b0")
-	case "bandana":
+	case "candy-stripe-top-hat":
 		isoCube(b, 80, 16, 20, 10, 6, "#4070b8")
 		isoCube(b, 98, 18, 4, 2, 6, "#7c5838")
-	case "paper-toque":
+	case "trapper-hat":
 		isoCube(b, 80, 6, 16, 8, 12, "#f8ecd0")
 		isoCube(b, 80, 16, 18, 9, 3, "#d4a840")
-	case "beret":
+	case "elf-hat":
 		isoCube(b, 84, 10, 18, 9, 8, "#28447c")
 		isoCube(b, 80, 6, 3, 1.5, 3, "#7c5838")
-	case "headband-ears":
+	case "jester-hat":
 		isoCube(b, 62, 12, 5, 2.5, 10, "#e8d098")
 		isoCube(b, 98, 12, 5, 2.5, 10, "#e8d098")
 		isoCube(b, 80, 16, 18, 9, 3, "#f8ecd0")
-	case "party-cone":
+	case "rainbow-hat":
 		isoCube(b, 80, 4, 8, 4, 16, "#d4a840")
-	case "chef-cloche":
+	case "top-hat":
 		isoCube(b, 80, 8, 18, 9, 12, "#f8ecd0")
 		isoCube(b, 80, 4, 3, 1.5, 3, "#d4a840")
-	case "crown-crumb":
+	case "crown":
 		isoCube(b, 80, 8, 18, 9, 8, "#d4a840")
-	case "sleep-mask":
+	case "nap-mask":
 		isoCube(b, 80, 42, 16, 8, 6, "#f8ecd0")
 		isoCube(b, 72, 44, 3, 1.5, 2, "#201c28")
 		isoCube(b, 88, 44, 3, 1.5, 2, "#201c28")
@@ -184,7 +186,7 @@ func drawHair(b *strings.Builder, id, hair string) {
 		isoCube(b, 92, 44, 7, 3.5, 6, "#d4a840")
 		isoCube(b, 68, 44, 4, 2, 3, "#2ec4ff")
 		isoCube(b, 92, 44, 4, 2, 3, "#2ec4ff")
-	case "visor-tint":
+	case "arcade-visor-lens":
 		isoCube(b, 80, 44, 18, 9, 5, "#2ec4ff")
 	case "heart-frames":
 		isoCube(b, 68, 44, 6, 3, 6, "#ff5c94")
@@ -194,7 +196,7 @@ func drawHair(b *strings.Builder, id, hair string) {
 	case "gold-monocle":
 		isoCube(b, 92, 44, 6, 3, 6, "#d4a840")
 		isoCube(b, 92, 44, 3, 1.5, 3, "#2ec4ff")
-	case "aviators":
+	case "diner-aviators":
 		isoCube(b, 68, 44, 7, 3.5, 6, "#d4a840")
 		isoCube(b, 92, 44, 7, 3.5, 6, "#d4a840")
 		isoCube(b, 68, 45, 5, 2.5, 4, "#7c5838")

@@ -33,8 +33,8 @@ func TestWriteCSRFProtection(t *testing.T) {
 	}{
 		{name: "claims", method: http.MethodPost, path: "/v1/claims", body: `{"feedback":"thank you"}`},
 		{name: "gear", method: http.MethodPost, path: "/v1/gear/ball-cap", body: `{"equip":true}`},
-		{name: "gear-buy", method: http.MethodPost, path: "/v1/gear/buy", body: `{"item_id":"ball-cap"}`},
-		{name: "gear-wishlist", method: http.MethodPost, path: "/v1/gear/wishlist", body: `{"item_id":"ball-cap"}`},
+		{name: "gear-buy", method: http.MethodPost, path: "/v1/gear/buy", body: `{"item_id":"baseball-cap"}`},
+		{name: "gear-wishlist", method: http.MethodPost, path: "/v1/gear/wishlist", body: `{"item_id":"baseball-cap"}`},
 		{name: "gear-treat", method: http.MethodPost, path: "/v1/gear/treat", body: `{"treat_id":"frosting-refill"}`},
 		{name: "bowl-ingredients", method: http.MethodPost, path: "/v1/bowl/ingredients", body: `{"tier":"complex","gate":"tests-green","verified":true}`},
 		{name: "bowl-bake", method: http.MethodPost, path: "/v1/bowl/bake", body: `{}`},

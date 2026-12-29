@@ -63,7 +63,7 @@ func TestLocalHookReportsClaimingBotBalance(t *testing.T) {
 	}
 
 	// Spend two of the default baker's slices on a 2-slice cap; bot-a's balance must not change.
-	if _, err := gear.ApplyForBot(context.Background(), home, gear.DefaultBotID, "ball-cap", false, 2); err != nil {
+	if _, err := gear.ApplyForBot(context.Background(), home, gear.DefaultBotID, "baseball-cap", false, 2); err != nil {
 		t.Fatalf("buy for default: %v", err)
 	}
 	if got := run("Brilliant!", "bot-b"); !strings.HasPrefix(got, "llmcake: awarded ") || !strings.Contains(got, "(1 slice)") {

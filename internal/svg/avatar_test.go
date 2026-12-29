@@ -19,7 +19,7 @@ func sampleAvatar() gear.Avatar {
 			BG:   "#fffaf3",
 		},
 		EquippedItems: gear.EquippedItems{
-			Hair: "ball-cap",
+			Hair: "baseball-cap",
 		},
 	}
 }

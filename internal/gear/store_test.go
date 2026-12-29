@@ -36,26 +36,26 @@ func TestBakerRankProgression(t *testing.T) {
 
 func TestApplyPurchaseAndUnequip(t *testing.T) {
 	home := t.TempDir()
-	st, err := Apply(context.Background(), home, "ball-cap", true, 2)
+	st, err := Apply(context.Background(), home, "baseball-cap", true, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if st.Spent != 2 || !st.Owned["ball-cap"] || !st.Equipped["ball-cap"] {
+	if st.Spent != 2 || !st.Owned["baseball-cap"] || !st.Equipped["baseball-cap"] {
 		t.Fatalf("%+v", st)
 	}
-	st, err = Apply(context.Background(), home, "ball-cap", false, 2)
+	st, err = Apply(context.Background(), home, "baseball-cap", false, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if st.Spent != 2 || !st.Owned["ball-cap"] || st.Equipped["ball-cap"] {
+	if st.Spent != 2 || !st.Owned["baseball-cap"] || st.Equipped["baseball-cap"] {
 		t.Fatalf("unequip %+v", st)
 	}
 }
 
 func TestApplyRankLocked(t *testing.T) {
 	home := t.TempDir()
-	// visor requires Rank 2 (5 slices); with 4 slices it is rank-locked.
-	_, err := Apply(context.Background(), home, "visor", true, 4)
+	// rainbow-cap requires Rank 2 (5 slices); with 4 slices it is rank-locked.
+	_, err := Apply(context.Background(), home, "rainbow-cap", true, 4)
 	var rl *RankLockedError
 	if !errors.As(err, &rl) || !errors.Is(err, ErrRankLocked) {
 		t.Fatalf("got %v want RankLockedError", err)
@@ -64,11 +64,11 @@ func TestApplyRankLocked(t *testing.T) {
 		t.Fatalf("unexpected rank error %+v", rl)
 	}
 	// With 5 slices (Rank 2), purchase succeeds.
-	st, err := Apply(context.Background(), home, "visor", true, 5)
+	st, err := Apply(context.Background(), home, "rainbow-cap", true, 5)
 	if err != nil {
 		t.Fatalf("rank 2 purchase failed: %v", err)
 	}
-	if !st.Owned["visor"] || !st.Equipped["visor"] {
+	if !st.Owned["rainbow-cap"] || !st.Equipped["rainbow-cap"] {
 		t.Fatalf("unexpected state %+v", st)
 	}
 }
@@ -76,36 +76,36 @@ func TestApplyRankLocked(t *testing.T) {
 func TestEquipOnePerCategoryMultiSlot(t *testing.T) {
 	home := t.TempDir()
 	// 20 slices = Rank 3. Buy items across 3 different categories.
-	if _, err := Apply(context.Background(), home, "ball-cap", true, 20); err != nil {
+	if _, err := Apply(context.Background(), home, "baseball-cap", true, 20); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Apply(context.Background(), home, "coffee_mediumroast", true, 20); err != nil {
+	if _, err := Apply(context.Background(), home, "medium-roast", true, 20); err != nil {
 		t.Fatal(err)
 	}
-	// Buy a second hat: should auto-unequip ball-cap,
-	// while keeping coffee_mediumroast (held prop) equipped.
-	st, err := Apply(context.Background(), home, "bucket-hat", true, 20)
+	// Buy a second hat: should auto-unequip baseball-cap,
+	// while keeping medium-roast (held prop) equipped.
+	st, err := Apply(context.Background(), home, "cowboy-hat", true, 20)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !st.Equipped["coffee_mediumroast"] {
+	if !st.Equipped["medium-roast"] {
 		t.Fatalf("other categories unequipped: %+v", st.Equipped)
 	}
-	if !st.Equipped["bucket-hat"] || st.Equipped["ball-cap"] {
+	if !st.Equipped["cowboy-hat"] || st.Equipped["baseball-cap"] {
 		t.Fatalf("same category did not swap: %+v", st.Equipped)
 	}
 }
 
 func TestHeldPropSwapsAcrossDeskAndHobby(t *testing.T) {
 	home := t.TempDir()
-	if _, err := Apply(context.Background(), home, "coffee_mediumroast", true, 20); err != nil {
+	if _, err := Apply(context.Background(), home, "medium-roast", true, 20); err != nil {
 		t.Fatal(err)
 	}
-	st, err := Apply(context.Background(), home, "fruit_apple", true, 20)
+	st, err := Apply(context.Background(), home, "apple", true, 20)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !st.Equipped["fruit_apple"] || !st.Equipped["coffee_mediumroast"] {
+	if !st.Equipped["apple"] || !st.Equipped["medium-roast"] {
 		t.Fatalf("left and right hands should both stay equipped: %+v", st.Equipped)
 	}
 }
@@ -221,7 +221,7 @@ func TestLoadUnlocksOwnedRoomFurniture(t *testing.T) {
 
 func TestLegacyGearJSONCompatibility(t *testing.T) {
 	home := t.TempDir()
-	legacy := `{"v":1,"equipped":"apron","buys":[{"id":"apron","price":2,"equipped":true},{"id":"ball-cap","price":2,"equipped":true}]}`
+	legacy := `{"v":1,"equipped":"apron","buys":[{"id":"apron","price":2,"equipped":true},{"id":"baseball-cap","price":2,"equipped":true}]}`
 	if err := os.WriteFile(filepath.Join(home, "gear.json"), []byte(legacy), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -229,19 +229,19 @@ func TestLegacyGearJSONCompatibility(t *testing.T) {
 	if err != nil {
 		t.Fatalf("legacy load failed: %v", err)
 	}
-	if !st.Owned["ball-cap"] || !st.Equipped["ball-cap"] || st.Owned["apron"] {
+	if !st.Owned["baseball-cap"] || !st.Equipped["baseball-cap"] || st.Owned["apron"] {
 		t.Fatalf("unexpected legacy collapse: %+v", st)
 	}
 }
 
 func TestWishlistSetAndClear(t *testing.T) {
 	home := t.TempDir()
-	st, err := SetWishlist(context.Background(), home, "ball-cap")
+	st, err := SetWishlist(context.Background(), home, "baseball-cap")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if st.WishlistID != "ball-cap" {
-		t.Fatalf("got %q want ball-cap", st.WishlistID)
+	if st.WishlistID != "baseball-cap" {
+		t.Fatalf("got %q want baseball-cap", st.WishlistID)
 	}
 	// Unknown item fails
 	if _, err := SetWishlist(context.Background(), home, "not-real"); !errors.Is(err, ErrUnknown) {
@@ -258,7 +258,7 @@ func TestWishlistSetAndClear(t *testing.T) {
 }
 
 func TestApplyInsufficient(t *testing.T) {
-	_, err := Apply(context.Background(), t.TempDir(), "ball-cap", true, 1)
+	_, err := Apply(context.Background(), t.TempDir(), "baseball-cap", true, 1)
 	if !errors.Is(err, ErrInsufficient) {
 		t.Fatalf("%v", err)
 	}
@@ -273,10 +273,10 @@ func TestApplyUnknown(t *testing.T) {
 
 func TestApplyConcurrentNoOverspend(t *testing.T) {
 	home := t.TempDir()
-	// Budget is 3 slices (Rank 1): enough for fruit_apple (3) OR ball-cap (2),
-	// never both fruit_apple (3) and ball-cap (2) (total 5).
+	// Budget is 3 slices (Rank 1): enough for apple (3) OR baseball-cap (2),
+	// never both apple (3) and baseball-cap (2) (total 5).
 	const budget = 3
-	ids := []string{"fruit_apple", "ball-cap", "fruit_apple", "ball-cap"}
+	ids := []string{"apple", "baseball-cap", "apple", "baseball-cap"}
 	var wg sync.WaitGroup
 	var succeeded atomic.Int32
 	start := make(chan struct{})
@@ -313,42 +313,42 @@ func TestApplyConcurrentNoOverspend(t *testing.T) {
 func TestEquipOnePerSlotKeepsHatAndHeldProp(t *testing.T) {
 	home := t.TempDir()
 	ctx := context.Background()
-	if _, err := Apply(ctx, home, "coffee_mediumroast", true, 30); err != nil {
+	if _, err := Apply(ctx, home, "medium-roast", true, 30); err != nil {
 		t.Fatal(err)
 	}
-	st, err := Apply(ctx, home, "chef-hat", true, 30)
+	st, err := Apply(ctx, home, "snowflake-beanie", true, 30)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !st.Equipped["coffee_mediumroast"] || !st.Equipped["chef-hat"] {
-		t.Fatalf("chef-hat and coffee_mediumroast should both stay equipped: %+v", st.Equipped)
+	if !st.Equipped["medium-roast"] || !st.Equipped["snowflake-beanie"] {
+		t.Fatalf("snowflake-beanie and medium-roast should both stay equipped: %+v", st.Equipped)
 	}
-	st, err = Apply(ctx, home, "paper-toque", true, 30)
+	st, err = Apply(ctx, home, "trapper-hat", true, 30)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !st.Equipped["paper-toque"] || st.Equipped["chef-hat"] {
-		t.Fatalf("second hat should replace chef-hat: %+v", st.Equipped)
+	if !st.Equipped["trapper-hat"] || st.Equipped["snowflake-beanie"] {
+		t.Fatalf("second hat should replace snowflake-beanie: %+v", st.Equipped)
 	}
-	if !st.Equipped["coffee_mediumroast"] {
+	if !st.Equipped["medium-roast"] {
 		t.Fatalf("held prop should stay equipped after a hat swap: %+v", st.Equipped)
 	}
 	st, err = Load(home)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !st.Equipped["paper-toque"] || st.Equipped["chef-hat"] || !st.Equipped["coffee_mediumroast"] {
+	if !st.Equipped["trapper-hat"] || st.Equipped["snowflake-beanie"] || !st.Equipped["medium-roast"] {
 		t.Fatalf("reloaded state lost category exclusivity: %+v", st.Equipped)
 	}
 	av := ResolveAvatar(home, st)
-	if av.EquippedItems.Hair != "paper-toque" || av.EquippedItems.HeldProp != "coffee_mediumroast" {
+	if av.EquippedItems.Hair != "trapper-hat" || av.EquippedItems.HeldProp != "medium-roast" {
 		t.Fatalf("avatar slots mismatch: %+v", av.EquippedItems)
 	}
 }
 
 func TestLegacyGearMigrationAndPerBotIsolation(t *testing.T) {
 	home := t.TempDir()
-	raw := `{"v":1,"buys":[{"id":"ball-cap","price":2,"equipped":true},{"id":"cozy-apron","price":2,"equipped":true},{"id":"cargo-pants","price":5,"equipped":true},{"id":"coffee_mediumroast","price":3,"equipped":true}],"treats":{"frosting-refill":1798491529511},"treat_spends":1,"avatar":{"style":"voxel-art","seed":"53536bc3","character":"cool-ramen","profile_config":{"skin":"#f1c27d","hair":"#3b2414","bg":"#fffaf3"},"equipped_items":{"hair":"ball-cap","neck_tattoo":"","clothing":"","held_prop":"coffee_mediumroast","bottoms":""},"stage":"none"}}`
+	raw := `{"v":1,"buys":[{"id":"baseball-cap","price":2,"equipped":true},{"id":"cozy-apron","price":2,"equipped":true},{"id":"cargo-pants","price":5,"equipped":true},{"id":"medium-roast","price":3,"equipped":true}],"treats":{"frosting-refill":1798491529511},"treat_spends":1,"avatar":{"style":"voxel-art","seed":"53536bc3","character":"cool-ramen","profile_config":{"skin":"#f1c27d","hair":"#3b2414","bg":"#fffaf3"},"equipped_items":{"hair":"baseball-cap","neck_tattoo":"","clothing":"","held_prop":"medium-roast","bottoms":""},"stage":"none"}}`
 	if err := os.WriteFile(filepath.Join(home, "gear.json"), []byte(raw), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -357,7 +357,7 @@ func TestLegacyGearMigrationAndPerBotIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !defSt.Owned["ball-cap"] || !defSt.Owned["coffee_mediumroast"] || !defSt.Equipped["coffee_mediumroast"] {
+	if !defSt.Owned["baseball-cap"] || !defSt.Owned["medium-roast"] || !defSt.Equipped["medium-roast"] {
 		t.Fatalf("default bot lost V1 gear: %+v", defSt)
 	}
 	if defSt.Spent != 6 {
@@ -391,12 +391,12 @@ func TestLegacyGearMigrationAndPerBotIsolation(t *testing.T) {
 		t.Fatalf("llmcake round-glasses: %+v", botSt)
 	}
 
-	botSt, err = ApplyForBot(context.Background(), home, "llmcake", "sleep-mask", false, 4)
+	botSt, err = ApplyForBot(context.Background(), home, "llmcake", "nap-mask", false, 4)
 	if err != nil {
 		t.Fatalf("buy-without-equip failed: %v", err)
 	}
-	if !botSt.Owned["sleep-mask"] || botSt.Equipped["sleep-mask"] {
-		t.Fatalf("sleep-mask should be owned and unequipped: %+v", botSt)
+	if !botSt.Owned["nap-mask"] || botSt.Equipped["nap-mask"] {
+		t.Fatalf("nap-mask should be owned and unequipped: %+v", botSt)
 	}
 	if !botSt.Equipped["round-glasses"] {
 		t.Fatalf("round-glasses should remain equipped after buy-without-equip: %+v", botSt)
@@ -409,7 +409,7 @@ func TestLegacyGearMigrationAndPerBotIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if defAfter.Owned["round-glasses"] || !defAfter.Equipped["coffee_mediumroast"] || defAfter.Spent != 6 {
+	if defAfter.Owned["round-glasses"] || !defAfter.Equipped["medium-roast"] || defAfter.Spent != 6 {
 		t.Fatalf("default bot mutated by llmcake purchase: %+v", defAfter)
 	}
 	if ResolveAvatarForBot(home, DefaultBotID, defAfter).Character != "cool-ramen" {

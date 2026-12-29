@@ -1,8 +1,9 @@
 import { gearOverlays, overlayStyle, type AnchorNudge, type AvatarFit } from "@/assets/gear/catalog";
+import { canonicalGearId } from "@/domain/gearAliases";
 
 function Glyph({ id }: { id: string }) {
-  switch (id) {
-    case "chef-hat":
+  switch (canonicalGearId(id)) {
+    case "snowflake-beanie":
       return (
         <>
           <rect x="3" y="3" width="10" height="6" fill="#f8ecd0" stroke="#201c28" strokeWidth="1" />
@@ -49,7 +50,7 @@ function Glyph({ id }: { id: string }) {
           <rect x="4" y="8" width="8" height="6" fill="#ff4d8d" stroke="#2a1b2e" strokeWidth="1" />
         </>
       );
-    case "ball-cap":
+    case "baseball-cap":
       return (
         <>
           <rect x="4" y="4" width="8" height="5" fill="#3868b0" stroke="#201c28" strokeWidth="1" />
@@ -65,41 +66,41 @@ function Glyph({ id }: { id: string }) {
           <rect x="7" y="8" width="2" height="1" fill="#201c28" />
         </>
       );
-    case "bucket-hat":
+    case "cowboy-hat":
       return (
         <>
           <rect x="4" y="4" width="8" height="5" fill="#f8ecd0" stroke="#201c28" strokeWidth="1" />
           <rect x="2" y="9" width="12" height="3" fill="#7c5838" stroke="#201c28" strokeWidth="1" />
         </>
       );
-    case "visor":
+    case "rainbow-cap":
       return (
         <>
           <rect x="2" y="8" width="12" height="3" fill="#3868b0" stroke="#201c28" strokeWidth="1" />
         </>
       );
-    case "bandana":
+    case "candy-stripe-top-hat":
       return (
         <>
           <rect x="3" y="6" width="10" height="5" fill="#4070b8" stroke="#201c28" strokeWidth="1" />
           <rect x="12" y="7" width="2" height="3" fill="#7c5838" stroke="#201c28" strokeWidth="1" />
         </>
       );
-    case "paper-toque":
+    case "trapper-hat":
       return (
         <>
           <rect x="4" y="3" width="8" height="6" fill="#f8ecd0" stroke="#201c28" strokeWidth="1" />
           <rect x="3" y="9" width="10" height="2" fill="#d4a840" stroke="#201c28" strokeWidth="1" />
         </>
       );
-    case "beret":
+    case "elf-hat":
       return (
         <>
           <rect x="3" y="5" width="10" height="5" fill="#28447c" stroke="#201c28" strokeWidth="1" />
           <rect x="7" y="3" width="2" height="2" fill="#7c5838" stroke="#201c28" strokeWidth="1" />
         </>
       );
-    case "headband-ears":
+    case "jester-hat":
       return (
         <>
           <rect x="2" y="3" width="3" height="4" fill="#e8d098" stroke="#201c28" strokeWidth="1" />
@@ -107,21 +108,21 @@ function Glyph({ id }: { id: string }) {
           <rect x="4" y="7" width="8" height="2" fill="#f8ecd0" stroke="#201c28" strokeWidth="1" />
         </>
       );
-    case "party-cone":
+    case "rainbow-hat":
       return (
         <>
           <rect x="6" y="2" width="4" height="10" fill="#d4a840" stroke="#201c28" strokeWidth="1" />
           <rect x="7" y="5" width="1" height="1" fill="#4070b8" />
         </>
       );
-    case "chef-cloche":
+    case "top-hat":
       return (
         <>
           <rect x="3" y="5" width="10" height="6" fill="#f8ecd0" stroke="#201c28" strokeWidth="1" />
           <rect x="7" y="3" width="2" height="2" fill="#d4a840" stroke="#201c28" strokeWidth="1" />
         </>
       );
-    case "crown-crumb":
+    case "crown":
       return (
         <>
           <rect x="2" y="6" width="12" height="5" fill="#d4a840" stroke="#201c28" strokeWidth="1" />
@@ -130,7 +131,7 @@ function Glyph({ id }: { id: string }) {
           <rect x="11" y="3" width="2" height="4" fill="#d4a840" stroke="#201c28" strokeWidth="1" />
         </>
       );
-    case "sleep-mask":
+    case "nap-mask":
       return (
         <>
           <rect x="2" y="6" width="12" height="4" fill="#f8ecd0" stroke="#201c28" strokeWidth="1" />
@@ -152,7 +153,7 @@ function Glyph({ id }: { id: string }) {
           <rect x="9" y="6" width="5" height="4" fill="#d4a840" stroke="#201c28" strokeWidth="1" />
         </>
       );
-    case "visor-tint":
+    case "arcade-visor-lens":
       return (
         <>
           <rect x="1" y="6" width="14" height="4" fill="#3868b0" stroke="#201c28" strokeWidth="1" />
@@ -171,7 +172,7 @@ function Glyph({ id }: { id: string }) {
           <rect x="8" y="5" width="5" height="5" fill="#d4a840" stroke="#201c28" strokeWidth="1" />
         </>
       );
-    case "aviators":
+    case "diner-aviators":
       return (
         <>
           <rect x="1" y="6" width="6" height="4" fill="#d4a840" stroke="#201c28" strokeWidth="1" />

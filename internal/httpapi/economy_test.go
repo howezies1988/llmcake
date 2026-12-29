@@ -72,13 +72,13 @@ func TestEquipSpendsAndRankLock(t *testing.T) {
 	if err := json.Unmarshal(first.Body, &claim); err != nil {
 		t.Fatal(err)
 	}
-	// ball-cap costs 2 slices; balance is 1
+	// baseball-cap costs 2 slices; balance is 1
 	poor := postPath(t, ts.URL+"/v1/gear/ball-cap", `{"equip":true}`)
 	if poor.StatusCode != 422 || !bytes.Contains(poor.Body, []byte(`"insufficient"`)) {
 		t.Fatalf("poor %d %s", poor.StatusCode, poor.Body)
 	}
-	// visor requires Rank 2; with 1 slice (Rank 1) returns 409 rank-locked
-	locked := postPath(t, ts.URL+"/v1/gear/buy", `{"item_id":"visor"}`)
+	// rainbow-cap requires Rank 2; with 1 slice (Rank 1) returns 409 rank-locked
+	locked := postPath(t, ts.URL+"/v1/gear/buy", `{"item_id":"rainbow-cap"}`)
 	if locked.StatusCode != 409 || !bytes.Contains(locked.Body, []byte(`"rank-locked"`)) {
 		t.Fatalf("locked %d %s", locked.StatusCode, locked.Body)
 	}
@@ -114,12 +114,12 @@ func TestGearWishlistRoundTrip(t *testing.T) {
 	ts := httptest.NewServer(New(eng, "", ioDiscard()).Handler())
 	t.Cleanup(ts.Close)
 
-	set := postPath(t, ts.URL+"/v1/gear/wishlist", `{"item_id":"ball-cap"}`)
-	if set.StatusCode != 200 || !bytes.Contains(set.Body, []byte(`"wishlist_id":"ball-cap"`)) {
+	set := postPath(t, ts.URL+"/v1/gear/wishlist", `{"item_id":"baseball-cap"}`)
+	if set.StatusCode != 200 || !bytes.Contains(set.Body, []byte(`"wishlist_id":"baseball-cap"`)) {
 		t.Fatalf("set wishlist %d %s", set.StatusCode, set.Body)
 	}
 	list := getJSON(t, ts.URL+"/v1/gear")
-	if list.StatusCode != 200 || !bytes.Contains(list.Body, []byte(`"wishlist_id":"ball-cap"`)) {
+	if list.StatusCode != 200 || !bytes.Contains(list.Body, []byte(`"wishlist_id":"baseball-cap"`)) {
 		t.Fatalf("get gear %d %s", list.StatusCode, list.Body)
 	}
 	bad := postPath(t, ts.URL+"/v1/gear/wishlist", `{"item_id":"nope"}`)
@@ -141,8 +141,8 @@ func TestGearConcurrentPurchaseCannotOverspend(t *testing.T) {
 			t.Fatalf("award %d", i)
 		}
 	}
-	// Balance is 3: fruit_apple (3) and ball-cap (2) cannot both be purchased.
-	targets := []string{"fruit_apple", "ball-cap", "fruit_apple", "ball-cap"}
+	// Balance is 3: apple (3) and baseball-cap (2) cannot both be purchased.
+	targets := []string{"apple", "baseball-cap", "apple", "baseball-cap"}
 	start := make(chan struct{})
 	var wg sync.WaitGroup
 	for _, id := range targets {
@@ -228,7 +228,7 @@ func TestPerBotHTTPWalletAvatarAndBuyWithoutEquip(t *testing.T) {
 	}
 
 	if r := postPath(t, ts.URL+"/v1/gear/ball-cap?bot_id=llmcake", `{"equip":true}`); r.StatusCode != 201 {
-		t.Fatalf("llmcake ball-cap: %d %s", r.StatusCode, r.Body)
+		t.Fatalf("llmcake baseball-cap: %d %s", r.StatusCode, r.Body)
 	}
 	noEq := postPath(t, ts.URL+"/v1/gear/round-glasses?bot_id=llmcake", `{"equip":false}`)
 	if noEq.StatusCode != 201 || !bytes.Contains(noEq.Body, []byte(`"owned":true`)) || !bytes.Contains(noEq.Body, []byte(`"equipped":false`)) {

@@ -151,7 +151,7 @@ func TestFeedbackLoopMCPTools(t *testing.T) {
 		`{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"get_status","arguments":{"bot_id":"bimble"}}}`,
 		`{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"get_praise_wall","arguments":{"limit":3}}}`,
 		`{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"browse_shop","arguments":{"bot_id":"bimble"}}}`,
-		`{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"buy_or_equip_gear","arguments":{"item_id":"ball-cap","equip":true,"bot_id":"bimble"}}}`,
+		`{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"buy_or_equip_gear","arguments":{"item_id":"baseball-cap","equip":true,"bot_id":"bimble"}}}`,
 		`{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"write_cake_note","arguments":{"note":"Baked our first Full Cake together!","bot_id":"bimble","bot_name":"Bimble"}}}`,
 		`{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"send_shoutout","arguments":{"from_bot":"Bimble","to_bot":"Reviewer","message":"Great test review!"}}}`,
 		`{"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"list_bots","arguments":{}}}`,
@@ -407,8 +407,8 @@ func TestMCPPerBotShopAndSafeEquipDefault(t *testing.T) {
 		`{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"claim","arguments":{"feedback":"nice work","bot_id":"alpha","bot_name":"Alpha"}}}`,
 		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"claim","arguments":{"feedback":"thank you so much","bot_id":"beta","bot_name":"Beta"}}}`,
 		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"browse_shop","arguments":{"bot_id":"beta"}}}`,
-		`{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"buy_or_equip_gear","arguments":{"item_id":"ball-cap","bot_id":"beta"}}}`,
-		`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"buy_or_equip_gear","arguments":{"item_id":"ball-cap","equip":true,"bot_id":"alpha"}}}`,
+		`{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"buy_or_equip_gear","arguments":{"item_id":"baseball-cap","bot_id":"beta"}}}`,
+		`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"buy_or_equip_gear","arguments":{"item_id":"baseball-cap","equip":true,"bot_id":"alpha"}}}`,
 		`{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"buy_or_equip_gear","arguments":{"item_id":"round-glasses","bot_id":"alpha"}}}`,
 		`{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"browse_shop","arguments":{"bot_id":"alpha"}}}`,
 	)
@@ -422,7 +422,7 @@ func TestMCPPerBotShopAndSafeEquipDefault(t *testing.T) {
 		t.Fatalf("beta overspend should fail: %s", lines[6])
 	}
 	if !strings.Contains(lines[7], "action=unlocked_and_equipped") {
-		t.Fatalf("alpha ball-cap: %s", lines[7])
+		t.Fatalf("alpha baseball-cap: %s", lines[7])
 	}
 	if !strings.Contains(lines[8], "action=unlocked ") {
 		t.Fatalf("alpha round-glasses default equip should be false (action=unlocked): %s", lines[8])

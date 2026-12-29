@@ -2,7 +2,7 @@
   "version": 1,
   "items": [
     {
-      "sku": "chef-hat",
+      "sku": "snowflake-beanie",
       "label": "Snowflake Beanie",
       "blurb": "A cozy snowflake beanie for bots that stay cool under pressure.",
       "slot": "head",
@@ -15,7 +15,7 @@
       "rotation_deg": 0
     },
     {
-      "sku": "ball-cap",
+      "sku": "baseball-cap",
       "label": "Baseball Cap",
       "slot": "head",
       "file": "head/ball-cap.png",
@@ -51,7 +51,7 @@
       "wardrobe_slot": "eyewear"
     },
     {
-      "sku": "bucket-hat",
+      "sku": "cowboy-hat",
       "label": "Cowboy Hat",
       "slot": "head",
       "file": "head/bucket-hat.png",
@@ -69,7 +69,7 @@
       "wardrobe_slot": "hair"
     },
     {
-      "sku": "visor",
+      "sku": "rainbow-cap",
       "label": "Rainbow Cap",
       "slot": "head",
       "file": "head/visor.png",
@@ -87,7 +87,7 @@
       "wardrobe_slot": "hair"
     },
     {
-      "sku": "bandana",
+      "sku": "candy-stripe-top-hat",
       "label": "Candy Stripe Top Hat",
       "slot": "head",
       "file": "head/bandana.png",
@@ -105,7 +105,7 @@
       "wardrobe_slot": "hair"
     },
     {
-      "sku": "paper-toque",
+      "sku": "trapper-hat",
       "label": "Trapper Hat",
       "slot": "head",
       "file": "head/paper-toque.png",
@@ -123,7 +123,7 @@
       "wardrobe_slot": "hair"
     },
     {
-      "sku": "beret",
+      "sku": "elf-hat",
       "label": "Elf Hat",
       "slot": "head",
       "file": "head/beret.png",
@@ -141,7 +141,7 @@
       "wardrobe_slot": "hair"
     },
     {
-      "sku": "headband-ears",
+      "sku": "jester-hat",
       "label": "Jester Hat",
       "slot": "head",
       "file": "head/headband-ears.png",
@@ -159,7 +159,7 @@
       "wardrobe_slot": "hair"
     },
     {
-      "sku": "party-cone",
+      "sku": "rainbow-hat",
       "label": "Rainbow Hat",
       "slot": "head",
       "file": "head/party-cone.png",
@@ -177,7 +177,7 @@
       "wardrobe_slot": "hair"
     },
     {
-      "sku": "chef-cloche",
+      "sku": "top-hat",
       "label": "Top Hat",
       "slot": "head",
       "file": "head/chef-cloche.png",
@@ -195,7 +195,7 @@
       "wardrobe_slot": "hair"
     },
     {
-      "sku": "crown-crumb",
+      "sku": "crown",
       "label": "Crown",
       "slot": "head",
       "file": "head/crown-crumb.png",
@@ -213,7 +213,7 @@
       "wardrobe_slot": "hair"
     },
     {
-      "sku": "sleep-mask",
+      "sku": "nap-mask",
       "label": "Nap Mask",
       "slot": "eyewear",
       "file": "eyewear/sleep-mask.png",
@@ -267,7 +267,7 @@
       "wardrobe_slot": "eyewear"
     },
     {
-      "sku": "visor-tint",
+      "sku": "arcade-visor-lens",
       "label": "Arcade Visor Lens",
       "slot": "eyewear",
       "file": "eyewear/visor-tint.png",
@@ -321,7 +321,7 @@
       "wardrobe_slot": "eyewear"
     },
     {
-      "sku": "aviators",
+      "sku": "diner-aviators",
       "label": "Diner Aviators",
       "slot": "eyewear",
       "file": "eyewear/aviators.png",
@@ -339,7 +339,7 @@
       "wardrobe_slot": "eyewear"
     },
     {
-      "sku": "boba_coffee",
+      "sku": "coffee-boba",
       "label": "Coffee Boba",
       "slot": "hand",
       "file": "hand/boba_coffee.png",
@@ -357,7 +357,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "boba_mango",
+      "sku": "mango-boba",
       "label": "Mango Boba",
       "slot": "hand",
       "file": "hand/boba_mango.png",
@@ -375,7 +375,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "boba_matcha",
+      "sku": "matcha-boba",
       "label": "Matcha Boba",
       "slot": "hand",
       "file": "hand/boba_matcha.png",
@@ -393,7 +393,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "boba_milktea",
+      "sku": "milk-tea-boba",
       "label": "Milk Tea Boba",
       "slot": "hand",
       "file": "hand/boba_milktea.png",
@@ -411,7 +411,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "boba_strawberry",
+      "sku": "strawberry-boba",
       "label": "Strawberry Boba",
       "slot": "hand",
       "file": "hand/boba_strawberry.png",
@@ -429,7 +429,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "boba_taro",
+      "sku": "taro-boba",
       "label": "Taro Boba",
       "slot": "hand",
       "file": "hand/boba_taro.png",
@@ -447,7 +447,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "boba_thai",
+      "sku": "thai-tea-boba",
       "label": "Thai Tea Boba",
       "slot": "hand",
       "file": "hand/boba_thai.png",
@@ -465,7 +465,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "cake_cheese",
+      "sku": "cheesecake",
       "label": "Cheesecake",
       "slot": "hand",
       "file": "hand/cake_cheese.png",
@@ -483,7 +483,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "cake_chocolate",
+      "sku": "chocolate-cake",
       "label": "Chocolate Cake",
       "slot": "hand",
       "file": "hand/cake_chocolate.png",
@@ -501,7 +501,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "cake_matcha",
+      "sku": "matcha-cake",
       "label": "Matcha Cake",
       "slot": "hand",
       "file": "hand/cake_matcha.png",
@@ -519,7 +519,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "cake_redvelvet",
+      "sku": "red-velvet-cake",
       "label": "Red Velvet Cake",
       "slot": "hand",
       "file": "hand/cake_redvelvet.png",
@@ -537,7 +537,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "cake_strawberry",
+      "sku": "strawberry-cake",
       "label": "Strawberry Cake",
       "slot": "hand",
       "file": "hand/cake_strawberry.png",
@@ -555,7 +555,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "canned_soup",
+      "sku": "canned-soup",
       "label": "Canned Soup",
       "slot": "hand",
       "file": "hand/canned_soup.png",
@@ -573,7 +573,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "cheese_blue",
+      "sku": "blue-cheese",
       "label": "Blue Cheese",
       "slot": "hand",
       "file": "hand/cheese_blue.png",
@@ -591,7 +591,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "cheese_camembert",
+      "sku": "camembert",
       "label": "Camembert",
       "slot": "hand",
       "file": "hand/cheese_camembert.png",
@@ -609,7 +609,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "cheese_gouda",
+      "sku": "gouda",
       "label": "Gouda",
       "slot": "hand",
       "file": "hand/cheese_gouda.png",
@@ -627,7 +627,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "cheese_mozzarella",
+      "sku": "mozzarella",
       "label": "Mozzarella",
       "slot": "hand",
       "file": "hand/cheese_mozzarella.png",
@@ -645,7 +645,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "coffee_darkroast",
+      "sku": "dark-roast",
       "label": "Dark Roast",
       "slot": "hand",
       "file": "hand/coffee_darkroast.png",
@@ -663,7 +663,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "coffee_espresso",
+      "sku": "espresso-coffee",
       "label": "Espresso Coffee",
       "slot": "hand",
       "file": "hand/coffee_espresso.png",
@@ -681,7 +681,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "coffee_foam",
+      "sku": "foam-coffee",
       "label": "Foam Coffee",
       "slot": "hand",
       "file": "hand/coffee_foam.png",
@@ -699,7 +699,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "coffee_greentea",
+      "sku": "green-tea",
       "label": "Green Tea",
       "slot": "hand",
       "file": "hand/coffee_greentea.png",
@@ -717,7 +717,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "coffee_lightroast",
+      "sku": "light-roast",
       "label": "Light Roast",
       "slot": "hand",
       "file": "hand/coffee_lightroast.png",
@@ -735,7 +735,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "coffee_mediumroast",
+      "sku": "medium-roast",
       "label": "Medium Roast",
       "slot": "hand",
       "file": "hand/coffee_mediumroast.png",
@@ -753,7 +753,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "coffee_milkjug",
+      "sku": "milk-jug",
       "label": "Milk Jug",
       "slot": "hand",
       "file": "hand/coffee_milkjug.png",
@@ -771,7 +771,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "coffee_mocha",
+      "sku": "mocha",
       "label": "Mocha",
       "slot": "hand",
       "file": "hand/coffee_mocha.png",
@@ -789,7 +789,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "coffee_raw",
+      "sku": "coffee-beans",
       "label": "Coffee Beans",
       "slot": "hand",
       "file": "hand/coffee_raw.png",
@@ -807,7 +807,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "coffee_tea",
+      "sku": "tea",
       "label": "Tea",
       "slot": "hand",
       "file": "hand/coffee_tea.png",
@@ -825,7 +825,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "eggs_brown",
+      "sku": "brown-egg",
       "label": "Brown Egg",
       "slot": "hand",
       "file": "hand/eggs_brown.png",
@@ -843,7 +843,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "eggs_fried",
+      "sku": "fried-egg",
       "label": "Fried Egg",
       "slot": "hand",
       "file": "hand/eggs_fried.png",
@@ -861,7 +861,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "eggs_overeasy",
+      "sku": "over-easy-eggs",
       "label": "Over Easy Eggs",
       "slot": "hand",
       "file": "hand/eggs_overeasy.png",
@@ -879,7 +879,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "eggs_scrambled",
+      "sku": "scrambled-eggs",
       "label": "Scrambled Eggs",
       "slot": "hand",
       "file": "hand/eggs_scrambled.png",
@@ -897,7 +897,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "eggs_softboiled",
+      "sku": "soft-boiled-egg",
       "label": "Soft Boiled Egg",
       "slot": "hand",
       "file": "hand/eggs_softboiled.png",
@@ -915,7 +915,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "eggs_white",
+      "sku": "white-egg",
       "label": "White Egg",
       "slot": "hand",
       "file": "hand/eggs_white.png",
@@ -933,7 +933,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_apple-slice",
+      "sku": "apple-slice",
       "label": "Apple Slice",
       "slot": "hand",
       "file": "hand/fruit_apple-slice.png",
@@ -951,7 +951,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_apple",
+      "sku": "apple",
       "label": "Apple",
       "slot": "hand",
       "file": "hand/fruit_apple.png",
@@ -969,7 +969,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_banana",
+      "sku": "banana",
       "label": "Banana",
       "slot": "hand",
       "file": "hand/fruit_banana.png",
@@ -987,7 +987,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_blueberry",
+      "sku": "blueberry",
       "label": "Blueberry",
       "slot": "hand",
       "file": "hand/fruit_blueberry.png",
@@ -1005,7 +1005,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_cherry",
+      "sku": "cherry",
       "label": "Cherry",
       "slot": "hand",
       "file": "hand/fruit_cherry.png",
@@ -1023,7 +1023,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_grape_red",
+      "sku": "red-grapes",
       "label": "Red Grapes",
       "slot": "hand",
       "file": "hand/fruit_grape_red.png",
@@ -1041,7 +1041,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_greengrape",
+      "sku": "green-grapes",
       "label": "Green Grapes",
       "slot": "hand",
       "file": "hand/fruit_greengrape.png",
@@ -1059,7 +1059,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_kiwi",
+      "sku": "kiwi",
       "label": "Kiwi",
       "slot": "hand",
       "file": "hand/fruit_kiwi.png",
@@ -1077,7 +1077,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_lemon",
+      "sku": "lemon",
       "label": "Lemon",
       "slot": "hand",
       "file": "hand/fruit_lemon.png",
@@ -1095,7 +1095,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_lime",
+      "sku": "lime",
       "label": "Lime",
       "slot": "hand",
       "file": "hand/fruit_lime.png",
@@ -1113,7 +1113,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_orange",
+      "sku": "orange",
       "label": "Orange",
       "slot": "hand",
       "file": "hand/fruit_orange.png",
@@ -1131,7 +1131,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_orange_slice",
+      "sku": "orange-slice",
       "label": "Orange Slice",
       "slot": "hand",
       "file": "hand/fruit_orange_slice.png",
@@ -1149,7 +1149,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_peach",
+      "sku": "peach",
       "label": "Peach",
       "slot": "hand",
       "file": "hand/fruit_peach.png",
@@ -1167,7 +1167,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_strawberry",
+      "sku": "strawberry",
       "label": "Strawberry",
       "slot": "hand",
       "file": "hand/fruit_strawberry.png",
@@ -1185,7 +1185,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_watermelon",
+      "sku": "watermelon",
       "label": "Watermelon",
       "slot": "hand",
       "file": "hand/fruit_watermelon.png",
@@ -1203,7 +1203,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "fruit_watermelon_slice",
+      "sku": "watermelon-slice",
       "label": "Watermelon Slice",
       "slot": "hand",
       "file": "hand/fruit_watermelon_slice.png",
@@ -1221,7 +1221,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "icecream_1scoop",
+      "sku": "ice-cream",
       "label": "Ice Cream",
       "slot": "hand",
       "file": "hand/icecream_1scoop.png",
@@ -1239,7 +1239,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "icecream_2scoops",
+      "sku": "double-scoop",
       "label": "Double Scoop",
       "slot": "hand",
       "file": "hand/icecream_2scoops.png",
@@ -1257,7 +1257,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "icecream_3scoops",
+      "sku": "triple-scoop",
       "label": "Triple Scoop",
       "slot": "hand",
       "file": "hand/icecream_3scoops.png",
@@ -1275,7 +1275,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "jam_blueberry",
+      "sku": "blueberry-jam",
       "label": "Blueberry Jam",
       "slot": "hand",
       "file": "hand/jam_blueberry.png",
@@ -1293,7 +1293,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "jam_grape",
+      "sku": "grape-jam",
       "label": "Grape Jam",
       "slot": "hand",
       "file": "hand/jam_grape.png",
@@ -1311,7 +1311,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "jam_kiwi",
+      "sku": "kiwi-jam",
       "label": "Kiwi Jam",
       "slot": "hand",
       "file": "hand/jam_kiwi.png",
@@ -1329,7 +1329,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "jam_peach",
+      "sku": "peach-jam",
       "label": "Peach Jam",
       "slot": "hand",
       "file": "hand/jam_peach.png",
@@ -1347,7 +1347,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "jam_strawberry",
+      "sku": "strawberry-jam",
       "label": "Strawberry Jam",
       "slot": "hand",
       "file": "hand/jam_strawberry.png",
@@ -1365,7 +1365,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "onigiri_1",
+      "sku": "onigiri",
       "label": "Onigiri",
       "slot": "hand",
       "file": "hand/onigiri_1.png",
@@ -1383,7 +1383,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "onigiri_2",
+      "sku": "salmon-onigiri",
       "label": "Salmon Onigiri",
       "slot": "hand",
       "file": "hand/onigiri_2.png",
@@ -1401,7 +1401,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "onigiri_3",
+      "sku": "ume-onigiri",
       "label": "Ume Onigiri",
       "slot": "hand",
       "file": "hand/onigiri_3.png",
@@ -1419,7 +1419,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "onigiri_4",
+      "sku": "yaki-onigiri",
       "label": "Yaki Onigiri",
       "slot": "hand",
       "file": "hand/onigiri_4.png",
@@ -1437,7 +1437,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "onigiri_5",
+      "sku": "nori-onigiri",
       "label": "Nori Onigiri",
       "slot": "hand",
       "file": "hand/onigiri_5.png",
@@ -1455,7 +1455,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "pastry_baguette",
+      "sku": "baguette",
       "label": "Baguette",
       "slot": "hand",
       "file": "hand/pastry_baguette.png",
@@ -1473,7 +1473,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "pastry_bread",
+      "sku": "bread",
       "label": "Bread",
       "slot": "hand",
       "file": "hand/pastry_bread.png",
@@ -1491,7 +1491,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "pastry_brioche",
+      "sku": "brioche",
       "label": "Brioche",
       "slot": "hand",
       "file": "hand/pastry_brioche.png",
@@ -1509,7 +1509,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "pastry_croissant",
+      "sku": "croissant",
       "label": "Croissant",
       "slot": "hand",
       "file": "hand/pastry_croissant.png",
@@ -1527,7 +1527,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "pastry_pretzel",
+      "sku": "pretzel",
       "label": "Pretzel",
       "slot": "hand",
       "file": "hand/pastry_pretzel.png",
@@ -1545,7 +1545,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "popsicle_blue",
+      "sku": "blue-popsicle",
       "label": "Blue Popsicle",
       "slot": "hand",
       "file": "hand/popsicle_blue.png",
@@ -1563,7 +1563,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "popsicle_green",
+      "sku": "green-popsicle",
       "label": "Green Popsicle",
       "slot": "hand",
       "file": "hand/popsicle_green.png",
@@ -1581,7 +1581,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "popsicle_pink",
+      "sku": "pink-popsicle",
       "label": "Pink Popsicle",
       "slot": "hand",
       "file": "hand/popsicle_pink.png",
@@ -1599,7 +1599,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "popsicle_red",
+      "sku": "red-popsicle",
       "label": "Red Popsicle",
       "slot": "hand",
       "file": "hand/popsicle_red.png",
@@ -1617,7 +1617,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "popsicle_yellow",
+      "sku": "yellow-popsicle",
       "label": "Yellow Popsicle",
       "slot": "hand",
       "file": "hand/popsicle_yellow.png",
@@ -1635,7 +1635,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "soda_cola",
+      "sku": "cola",
       "label": "Cola",
       "slot": "hand",
       "file": "hand/soda_cola.png",
@@ -1653,7 +1653,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soda_orange",
+      "sku": "orange-soda",
       "label": "Orange Soda",
       "slot": "hand",
       "file": "hand/soda_orange.png",
@@ -1671,7 +1671,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soda_dark",
+      "sku": "dark-cola",
       "label": "Dark Cola",
       "slot": "hand",
       "file": "hand/soda_dark.png",
@@ -1689,7 +1689,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soda_lemonlime",
+      "sku": "lemon-lime-soda",
       "label": "Lemon-Lime Soda",
       "slot": "hand",
       "file": "hand/soda_lemonlime.png",
@@ -1707,7 +1707,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soymilk_almond",
+      "sku": "almond-milk",
       "label": "Almond Milk",
       "slot": "hand",
       "file": "hand/soymilk_almond.png",
@@ -1725,7 +1725,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soymilk_banana",
+      "sku": "banana-milk",
       "label": "Banana Milk",
       "slot": "hand",
       "file": "hand/soymilk_banana.png",
@@ -1743,7 +1743,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soymilk_choco",
+      "sku": "chocolate-soy-milk",
       "label": "Chocolate Soy Milk",
       "slot": "hand",
       "file": "hand/soymilk_choco.png",
@@ -1761,7 +1761,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soymilk_chocomint",
+      "sku": "chocomint-soy-milk",
       "label": "Chocomint Soy Milk",
       "slot": "hand",
       "file": "hand/soymilk_chocomint.png",
@@ -1779,7 +1779,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soymilk_coffee",
+      "sku": "coffee-milk",
       "label": "Coffee Milk",
       "slot": "hand",
       "file": "hand/soymilk_coffee.png",
@@ -1797,7 +1797,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soymilk_mango",
+      "sku": "mango-milk",
       "label": "Mango Milk",
       "slot": "hand",
       "file": "hand/soymilk_mango.png",
@@ -1815,7 +1815,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soymilk_match",
+      "sku": "matcha-soy-milk",
       "label": "Matcha Soy Milk",
       "slot": "hand",
       "file": "hand/soymilk_match.png",
@@ -1833,7 +1833,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soymilk_peach",
+      "sku": "peach-milk",
       "label": "Peach Milk",
       "slot": "hand",
       "file": "hand/soymilk_peach.png",
@@ -1851,7 +1851,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soymilk_soy",
+      "sku": "soy-milk",
       "label": "Soy Milk",
       "slot": "hand",
       "file": "hand/soymilk_soy.png",
@@ -1869,7 +1869,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "soymilk_strawberry",
+      "sku": "strawberry-milk",
       "label": "Strawberry Milk",
       "slot": "hand",
       "file": "hand/soymilk_strawberry.png",
@@ -1887,7 +1887,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "vegetable_bellpepper_green",
+      "sku": "green-pepper",
       "label": "Green Pepper",
       "slot": "hand",
       "file": "hand/vegetable_bellpepper_green.png",
@@ -1905,7 +1905,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_bellpepper_red",
+      "sku": "red-pepper",
       "label": "Red Pepper",
       "slot": "hand",
       "file": "hand/vegetable_bellpepper_red.png",
@@ -1923,7 +1923,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_bellpepper_yellow",
+      "sku": "yellow-pepper",
       "label": "Yellow Pepper",
       "slot": "hand",
       "file": "hand/vegetable_bellpepper_yellow.png",
@@ -1941,7 +1941,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_carrot",
+      "sku": "carrot",
       "label": "Carrot",
       "slot": "hand",
       "file": "hand/vegetable_carrot.png",
@@ -1959,7 +1959,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_corn",
+      "sku": "corn",
       "label": "Corn",
       "slot": "hand",
       "file": "hand/vegetable_corn.png",
@@ -1977,7 +1977,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_cucumber",
+      "sku": "cucumber",
       "label": "Cucumber",
       "slot": "hand",
       "file": "hand/vegetable_cucumber.png",
@@ -1995,7 +1995,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_eggplant",
+      "sku": "eggplant",
       "label": "Eggplant",
       "slot": "hand",
       "file": "hand/vegetable_eggplant.png",
@@ -2013,7 +2013,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_garlic",
+      "sku": "garlic",
       "label": "Garlic",
       "slot": "hand",
       "file": "hand/vegetable_garlic.png",
@@ -2031,7 +2031,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_ginger",
+      "sku": "ginger",
       "label": "Ginger",
       "slot": "hand",
       "file": "hand/vegetable_ginger.png",
@@ -2049,7 +2049,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_jalapeno",
+      "sku": "jalapeno",
       "label": "Jalapeno",
       "slot": "hand",
       "file": "hand/vegetable_jalapeno.png",
@@ -2067,7 +2067,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_onion",
+      "sku": "onion",
       "label": "Onion",
       "slot": "hand",
       "file": "hand/vegetable_onion.png",
@@ -2085,7 +2085,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_potato",
+      "sku": "potato",
       "label": "Potato",
       "slot": "hand",
       "file": "hand/vegetable_potato.png",
@@ -2103,7 +2103,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_pumpkin",
+      "sku": "pumpkin",
       "label": "Pumpkin",
       "slot": "hand",
       "file": "hand/vegetable_pumpkin.png",
@@ -2121,7 +2121,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "vegetable_tomato",
+      "sku": "tomato",
       "label": "Tomato",
       "slot": "hand",
       "file": "hand/vegetable_tomato.png",
@@ -2139,7 +2139,7 @@
       "wardrobe_slot": "held_prop_left"
     },
     {
-      "sku": "tool_backpack",
+      "sku": "backpack",
       "label": "Backpack",
       "slot": "hand",
       "file": "hand/tool_backpack.png",
@@ -2157,7 +2157,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_bow",
+      "sku": "watering-can",
       "label": "Watering Can",
       "slot": "hand",
       "file": "hand/tool_bow.png",
@@ -2175,7 +2175,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_pickaxe",
+      "sku": "grain-sack",
       "label": "Grain Sack",
       "slot": "hand",
       "file": "hand/tool_pickaxe.png",
@@ -2193,7 +2193,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_wooden_sword",
+      "sku": "lumber-stack",
       "label": "Lumber Stack",
       "slot": "hand",
       "file": "hand/tool_wooden_sword.png",
@@ -2211,7 +2211,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_quiver",
+      "sku": "metal-ingot",
       "label": "Metal Ingot",
       "slot": "hand",
       "file": "hand/tool_quiver.png",
@@ -2229,7 +2229,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_spear",
+      "sku": "supply-chest",
       "label": "Supply Chest",
       "slot": "hand",
       "file": "hand/tool_spear.png",
@@ -2247,7 +2247,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_hammer",
+      "sku": "scroll",
       "label": "Scroll",
       "slot": "hand",
       "file": "hand/tool_hammer.png",
@@ -2265,7 +2265,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_cauldron",
+      "sku": "cauldron",
       "label": "Cauldron",
       "slot": "hand",
       "file": "hand/tool_cauldron.png",
@@ -2283,7 +2283,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_axe",
+      "sku": "battery-pack",
       "label": "Battery Pack",
       "slot": "hand",
       "file": "hand/tool_axe.png",
@@ -2301,7 +2301,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_shield",
+      "sku": "oven-mitt",
       "label": "Oven Mitt",
       "slot": "hand",
       "file": "hand/tool_shield.png",
@@ -2319,7 +2319,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_staff",
+      "sku": "wooden-spoon",
       "label": "Wooden Spoon",
       "slot": "hand",
       "file": "hand/tool_staff.png",
@@ -2337,7 +2337,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_tankard",
+      "sku": "rope-coil",
       "label": "Rope Coil",
       "slot": "hand",
       "file": "hand/tool_tankard.png",
@@ -2355,7 +2355,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_emerald_sword",
+      "sku": "pickle",
       "label": "Pickle",
       "slot": "hand",
       "file": "hand/tool_emerald_sword.png",
@@ -2373,7 +2373,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_torch",
+      "sku": "plunger",
       "label": "Plunger",
       "slot": "hand",
       "file": "hand/tool_torch.png",
@@ -2391,7 +2391,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "tool_acorn",
+      "sku": "bucket",
       "label": "Bucket",
       "slot": "hand",
       "file": "hand/tool_acorn.png",
@@ -2409,7 +2409,7 @@
       "wardrobe_slot": "held_prop"
     },
     {
-      "sku": "hat_wizard",
+      "sku": "wizard-hat",
       "label": "Wizard Hat",
       "slot": "head",
       "file": "head/hat_wizard.png",
@@ -2427,7 +2427,7 @@
       "wardrobe_slot": "hair"
     },
     {
-      "sku": "hat_santa",
+      "sku": "rainbow-pom-beanie",
       "label": "Rainbow Pom Beanie",
       "slot": "head",
       "file": "head/hat_santa.png",
@@ -2445,7 +2445,7 @@
       "wardrobe_slot": "hair"
     },
     {
-      "sku": "hat_sombrero",
+      "sku": "sombrero",
       "label": "Sombrero",
       "slot": "head",
       "file": "head/hat_sombrero.png",

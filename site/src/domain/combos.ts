@@ -48,13 +48,16 @@ export type ComboPresentation = {
   roomVibe: string;
 };
 
+import { canonicalGearId } from "./gearAliases";
+
 const COMBO_KEY = "llmcake.activeCombo";
 const AURA_KEY = "llmcake.comboAuraOn";
 
 function idSet(ids: string[] | undefined) {
   const have: Record<string, boolean> = {};
   for (const id of ids || []) {
-    if (id) have[id] = true;
+    const canon = canonicalGearId(id);
+    if (canon) have[canon] = true;
   }
   return have;
 }
@@ -90,7 +93,7 @@ export function comboComplete(
     const req = combo.require || {};
     const hat = (req.hat || []).some((id) => worn[id]);
     const eye = req.eyewear_any
-      ? equippedIDs.some((id) => slotById[id] === "eyewear")
+      ? equippedIDs.some((id) => (slotById[id] || slotById[canonicalGearId(id)]) === "eyewear")
       : (req.eyewear || []).some((id) => worn[id]);
     const hand = (req.hand || []).some((id) => worn[id]);
     return Boolean(hat && eye && hand);
@@ -171,7 +174,7 @@ export function comboChipsForItem(
   itemId: string,
 ): ComboChipRow[] {
   return progressCombos(combos, ownedIDs, equippedIDs, room, slotById)
-    .filter((row) => (row.items || []).includes(itemId))
+    .filter((row) => (row.items || []).includes(canonicalGearId(itemId)))
     .map((row) => ({
       id: row.id,
       name: row.name,
