@@ -7,6 +7,10 @@ export default [
     files: ['vite.config.js'],
     languageOptions: { globals: { process: 'readonly' } },
   },
+  {
+    files: ['src/**/*.test.js'],
+    languageOptions: { globals: { Buffer: 'readonly' } },
+  },
   js.configs.recommended,
   ...pluginVue.configs['flat/recommended'],
   {

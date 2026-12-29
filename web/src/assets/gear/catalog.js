@@ -374,9 +374,77 @@ function pixLum(data, i) {
   return 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]
 }
 
-function findEyes(data, w, h, full, bh) {
-  const y0 = full.miny
-  const y1 = Math.min(h - 1, full.miny + Math.max(16, Math.round(bh * 0.36)))
+function rowSpanAt(data, w, y) {
+  let minx = w
+  let maxx = -1
+  for (let x = 0; x < w; x += 1) {
+    if (data[(y * w + x) * 4 + 3] > 16) {
+      if (x < minx) minx = x
+      if (x > maxx) maxx = x
+    }
+  }
+  if (maxx < 0) return null
+  return { minx, maxx, w: maxx - minx + 1, cx: (minx + maxx + 1) / 2 }
+}
+
+function medianNum(vals) {
+  if (!vals.length) return 0
+  const sorted = vals.slice().sort((a, b) => a - b)
+  return sorted[Math.floor(sorted.length / 2)]
+}
+
+// Face box ignores a thin straw/antenna and a wide cap or brim above the eyes.
+function findFaceBox(data, w, h, full) {
+  const bh = full.maxy - full.miny + 1
+  const yEnd = Math.min(full.maxy, full.miny + Math.max(18, Math.round(bh * 0.48)))
+  const rows = []
+  for (let y = full.miny; y <= yEnd; y += 1) {
+    const span = rowSpanAt(data, w, y)
+    if (span) rows.push({ y, minx: span.minx, maxx: span.maxx, w: span.w, cx: span.cx })
+  }
+  if (!rows.length) return null
+  const maxW = Math.max(...rows.map((row) => row.w))
+  let start = 0
+  while (start < rows.length - 4 && rows[start].w < Math.max(8, maxW * 0.38)) start += 1
+  const head = rows.slice(start)
+  const topN = Math.max(3, Math.round(head.length * 0.38))
+  const botN = Math.max(3, Math.round(head.length * 0.38))
+  const topW = medianNum(head.slice(0, topN).map((row) => row.w))
+  const botW = medianNum(head.slice(-botN).map((row) => row.w))
+  let faceRows = head
+  if (topW >= 20 && botW >= 10 && topW > botW * 1.38) {
+    let cut = 0
+    for (let i = 0; i < head.length; i += 1) {
+      if (head[i].w <= botW * 1.18) {
+        cut = i
+        break
+      }
+    }
+    if (cut >= 2) faceRows = head.slice(cut)
+  }
+  const faceW = Math.max(8, medianNum(faceRows.map((row) => row.w)))
+  const cx = medianNum(faceRows.map((row) => row.cx))
+  return {
+    miny: faceRows[0].y,
+    maxy: faceRows[faceRows.length - 1].y,
+    minx: Math.round(cx - faceW / 2),
+    maxx: Math.round(cx + faceW / 2) - 1,
+    w: faceW,
+    cx,
+  }
+}
+
+function findEyesDark(data, w, h, full, bh) {
+  const face = findFaceBox(data, w, h, full) || {
+    miny: full.miny,
+    maxy: Math.min(h - 1, full.miny + Math.max(16, Math.round(bh * 0.36))),
+    minx: full.minx,
+    maxx: full.maxx,
+    w: full.maxx - full.minx + 1,
+    cx: (full.minx + full.maxx + 1) / 2,
+  }
+  const y0 = face.miny
+  const y1 = Math.min(h - 1, face.maxy)
   let hminx = w
   let hmaxx = -1
   const lums = []
@@ -453,7 +521,9 @@ function findEyes(data, w, h, full, bh) {
     }
     const bw = maxx - minx + 1
     const bhgt = maxy - miny + 1
-    if (cells.length < 4 || cells.length > 90 || bw > 16 || bhgt > 12) continue
+    const maxBW = Math.max(8, Math.round(face.w * 0.48))
+    const maxBH = Math.max(6, Math.round((face.maxy - face.miny + 1) * 0.5))
+    if (cells.length < 3 || bw > maxBW || bhgt > maxBH) continue
     blobs.push({
       n: cells.length,
       minx,
@@ -462,12 +532,10 @@ function findEyes(data, w, h, full, bh) {
       maxy,
       cx: (minx + maxx + 1) / 2,
       cy: (miny + maxy + 1) / 2,
+      bw,
+      bh: bhgt,
     })
   }
-  const cx = (hminx + hmaxx + 1) / 2
-  const headW = hmaxx - hminx + 1
-  const maxGap = Math.max(16, headW - 4)
-  const bandH = Math.max(1, y1 - y0)
   const pairs = []
   for (let i = 0; i < blobs.length; i += 1) {
     for (let j = i + 1; j < blobs.length; j += 1) {
@@ -475,60 +543,295 @@ function findEyes(data, w, h, full, bh) {
       const b = blobs[j]
       const left = a.cx < b.cx ? a : b
       const right = a.cx < b.cx ? b : a
-      if (left.cx >= cx || right.cx <= cx) continue
-      if (Math.abs(left.cy - right.cy) > 4) continue
-      if (Math.abs(left.n - right.n) > Math.max(8, 0.9 * Math.max(left.n, right.n))) continue
+      if (left.cx >= face.cx || right.cx <= face.cx) continue
+      if (Math.abs(left.cy - right.cy) > 6) continue
+      if (Math.abs(left.bw - right.bw) > Math.max(3, 0.6 * Math.max(left.bw, right.bw))) continue
       const gap = right.minx - left.maxx - 1
-      if (gap < 2 || gap > maxGap) continue
-      if (left.n + right.n < 8) continue
-      const ey = Math.round((left.cy + right.cy) / 2)
-      let holes = 0
-      for (let x = left.maxx + 1; x < right.minx; x += 1) {
-        if (data[(ey * w + x) * 4 + 3] <= 16) holes += 1
-      }
-      if (holes > 1) continue
-      if ((ey - y0) / bandH < 0.15 && (left.n < 12 || right.n < 12)) continue
-      pairs.push({ ey, gap, left, right })
+      if (gap < 1 || gap > face.w * 0.7) continue
+      const span = right.maxx - left.minx + 1
+      if (span < 6 || span > face.w * 1.05) continue
+      pairs.push({ ey: (left.cy + right.cy) / 2, span, left, right })
     }
   }
-  if (!pairs.length) return null
-  pairs.sort((a, b) => a.ey - b.ey || a.gap - b.gap)
-  const topY = pairs[0].ey
-  const same = pairs.filter((pair) => Math.abs(pair.ey - topY) <= 3)
-  same.sort((a, b) => a.gap - b.gap || Math.abs((a.left.cx + a.right.cx) / 2 - cx) - Math.abs((b.left.cx + b.right.cx) / 2 - cx))
-  const pick = same[0]
-  if (!standardEyePair(pick.left, pick.right, pick.gap)) return null
+  const targetY = face.miny + (face.maxy - face.miny) * 0.42
+  if (pairs.length) {
+    pairs.sort((a, b) => Math.abs(a.ey - targetY) - Math.abs(b.ey - targetY) || b.span - a.span)
+    const pick = pairs[0]
+    return {
+      minx: pick.left.minx,
+      maxx: pick.right.maxx,
+      miny: Math.min(pick.left.miny, pick.right.miny),
+      maxy: Math.max(pick.left.maxy, pick.right.maxy),
+    }
+  }
+  const mid = blobs.filter((blob) => Math.abs(blob.cx - face.cx) <= face.w * 0.22 && blob.bw >= 4)
+  if (!mid.length) return null
+  mid.sort((a, b) => Math.abs(a.cy - targetY) - Math.abs(b.cy - targetY) || b.n - a.n)
+  const one = mid[0]
+  return { minx: one.minx, maxx: one.maxx, miny: one.miny, maxy: one.maxy }
+}
+
+function contrastEyePairs(data, w, h, full, bh) {
+  const y0 = full.miny
+  const y1 = Math.min(h - 1, full.miny + Math.max(18, Math.round(bh * 0.52)))
+  const fullW = full.maxx - full.minx + 1
+  const darkFeat = new Set()
+  const lightFeat = new Set()
+  for (let y = y0; y <= y1; y += 1) {
+    for (let x = full.minx; x <= full.maxx; x += 1) {
+      const i = (y * w + x) * 4
+      if (data[i + 3] <= 16) continue
+      let sum = 0
+      let n = 0
+      for (let dy = -3; dy <= 3; dy += 1) {
+        for (let dx = -3; dx <= 3; dx += 1) {
+          const nx = x + dx
+          const ny = y + dy
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+          const ni = (ny * w + nx) * 4
+          if (data[ni + 3] <= 16) continue
+          sum += pixLum(data, ni)
+          n += 1
+        }
+      }
+      if (n < 6) continue
+      const delta = pixLum(data, i) - sum / n
+      if (delta <= -26) darkFeat.add(y * w + x)
+      else if (delta >= 26) lightFeat.add(y * w + x)
+    }
+  }
+  const blobs = []
+  const maxBW = Math.max(10, Math.round(fullW * 0.38))
+  const maxBH = Math.max(8, Math.round(bh * 0.16))
+  for (const feat of [darkFeat, lightFeat]) {
+    const seen = new Set()
+    for (const start of feat) {
+      if (seen.has(start)) continue
+      const stack = [start]
+      seen.add(start)
+      const cells = []
+      while (stack.length) {
+        const key = stack.pop()
+        cells.push(key)
+        const x = key % w
+        const y = (key - x) / w
+        for (let dy = -1; dy <= 1; dy += 1) {
+          for (let dx = -1; dx <= 1; dx += 1) {
+            if (!dx && !dy) continue
+            const nx = x + dx
+            const ny = y + dy
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+            const nk = ny * w + nx
+            if (feat.has(nk) && !seen.has(nk)) {
+              seen.add(nk)
+              stack.push(nk)
+            }
+          }
+        }
+      }
+      let minx = w
+      let miny = h
+      let maxx = -1
+      let maxy = -1
+      for (const key of cells) {
+        const x = key % w
+        const y = (key - x) / w
+        if (x < minx) minx = x
+        if (y < miny) miny = y
+        if (x > maxx) maxx = x
+        if (y > maxy) maxy = y
+      }
+      const bw = maxx - minx + 1
+      const bhgt = maxy - miny + 1
+      if (cells.length < 3 || bw < 2 || bhgt < 2 || bw > maxBW || bhgt > maxBH) continue
+      blobs.push({
+        minx, maxx, miny, maxy,
+        cx: (minx + maxx + 1) / 2,
+        cy: (miny + maxy + 1) / 2,
+        bw,
+      })
+    }
+  }
+  const midX = (full.minx + full.maxx + 1) / 2
+  const pairs = []
+  for (let i = 0; i < blobs.length; i += 1) {
+    for (let j = i + 1; j < blobs.length; j += 1) {
+      const a = blobs[i]
+      const b = blobs[j]
+      const left = a.cx < b.cx ? a : b
+      const right = a.cx < b.cx ? b : a
+      if (left.cx >= midX || right.cx <= midX) continue
+      if (Math.abs(left.cy - right.cy) > 6) continue
+      if (Math.abs(left.bw - right.bw) > Math.max(3, 0.7 * Math.max(left.bw, right.bw))) continue
+      const gap = right.minx - left.maxx - 1
+      if (gap < 1) continue
+      const ey = (left.cy + right.cy) / 2
+      if (ey > full.miny + bh * 0.5) continue
+      const row = rowSpanAt(data, w, Math.round(ey))
+      const rowW = row ? row.w : fullW
+      const span = right.maxx - left.minx + 1
+      if (span < 6 || span > rowW * 1.1 || gap > rowW * 0.75) continue
+      pairs.push({
+        ey,
+        span,
+        rowW,
+        minx: left.minx,
+        maxx: right.maxx,
+        miny: Math.min(left.miny, right.miny),
+        maxy: Math.max(left.maxy, right.maxy),
+      })
+    }
+  }
+  pairs.sort((a, b) => a.ey - b.ey || b.span - a.span)
+  return pairs
+}
+
+function eyeBox(pair) {
+  return { minx: pair.minx, maxx: pair.maxx, miny: pair.miny, maxy: pair.maxy }
+}
+
+function findEyes(data, w, h, full, bh) {
+  const dark = findEyesDark(data, w, h, full, bh)
+  const pairs = contrastEyePairs(data, w, h, full, bh)
+  const fullW = full.maxx - full.minx + 1
+  const face = findFaceBox(data, w, h, full)
+  const darkCy = dark ? (dark.miny + dark.maxy + 1) / 2 : null
+  const darkRow = darkCy != null ? rowSpanAt(data, w, Math.round(darkCy)) : null
+  const darkRowW = darkRow ? darkRow.w : fullW
+  const darkCx = dark ? (dark.minx + dark.maxx + 1) / 2 : null
+  const midX = (full.minx + full.maxx + 1) / 2
+  if (darkCy != null && bh <= 140 && darkCy < full.miny + bh * 0.12 && Math.abs(darkCx - midX) > 8) {
+    const dashes = pairs.filter((pair) => pair.ey >= full.miny + bh * 0.28 && pair.ey <= full.miny + bh * 0.42 && pair.span <= 36)
+    if (dashes.length) {
+      dashes.sort((a, b) => Math.abs(a.ey - (full.miny + bh * 0.34)) - Math.abs(b.ey - (full.miny + bh * 0.34)))
+      return eyeBox(dashes[0])
+    }
+  }
+  if (pairs.length && darkCy != null && darkRowW > fullW * 0.4 && darkCy > full.miny + bh * 0.36) {
+    const higher = pairs.filter((pair) => pair.ey < darkCy - 12 && pair.ey <= full.miny + bh * 0.36)
+    if (higher.length) return eyeBox(higher[0])
+  }
+  if (dark) return dark
+  if (face && face.w < fullW * 0.35) return null
+  const upper = pairs.filter((pair) => pair.ey <= full.miny + bh * 0.34 && pair.rowW >= fullW * 0.55)
+  return upper.length ? eyeBox(upper[0]) : null
+}
+
+// Tall narrow blades (cool-sword) have dark hilt marks that read as eyes.
+// A face on that sprite sits on the upper blade, so drop a low hit and use the blade face.
+function keepFaceEyes(data, w, full, bh, eyes) {
+  if (!eyes) return null
+  let upperMax = 0
+  const yEnd = Math.min(full.maxy, full.miny + Math.round(bh * 0.34))
+  for (let y = full.miny; y <= yEnd; y += 1) upperMax = Math.max(upperMax, rowWidth(data, w, y))
+  const cy = (eyes.miny + eyes.maxy + 1) / 2
+  if (upperMax > 0 && upperMax <= 22 && cy > full.miny + bh * 0.30) return null
+  return eyes
+}
+
+function hatCrownFit(data, w, full, bh, eyes, fallbackW, fallbackCX) {
+  const eyeY = eyes
+    ? Math.round((eyes.miny + eyes.maxy + 1) / 2)
+    : full.miny + Math.round(bh * 0.22)
+  const limit = Math.max(full.miny + 2, Math.min(full.maxy - 1, eyeY - 3))
+  const topW = rowWidth(data, w, full.miny)
+  let nearPeak = topW
+  const look = Math.min(limit, full.miny + 4)
+  for (let y = full.miny; y <= look; y += 1) nearPeak = Math.max(nearPeak, rowWidth(data, w, y))
+  const thinTip = topW > 0 && topW <= 9
+  const suddenCrown = topW > 0 && topW < 28 && nearPeak >= 40 && nearPeak >= topW * 2.2
+  if (!thinTip && !suddenCrown) return null
+  // Seat just under a tip or star. Do not walk down to the widest row above the eyes:
+  // a triangle or fruit slice keeps widening through the face.
+  const localEnd = Math.min(limit, full.miny + Math.max(14, Math.round(bh * 0.10)))
+  let localHead = topW
+  for (let y = full.miny; y <= localEnd; y += 1) localHead = Math.max(localHead, rowWidth(data, w, y))
+  const need = thinTip
+    ? Math.max(12, Math.round(localHead * 0.70))
+    : Math.max(topW + 3, Math.round(nearPeak * 0.72))
+  let seat = full.miny
+  while (seat < limit && rowWidth(data, w, seat) < need) seat += 1
+  // Keep the brim above the lenses so a hat and glasses still stack.
+  if (eyes) seat = Math.min(seat, Math.max(full.miny, eyeY - 16))
+  const bandBot = Math.min(limit, seat + Math.max(5, Math.round(bh * 0.05)))
+  const widths = []
+  const cxs = []
+  for (let y = seat; y <= bandBot; y += 1) {
+    const span = rowSpanAt(data, w, y)
+    if (!span) continue
+    widths.push(span.w)
+    cxs.push(span.cx)
+  }
+  const crownW = widths.length ? medianNum(widths) : fallbackW
+  const hatW = Math.min(64, Math.max(24, Math.round(crownW * 1.38)))
+  const hatH = Math.max(15, Math.round(hatW * 1.04 / 1.62))
+  const cx = cxs.length ? medianNum(cxs) : fallbackCX
   return {
-    minx: pick.left.minx,
-    maxx: pick.right.maxx,
-    miny: Math.min(pick.left.miny, pick.right.miny),
-    maxy: Math.max(pick.left.maxy, pick.right.maxy),
+    top: pct(seat - Math.round(hatH * 0.62)),
+    left: pct(cx),
+    width: pct(hatW),
+    height: pct(hatH),
   }
 }
 
-function standardEyePair(left, right, gap) {
-  const lw = left.maxx - left.minx + 1
-  const rw = right.maxx - right.minx + 1
-  const lh = left.maxy - left.miny + 1
-  const rh = right.maxy - right.miny + 1
-  if (lw < 2 || lw > 6 || rw < 2 || rw > 6) return false
-  if (lh < 2 || lh > 6 || rh < 2 || rh > 6) return false
-  if (Math.abs(lw - rw) > 1 || Math.abs(lh - rh) > 1) return false
-  if (gap < 8 || gap > 16) return false
-  const span = right.maxx - left.minx + 1
-  return span >= 14 && span <= 26
+function faceAtEyes(data, w, full, eyes) {
+  const cy = Math.round((eyes.miny + eyes.maxy + 1) / 2)
+  const widths = []
+  const cxs = []
+  for (let y = Math.max(full.miny, cy - 3); y <= Math.min(full.maxy, cy + 3); y += 1) {
+    const span = rowSpanAt(data, w, y)
+    if (!span) continue
+    widths.push(span.w)
+    cxs.push(span.cx)
+  }
+  if (!widths.length) return null
+  const faceW = Math.max(8, medianNum(widths))
+  const cx = medianNum(cxs)
+  return {
+    miny: eyes.miny,
+    maxy: eyes.maxy,
+    minx: Math.round(cx - faceW / 2),
+    maxx: Math.round(cx + faceW / 2) - 1,
+    w: faceW,
+    cx,
+  }
 }
 
-function glassesFitFromEyes(eyes) {
-  const eyeW = eyes.maxx - eyes.minx + 1
-  const eyeH = eyes.maxy - eyes.miny + 1
-  const padX = Math.max(3, Math.round(eyeW * 0.18))
-  const padY = Math.max(2, Math.round(eyeH * 0.45))
+function glassesFitFromFace(face, eyes) {
+  const faceW = Math.max(10, face.w)
+  let targetW = Math.round(faceW * 0.92)
+  if (eyes) targetW = Math.max(targetW, eyes.maxx - eyes.minx + 5)
+  targetW = Math.max(12, Math.min(targetW, Math.round(faceW * 1.08)))
+  const targetH = Math.max(6, Math.round(targetW * 0.36))
+  const cx = eyes ? (eyes.minx + eyes.maxx + 1) / 2 : face.cx
+  const cy = eyes ? (eyes.miny + eyes.maxy + 1) / 2 : face.miny + (face.maxy - face.miny) * 0.42
   return {
-    top: pct(eyes.miny - padY),
-    left: pct((eyes.minx + eyes.maxx + 1) / 2),
-    width: pct(eyeW + padX * 2),
-    height: pct(eyeH + padY * 2),
+    top: pct(cy - targetH / 2),
+    left: pct(cx),
+    width: pct(targetW),
+    height: pct(targetH),
+  }
+}
+
+export function eyewearAnchorFromImageData(data, w, h) {
+  const full = bandBoxRange(data, w, h, 0, h)
+  if (!full) return null
+  const bh = full.maxy - full.miny + 1
+  const face = findFaceBox(data, w, h, full)
+  if (!face) return null
+  const eyes = keepFaceEyes(data, w, full, bh, findEyes(data, w, h, full, bh))
+  const eyeFace = eyes ? faceAtEyes(data, w, full, eyes) : null
+  const fullW = full.maxx - full.minx + 1
+  const fitted = eyeFace && face && eyeFace.w > face.w * 1.25 && face.w < fullW * 0.55
+    ? eyeFace
+    : face
+  const glasses = glassesFitFromFace(fitted, eyes)
+  return {
+    face_cx: fitted.cx,
+    face_w: fitted.w,
+    eye_cx: eyes ? (eyes.minx + eyes.maxx + 1) / 2 : fitted.cx,
+    eye_cy: eyes ? (eyes.miny + eyes.maxy + 1) / 2 : fitted.miny + (fitted.maxy - fitted.miny) * 0.42,
+    glasses,
   }
 }
 
@@ -582,20 +885,28 @@ export function fitFromImageData(data, w, h) {
   const hatW = Math.min(64, Math.max(26, Math.round(headW * 1.62)))
   const hatH = Math.max(15, Math.round(hatW * 1.04 / 1.62))
   const phonesH = Math.max(10, Math.round(Math.max(headW * 0.46, headH * 0.36)))
-  const eyes = findEyes(data, w, h, full, bh)
+  const face = findFaceBox(data, w, h, full)
+  const eyes = keepFaceEyes(data, w, full, bh, findEyes(data, w, h, full, bh))
+  const eyeFace = eyes ? faceAtEyes(data, w, full, eyes) : null
+  const fullW = full.maxx - full.minx + 1
+  const fitted = eyeFace && face && eyeFace.w > face.w * 1.25 && face.w < fullW * 0.55
+    ? eyeFace
+    : (face || eyeFace)
+  const glasses = fitted ? glassesFitFromFace(fitted, eyes) : undefined
+  const crown = hatCrownFit(data, w, full, bh, eyes, headW, boxCX(head))
   return {
     ...bounds,
-    glasses: eyes ? glassesFitFromEyes(eyes) : undefined,
-    head: {
+    glasses,
+    head: crown || {
       top: pct(full.miny - Math.round(hatH * 0.80)),
       left: pct(boxCX(head)),
       width: pct(hatW),
       height: pct(hatH),
     },
-    eyewear: {
+    eyewear: glasses || {
       top: pct(full.miny + Math.round(headH * 0.46)),
       left: pct(boxCX(head)),
-      width: pct(Math.max(18, Math.round(headW * 2.08))),
+      width: pct(Math.max(18, Math.round(headW * 0.92))),
       height: pct(phonesH),
     },
     neck: {
@@ -923,6 +1234,28 @@ function garmentBoxStyle(sku, fitted) {
   if (!content || !fitted.height || !fitted.top) return null
   const boxW = pctNum(fitted.width)
   const boxH = pctNum(fitted.height)
+  if (GLASS_SKUS[sku] || HEAD_SKUS[sku]) {
+    const targetPx = (boxW / 100) * FRAME
+    const scale = Math.max(1, Math.round(targetPx / content.w))
+    const imgW = pxToPct(GARMENT_CANVAS * scale)
+    const imgH = pxToPct(GARMENT_CANVAS * scale)
+    if (HEAD_SKUS[sku]) {
+      const contentBottom = content.y + content.h
+      const fittedBottom = pctNum(fitted.top) + boxH
+      return {
+        top: `${fittedBottom - (contentBottom / GARMENT_CANVAS) * imgH}%`,
+        width: `${imgW}%`,
+        height: `${imgH}%`,
+      }
+    }
+    const contentCY = content.y + content.h / 2
+    const fittedCY = pctNum(fitted.top) + boxH / 2
+    return {
+      top: `${fittedCY - (contentCY / GARMENT_CANVAS) * imgH}%`,
+      width: `${imgW}%`,
+      height: `${imgH}%`,
+    }
+  }
   const imgW = (boxW * GARMENT_CANVAS) / content.w
   const imgH = (boxH * GARMENT_CANVAS) / content.h
   return {
