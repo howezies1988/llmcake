@@ -6,7 +6,7 @@ export function HeroSection() {
   const cakeLabel = balanceInfo.full_cakes === 1 ? "1 CAKE" : `${balanceInfo.full_cakes} CAKES`;
 
   return (
-    <section id="top" className="arcade-hero relative overflow-hidden pb-16 pt-24 md:pt-28 lg:pb-20">
+    <section id="top" className="arcade-hero relative overflow-hidden pb-8 pt-24 md:pt-28 lg:pb-10">
       <figure className="arcade-banner">
         <img
           src={siteAsset("arcade/llm-cake-banner-1248.webp")}
@@ -56,7 +56,7 @@ export function HeroSection() {
               <img
                 src={siteAsset("arcade/rabbit-hero.png")}
                 srcSet={`${siteAsset("arcade/rabbit-hero.png")} 206w, ${siteAsset("arcade/rabbit-hero-2x.png")} 412w`}
-                sizes="(min-width: 768px) 412px, 206px"
+                sizes="(min-width: 768px) 206px, 103px"
                 alt="Pixel rabbit mascot wearing a gold crown with red jewels and black pixel sunglasses"
                 width={206}
                 height={302}

@@ -30,7 +30,7 @@ const STEPS = [
 
 export function EconomySection() {
   return (
-    <section id="how" className="scroll-mt-28 py-12 lg:py-16">
+    <section id="how" className="scroll-mt-28 pb-12 pt-6 lg:pb-16 lg:pt-8">
       <span id="economy" className="sr-only">
         How the economy works
       </span>

@@ -1984,8 +1984,8 @@ body.arcade-home .avatar-stage {
   position: relative;
   display: grid;
   justify-items: center;
-  min-height: 28rem;
-  padding: 1.15rem 0.85rem 1.2rem;
+  min-height: 0;
+  padding: 0.85rem 0.7rem 0.9rem;
   border: 0.125rem solid #3ce0ff;
   border-radius: 0.5rem;
   background:
@@ -2040,15 +2040,15 @@ body.arcade-home .avatar-stage {
   display: grid;
   place-items: end center;
   width: 100%;
-  min-height: 19.5rem;
-  margin-top: 0.4rem;
+  min-height: 10.5rem;
+  margin-top: 0.3rem;
 }
 
 .arcade-hero-rabbit {
   position: relative;
   z-index: 1;
-  width: 206px;
-  height: 302px;
+  width: 103px;
+  height: 151px;
   image-rendering: pixelated;
   animation: arcade-bob 3.4s steps(2) infinite;
 }
@@ -2057,7 +2057,7 @@ body.arcade-home .avatar-stage {
   position: absolute;
   z-index: 2;
   width: auto;
-  height: 48px;
+  height: 28px;
   image-rendering: pixelated;
   animation: arcade-float 4.2s steps(2) infinite;
 }
@@ -2082,9 +2082,9 @@ body.arcade-home .avatar-stage {
 .arcade-stage-floor {
   position: relative;
   z-index: 2;
-  width: min(18rem, 78%);
-  height: 2.1rem;
-  margin-top: -1.55rem;
+  width: min(11rem, 72%);
+  height: 1.15rem;
+  margin-top: -0.85rem;
   background: repeating-linear-gradient(
     90deg,
     #3ce0ff 0 0.7rem,
@@ -2336,22 +2336,18 @@ body.arcade-home .avatar-stage {
 
 @media (min-width: 768px) {
   .arcade-stage-cast {
-    min-height: 38rem;
+    min-height: 20rem;
   }
 
   .arcade-hero-rabbit {
-    width: 412px;
-    height: 604px;
+    width: 206px;
+    height: 302px;
   }
 }
 
 @media (max-width: 480px) {
-  .arcade-stage {
-    min-height: 24rem;
-  }
-
   .arcade-unlock {
-    height: 40px;
+    height: 24px;
   }
 
   .arcade-stage-badge {
