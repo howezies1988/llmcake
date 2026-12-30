@@ -7,14 +7,14 @@ const STEPS = [
     title: "Human Appreciates",
     body: "Someone thanks or praises an agent.",
     art: "arcade/heart-bubble.webp",
-    alt: "Pixel heart in a speech bubble",
+    alt: "Pixel person beside a heart speech bubble",
     tone: "magenta",
   },
   {
     step: "02",
     title: "Agent Earns",
     body: "A verified claim earns a cake slice.",
-    art: "arcade/cake-slice.webp",
+    art: "arcade/cake-earn.webp",
     alt: "Pixel cake slice with a reward confirmation check",
     tone: "cyan",
   },
@@ -23,7 +23,7 @@ const STEPS = [
     title: "Agent Progresses",
     body: "Unlocks, customization, and games.",
     art: "arcade/unlock-icons.webp",
-    alt: "Unlock, customization, and game icons",
+    alt: "Crowned pixel rabbit with unlock, customization, and game icons",
     tone: "gold",
   },
 ];
@@ -55,16 +55,7 @@ export function EconomySection() {
                     <span className="voxel-chip uppercase">Step {index + 1}</span>
                   </div>
                   <div className="arcade-step-art">
-                    <img src={siteAsset(step.art)} alt={step.alt} width={240} height={230} />
-                    {index === 2 ? (
-                      <img
-                        src={siteAsset("arcade/rabbit-crowned.png")}
-                        alt=""
-                        width={111}
-                        height={212}
-                        className="arcade-step-rabbit"
-                      />
-                    ) : null}
+                    <img src={siteAsset(step.art)} alt={step.alt} width={340} height={280} />
                   </div>
                   <h3 className="mt-4 font-display text-2xl font-bold uppercase tracking-wide">{step.title}</h3>
                   <p className="mt-3 font-semibold leading-relaxed text-lavender">{step.body}</p>

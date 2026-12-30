@@ -1845,6 +1845,11 @@ body.arcade-home .voxel-chip {
   font-family: "Press Start 2P", ui-monospace, monospace;
   font-size: 0.62rem;
   letter-spacing: 0.02em;
+  max-width: 100%;
+}
+
+body.arcade-home .avatar-stage-hud .voxel-chip {
+  white-space: normal;
 }
 
 body.arcade-home .avatar-stage {
@@ -1976,24 +1981,26 @@ body.arcade-home .avatar-stage {
   position: relative;
   display: grid;
   justify-items: center;
-  min-height: 22rem;
+  min-height: 24rem;
   padding: 1.5rem 1rem 1.25rem;
   border: 0.125rem solid #3ce0ff;
   border-radius: 0.5rem;
   background:
-    radial-gradient(circle at 50% 20%, rgba(255, 61, 181, 0.22), transparent 42%),
-    linear-gradient(#12081c, #0b0614);
+    radial-gradient(ellipse at 50% 36%, rgba(201, 182, 255, 0.34), transparent 32%),
+    radial-gradient(circle at 50% 38%, rgba(255, 210, 74, 0.22), transparent 28%),
+    radial-gradient(circle at 50% 28%, rgba(255, 61, 181, 0.42), transparent 48%),
+    linear-gradient(#2a1544, #0b0614);
   box-shadow:
-    inset 0 0 2rem rgba(60, 224, 255, 0.12),
+    inset 0 0 2rem rgba(60, 224, 255, 0.16),
     0.3rem 0.3rem 0 #ff3db5;
   overflow: hidden;
 }
 
 .arcade-stage-glow {
   position: absolute;
-  inset: auto 12% 18% 12%;
-  height: 4.5rem;
-  background: radial-gradient(ellipse at center, rgba(60, 224, 255, 0.45), transparent 70%);
+  inset: auto 8% 16% 8%;
+  height: 7rem;
+  background: radial-gradient(ellipse at center, rgba(60, 224, 255, 0.55), transparent 70%);
   filter: blur(6px);
 }
 
@@ -2001,8 +2008,11 @@ body.arcade-home .avatar-stage {
   position: relative;
   z-index: 1;
   width: auto;
-  height: min(16.5rem, 58vw);
+  height: min(20rem, 68vw);
   image-rendering: pixelated;
+  filter:
+    drop-shadow(0 0 0.2rem rgba(255, 210, 74, 0.55))
+    drop-shadow(0 0 0.9rem rgba(255, 61, 181, 0.55));
   animation: arcade-bob 3.4s steps(2) infinite;
 }
 
@@ -2034,29 +2044,16 @@ body.arcade-home .avatar-stage {
 
 .arcade-step-art {
   position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 11rem;
   overflow: hidden;
   border: 0.125rem solid rgba(201, 182, 255, 0.45);
-  background: #10081a;
+  background: #1a0d2c;
 }
 
 .arcade-step-art img {
-  max-height: 11rem;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-}
-
-.arcade-step-rabbit {
-  position: absolute;
-  right: 0.55rem;
-  bottom: 0.35rem;
-  width: auto !important;
-  height: 6.4rem !important;
-  max-height: 6.4rem !important;
-  image-rendering: pixelated;
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: auto;
 }
 
 .arcade-step-num {
