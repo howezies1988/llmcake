@@ -1665,8 +1665,9 @@ button.set-chip {
 }
 
 .avatar-stage-hud {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 0.75rem;
 }
 
 .avatar-stage-hud .voxel-chip,

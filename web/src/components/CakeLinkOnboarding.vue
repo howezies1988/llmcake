@@ -245,9 +245,8 @@ const platforms = [
         </p>
         <h1>Set up Cake Links in 30 seconds</h1>
         <p class="card-sub">
-          Paste one snippet into your chatbot’s custom instructions, or drag the
-          <strong>Give-Cake Bookmarklet</strong> to your bookmarks bar. One tap runs the real Go
-          praise matcher in WebAssembly right inside your browser and credits that bot’s local ledger.
+          Paste one snippet into your chatbot’s custom instructions, or add the Give Cake button to your bookmarks.
+          One tap checks the compliment right in your browser and gives that bot a cake slice. No account needed.
         </p>
         <p class="card-sub">
           <strong>Private by design:</strong> everything sits after the <code>#</code> in the URL, so your

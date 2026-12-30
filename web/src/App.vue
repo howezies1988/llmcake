@@ -177,11 +177,6 @@ async function customizeBot(id) {
   }
 }
 
-function botChipBalance(bot) {
-  if (bot && typeof bot.balance === 'number') return bot.balance
-  if (bot && typeof bot.slices === 'number') return bot.slices
-  return 0
-}
 const avatarCharacters = ref([])
 const avatarCharacter = ref('')
 const avatarStages = ref([])
@@ -211,6 +206,8 @@ const celebrateToken = ref(0)
 const shuffleBusy = ref(false)
 const liveToast = ref('')
 const showArcade = ref(false)
+const avatarFullscreen = ref(false)
+const avatarFullscreenClose = ref(null)
 const liveToastKey = ref(0)
 const liveToastReceipt = ref('')
 let liveToastTimer = null
@@ -746,6 +743,31 @@ async function onPickCharacter(id) {
   await pickCharacter(id)
 }
 
+function openAvatarFullscreen() {
+  avatarFullscreen.value = true
+  nextTick(() => {
+    const btn = avatarFullscreenClose.value
+    if (btn && typeof btn.focus === 'function') btn.focus()
+  })
+}
+
+function closeAvatarFullscreen() {
+  avatarFullscreen.value = false
+}
+
+function onAvatarFullscreenKey(event) {
+  if (!avatarFullscreen.value || event.key !== 'Escape') return
+  const openMenu = globalThis.document.querySelector('.hero-avatar-fullscreen [aria-expanded="true"]')
+  if (openMenu) return
+  event.preventDefault()
+  closeAvatarFullscreen()
+}
+
+watch(avatarFullscreen, (open) => {
+  const root = globalThis.document && globalThis.document.documentElement
+  if (root) root.classList.toggle('avatar-fullscreen-open', open)
+})
+
 async function pickCharacter(id) {
   const bot = activeBotId.value
   const outcome = await patchAvatar({ character: id }, bot)
@@ -1064,6 +1086,7 @@ onMounted(() => {
   globalThis.addEventListener('popstate', onPopState)
   globalThis.addEventListener('hashchange', onHashChange)
   globalThis.addEventListener('mousedown', onFurnitureMenuPointer)
+  globalThis.addEventListener('keydown', onAvatarFullscreenKey)
   loadEconomy()
   loadSocialMirror()
   loadClaims()
@@ -1102,6 +1125,10 @@ onUnmounted(() => {
   alive = false
   globalThis.removeEventListener('popstate', onPopState)
   globalThis.removeEventListener('hashchange', onHashChange)
+  globalThis.removeEventListener('keydown', onAvatarFullscreenKey)
+  if (globalThis.document && globalThis.document.documentElement) {
+    globalThis.document.documentElement.classList.remove('avatar-fullscreen-open')
+  }
 })
 </script>
 
@@ -1183,102 +1210,112 @@ onUnmounted(() => {
     class="bench-main"
   >
     <header class="intro">
-      <div class="intro-top">
-        <BrandLogo />
-        <a
-          class="top-nav"
-          :href="homeHref"
-        >← Bakery Home</a>
-        <button
-          class="top-nav-btn"
-          data-testid="cake-links-setup-link"
-          type="button"
-          @click="openSetup"
-        >
-          🍰 Cake Links Setup
-        </button>
-        <button
-          class="top-nav-btn"
-          data-testid="leaderboard-nav-link"
-          type="button"
-          @click="openLeaderboard"
-        >
-          🏆 Leaderboard
-        </button>
-        <button
-          class="top-nav-btn"
-          data-testid="bots-gallery-nav-link"
-          type="button"
-          @click="openGallery"
-        >
-          🤖 Bots
-        </button>
-        <a
-          v-if="!isStaticMode"
-          class="top-nav"
-          data-testid="avatar-library-link"
-          href="/app/avatars"
-        >Avatar library</a>
-        <a
-          v-if="!isStaticMode"
-          class="top-nav"
-          data-testid="live-avatar-link"
-          href="/app/avatar"
-        >Live avatar</a>
-        <div class="status-pills">
+      <nav
+        aria-label="Bakery"
+        class="bakery-nav"
+      >
+        <div class="bakery-nav-top">
+          <BrandLogo />
+          <a
+            class="bakery-back"
+            :href="homeHref"
+          >← Bakery Home</a>
+
           <button
-            class="arcade-btn btn-sm"
+            class="bakery-nav-primary"
+            data-testid="cake-links-setup-link"
+            type="button"
+            @click="openSetup"
+          >
+            Cake Links Setup
+          </button>
+        </div>
+        <div class="bakery-nav-links">
+          <button
+            data-testid="leaderboard-nav-link"
+            type="button"
+            @click="openLeaderboard"
+          >
+            Leaderboard
+          </button>
+          <button
+            data-testid="bots-gallery-nav-link"
+            type="button"
+            @click="openGallery"
+          >
+            Bots
+          </button>
+          <button
+            :aria-label="showArcade ? 'Bakery Bench' : 'Cartridge Arcade'"
             data-testid="open-arcade-btn"
             type="button"
             @click="showArcade = !showArcade"
           >
-            {{ showArcade ? '🍰 Bakery Bench' : '🕹️ Cartridge Arcade' }}
+            {{ showArcade ? 'Bakery Bench' : 'Arcade' }}
           </button>
-          <button
-            class="pill pill-rank"
-            data-testid="set-badge-pill"
-            type="button"
-            :aria-pressed="setAuraOn ? 'true' : 'false'"
-            @click="toggleSetAura"
-          >
-            Rank {{ balanceInfo.baker_rank }} · {{ balanceInfo.baker_rank_title }}
-            <template v-if="setLook.badge">
-              · {{ setLook.badge }}
-            </template>
-          </button>
-          <span
-            v-if="setLook.roomVibe"
-            class="set-vibe-pill"
-            data-testid="set-vibe-pill"
-          >
-            {{ setLook.roomVibe }}
-          </span>
-          <span class="pill pill-wallet">
-            {{ balanceInfo.balance }} {{ balanceInfo.balance === 1 ? 'slice' : 'slices' }}
-            · {{ balanceInfo.full_cakes }} {{ balanceInfo.full_cakes === 1 ? 'Full Cake' : 'Full Cakes' }}
-          </span>
-          <span
-            v-if="balanceInfo.streak_days > 0"
-            :title="`Best streak: ${balanceInfo.best_streak_days || balanceInfo.streak_days}d`"
-            class="pill pill-streak"
-            data-testid="streak-pill"
-          >
-            {{ balanceInfo.streak_days }}d streak
-          </span>
+          <a
+            v-if="!isStaticMode"
+            data-testid="avatar-library-link"
+            href="/app/avatars"
+          >Avatar library</a>
+          <a
+            v-if="!isStaticMode"
+            data-testid="live-avatar-link"
+            href="/app/avatar"
+          >Live avatar</a>
         </div>
-      </div>
+      </nav>
 
       <section
         aria-label="Active bot"
-        class="bot-switcher"
+        class="baker-status"
         data-testid="active-bot-switcher"
       >
-        <p
-          class="bot-switcher-editing"
-          data-testid="active-bot-editing"
-        >
-          Editing {{ activeBotName }} · {{ balanceInfo.balance }} {{ balanceInfo.balance === 1 ? 'slice' : 'slices' }}
-        </p>
+        <div class="baker-status-card">
+          <img
+            alt=""
+            class="baker-status-avatar"
+            :src="activeBotRow ? botAvatarSrc(activeBotRow) : botAvatarSrc({ bot_id: activeBotId, character_id: avatarCharacter })"
+          >
+          <div class="baker-status-copy">
+            <p
+              class="baker-status-name"
+              data-testid="active-bot-editing"
+            >
+              {{ activeBotName }}
+            </p>
+            <button
+              class="baker-status-rank"
+              data-testid="set-badge-pill"
+              type="button"
+              :aria-pressed="setAuraOn ? 'true' : 'false'"
+              @click="toggleSetAura"
+            >
+              Rank {{ balanceInfo.baker_rank }} · {{ balanceInfo.baker_rank_title }}
+              <template v-if="setLook.badge">
+                · {{ setLook.badge }}
+              </template>
+            </button>
+            <span
+              v-if="setLook.roomVibe"
+              class="set-vibe-pill"
+              data-testid="set-vibe-pill"
+            >
+              {{ setLook.roomVibe }}
+            </span>
+          </div>
+          <div class="baker-status-wallet">
+            <span>{{ balanceInfo.balance }} {{ balanceInfo.balance === 1 ? 'slice' : 'slices' }}</span>
+            <span>{{ balanceInfo.full_cakes }} {{ balanceInfo.full_cakes === 1 ? 'cake' : 'cakes' }}</span>
+            <span
+              v-if="balanceInfo.streak_days > 0"
+              :title="`Best streak: ${balanceInfo.best_streak_days || balanceInfo.streak_days}d`"
+              data-testid="streak-pill"
+            >
+              {{ balanceInfo.streak_days }}d streak
+            </span>
+          </div>
+        </div>
         <p
           v-if="isStaticMode && assignedBenchBot"
           class="assigned-bot-note"
@@ -1295,6 +1332,7 @@ onUnmounted(() => {
           </button>
         </p>
         <div
+          v-if="crewBots.length > 1"
           aria-label="Choose which bot's avatar and wallet to edit"
           class="bot-switcher-list"
           role="group"
@@ -1313,7 +1351,7 @@ onUnmounted(() => {
               class="bot-switch-avatar"
               :src="botAvatarSrc(bot)"
             >
-            <span>{{ bot.bot_name }} · {{ botChipBalance(bot) }} {{ botChipBalance(bot) === 1 ? 'slice' : 'slices' }}</span>
+            <span>{{ bot.bot_name }}</span>
           </button>
         </div>
       </section>
@@ -1321,17 +1359,16 @@ onUnmounted(() => {
 
     <section
       v-if="isStaticMode"
-      aria-label="Public WebAssembly bakery"
+      aria-label="Free bakery"
       class="arcade-card static-banner"
       data-testid="static-bakery-banner"
     >
       <p class="eyebrow">
-        Public WebAssembly Bakery · $0 · Browser-Local Ledger
+        Free · No account needed
       </p>
       <h1>llmcake</h1>
       <p class="card-sub">
-        Bots earn cake slices when humans genuinely praise them. The real Go praise matcher and
-        anti-gaming engine run locally in your browser via WebAssembly — no account, no server, no cost.
+        Bots earn cake slices when people genuinely praise them. Everything runs right in your browser, with nothing to sign up for and nothing to pay.
       </p>
       <div class="cake-link-actions">
         <button
@@ -1343,7 +1380,7 @@ onUnmounted(() => {
         </button>
       </div>
       <p class="card-sub static-coming-soon">
-        Offline PWA · Full Wardrobe Store &amp; Custom Avatars · $0 Local↔Public Sync · Give-Cake Bookmarklet.
+        Works offline · Dress up your bot's avatar · Sync when you want · Give cake in one click
       </p>
     </section>
 
@@ -1368,13 +1405,19 @@ onUnmounted(() => {
               {{ currentAvatar ? currentAvatar.display_name : 'Bakery Stage' }}
             </h2>
           </div>
-          <div class="hero-preview-balance">
-            {{ balanceInfo.balance.toLocaleString() }} {{ balanceInfo.balance === 1 ? 'Slice' : 'Slices' }}
-          </div>
+          <button
+            class="hero-preview-expand"
+            data-testid="hero-avatar-fullscreen"
+            type="button"
+            aria-haspopup="dialog"
+            @click="openAvatarFullscreen"
+          >
+            Full screen
+          </button>
         </div>
         <div class="hero-preview-hud">
           <button
-            class="hero-preview-chip rank"
+            class="hero-status-rank"
             data-testid="hero-set-badge"
             type="button"
             @click="toggleSetAura"
@@ -1390,11 +1433,9 @@ onUnmounted(() => {
           >
             {{ setLook.roomVibe }}
           </span>
-          <span class="hero-preview-chip">
-            {{ balanceInfo.balance }} slices
-          </span>
-          <span class="hero-preview-chip cakes">
-            {{ balanceInfo.full_cakes }} {{ balanceInfo.full_cakes === 1 ? 'cake' : 'cakes' }}
+          <span class="hero-status-wallet">
+            {{ balanceInfo.balance }} {{ balanceInfo.balance === 1 ? 'slice' : 'slices' }}
+            · {{ balanceInfo.full_cakes }} {{ balanceInfo.full_cakes === 1 ? 'cake' : 'cakes' }}
           </span>
         </div>
         <div
@@ -2027,4 +2068,119 @@ onUnmounted(() => {
     {{ liveToast }}
   </div>
   <SiteFooter />
+  <Teleport to="body">
+    <div
+      v-if="avatarFullscreen"
+      class="hero-avatar-fullscreen"
+      data-testid="hero-avatar-fullscreen-view"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Live avatar full screen"
+    >
+      <div class="hero-avatar-fullscreen-bar">
+        <div>
+          <p class="hero-preview-kicker">
+            Live avatar example
+          </p>
+          <h2 class="hero-preview-name">
+            {{ currentAvatar ? currentAvatar.display_name : 'Bakery Stage' }}
+          </h2>
+        </div>
+        <button
+          ref="avatarFullscreenClose"
+          class="hero-avatar-fullscreen-close"
+          data-testid="hero-avatar-fullscreen-close"
+          type="button"
+          @click="closeAvatarFullscreen"
+        >
+          Close
+        </button>
+      </div>
+      <div class="hero-preview-hud">
+        <button
+          class="hero-status-rank"
+          type="button"
+          @click="toggleSetAura"
+        >
+          Rank {{ balanceInfo.baker_rank }} · {{ balanceInfo.baker_rank_title }}
+          <template v-if="setLook.badge">
+            · {{ setLook.badge }}
+          </template>
+        </button>
+        <span
+          v-if="setLook.roomVibe"
+          class="set-vibe-pill"
+        >
+          {{ setLook.roomVibe }}
+        </span>
+        <span class="hero-status-wallet">
+          {{ balanceInfo.balance }} {{ balanceInfo.balance === 1 ? 'slice' : 'slices' }}
+          · {{ balanceInfo.full_cakes }} {{ balanceInfo.full_cakes === 1 ? 'cake' : 'cakes' }}
+        </span>
+      </div>
+      <div
+        class="bench-avatar-scene"
+        :class="{ staged: Boolean(avatarStageSrc), bedroom: benchRoom === 'bedroom', bathroom: benchRoom === 'bathroom', kitchen: benchRoom === 'kitchen', 'living-room': benchRoom === 'living_room' }"
+        :data-tod="avatarStageSrc ? todBand : undefined"
+        :data-tod-instant="avatarStageSrc && todInstant ? '1' : undefined"
+        :style="benchStageStyle"
+      >
+        <StageViewport
+          :active="Boolean(avatarStageSrc)"
+          :focus-x="benchFocus.x"
+          :focus-y="benchFocus.y"
+          :reset-key="benchRoom + '-full'"
+        >
+          <img
+            v-if="avatarStageSrc"
+            alt=""
+            class="bench-avatar-plate"
+            :src="avatarStageSrc"
+          >
+          <RoomFurniture
+            :pieces="benchFurniture"
+            :room="benchRoom"
+          />
+          <StageLighting
+            v-if="avatarStageSrc"
+            :layout="avatarLayouts[benchRoom]"
+            :pieces="benchFurniture"
+          />
+          <AgentAvatar
+            :anchor-offsets="currentAvatar ? currentAvatar.anchor_offsets : null"
+            :animations="currentAvatar ? currentAvatar.animations : null"
+            :bounds="currentAvatar ? currentAvatar.bounds : null"
+            :bounds-source="currentAvatar ? currentAvatar.bounds_source : ''"
+            :cache-key="avatarTick"
+            :celebrate-token="celebrateToken"
+            :character="avatarCharacter"
+            :equipped-ids="displayEquippedIds"
+            :gear-items="displayGearItems"
+            :treat-ids="activeTreatIds"
+            :set-aura="setLook.activeAura"
+            :set-fx="setLook.activeFx"
+            :set-shape="setLook.activeShape"
+            :room-vibe="Boolean(setLook.roomVibe)"
+            :bot-id="activeBotId"
+            :walk-enabled="Boolean(avatarStageSrc)"
+            :walk-furniture="benchFurniture"
+            :walk-layout="avatarLayouts[benchRoom]"
+            :walk-room="benchRoom"
+          />
+        </StageViewport>
+      </div>
+      <label
+        v-if="avatarCharacters.length"
+        class="avatar-picker"
+      >
+        Character
+        <ThemedSelect
+          test-id="avatar-character-fullscreen"
+          :model-value="avatarCharacter"
+          :options="avatarCharacterOptions"
+          @change="onPickCharacter"
+        />
+      </label>
+    </div>
+  </Teleport>
 </template>

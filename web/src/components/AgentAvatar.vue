@@ -186,7 +186,8 @@ const groundStyle = computed(() => {
       h: Math.min(1, Math.max(0.15, planted.height_ratio)),
       w: Math.min(1, Math.max(0.15, planted.width_ratio)),
       cx: Number(planted.center_x) / 256 * 100,
-      cy: (Number(planted.min_y) + Number(planted.max_y)) / 512 * 100 + shift,
+      // Preview framing cancels the ground plant, so center on the unshifted silhouette.
+      cy: (Number(planted.min_y) + Number(planted.max_y)) / 512 * 100,
     }
   }
   if (box) {

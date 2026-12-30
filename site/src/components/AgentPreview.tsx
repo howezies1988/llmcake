@@ -135,7 +135,7 @@ function roomObjects(
 }
 
 export function AgentPreview() {
-  const { equipped, balanceInfo, balanceLabel, items, gearManifest, wishlistId, pinWishlist, toggleItem, online, avatarKey, avatarCharacters, avatarCharacter, avatarStage, avatarFurniture, avatarLayouts, pickCharacter, confettiKey, treatIds, setLook, toggleSetAura } = useCake();
+  const { equipped, balanceInfo, items, gearManifest, wishlistId, pinWishlist, toggleItem, online, avatarKey, avatarCharacters, avatarCharacter, avatarStage, avatarFurniture, avatarLayouts, pickCharacter, confettiKey, treatIds, setLook, toggleSetAura } = useCake();
   const currentAvatar = avatarCharacters.find((row) => row.id === avatarCharacter);
   const catalog = items;
   const unowned = catalog.filter((it) => !it.owned);
@@ -185,10 +185,9 @@ export function AgentPreview() {
             {currentAvatar?.display_name ?? "Bakery Stage"}
           </h3>
         </div>
-        <div className="voxel-chip bg-candle">{balanceLabel}</div>
       </div>
 
-      <div className="avatar-stage-hud mb-3 flex flex-wrap gap-2">
+      <div className="avatar-stage-hud mb-3 flex flex-wrap gap-3">
         <button type="button" className="voxel-chip bg-frosting text-white" data-testid="front-set-badge" onClick={toggleSetAura}>
           Rank {balanceInfo.baker_rank} · {balanceInfo.baker_rank_title}
           {setLook.badge ? ` · ${setLook.badge}` : ""}

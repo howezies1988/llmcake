@@ -190,7 +190,7 @@ watch(() => props.paramD, runClaim)
         data-testid="cake-link-loading"
       >
         <p class="eyebrow">
-          WebAssembly Praise Matcher
+          Checking your compliment
         </p>
         <h1>Warming the oven…</h1>
         <p class="card-sub">

@@ -112,7 +112,8 @@ canvas,
 }
 
 /* Center the unstaged avatar's visible pixels and enlarge it without blurring. */
-.hero-preview .bench-avatar-scene:not(.staged) {
+.hero-preview .bench-avatar-scene:not(.staged),
+.hero-avatar-fullscreen .bench-avatar-scene:not(.staged) {
   container-type: size;
   width: calc(100% - 1.5rem);
   height: clamp(15rem, 20vw, 18rem);
@@ -120,10 +121,17 @@ canvas,
   border-radius: 0.75rem;
   background: var(--surface-alt);
 }
-.hero-preview .bench-avatar-scene:not(.staged) .stage-world {
+.hero-avatar-fullscreen .bench-avatar-scene:not(.staged) {
+  width: 100%;
+  height: min(68vh, 36rem);
+  margin: 0;
+}
+.hero-preview .bench-avatar-scene:not(.staged) .stage-world,
+.hero-avatar-fullscreen .bench-avatar-scene:not(.staged) .stage-world {
   place-items: center;
 }
-.hero-preview .bench-avatar-scene:not(.staged) .agent-avatar {
+.hero-preview .bench-avatar-scene:not(.staged) .agent-avatar,
+.hero-avatar-fullscreen .bench-avatar-scene:not(.staged) .agent-avatar {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -132,11 +140,14 @@ canvas,
   margin: 0;
   transform: translate(calc(-50% + var(--center-dx, 0%)), calc(-50% + var(--center-dy, 0%)));
 }
-.hero-preview .bench-avatar-scene:not(.staged) .agent-avatar-ground {
+.hero-preview .bench-avatar-scene:not(.staged) .agent-avatar-ground,
+.hero-avatar-fullscreen .bench-avatar-scene:not(.staged) .agent-avatar-ground {
   transform: translateY(var(--bench-ground, 0%));
 }
 .hero-preview .bench-avatar-scene .agent-avatar,
-.hero-preview .bench-avatar-scene .agent-avatar * {
+.hero-preview .bench-avatar-scene .agent-avatar *,
+.hero-avatar-fullscreen .bench-avatar-scene .agent-avatar,
+.hero-avatar-fullscreen .bench-avatar-scene .agent-avatar * {
   image-rendering: pixelated;
 }
 

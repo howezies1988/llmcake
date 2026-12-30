@@ -80,7 +80,7 @@ const sampleCakeLink = computed(() => buildCakeLinkUrl({
           type="button"
           @click="emit('open-setup')"
         >
-          Bookmarklet &amp; AI Setup
+          Set up Cake Links
         </button>
       </div>
     </div>
@@ -96,7 +96,8 @@ const sampleCakeLink = computed(() => buildCakeLinkUrl({
       </div>
       <div class="bot-stat">
         <span class="bot-stat-val">{{ balance.streak_days || 0 }}d</span>
-        <span class="bot-stat-label">Streak (Best {{ balance.best_streak_days || 0 }}d)</span>
+        <span class="bot-stat-label">Streak</span>
+        <span class="bot-stat-note">Best {{ balance.best_streak_days || 0 }}d</span>
       </div>
       <div class="bot-stat">
         <span class="bot-stat-val bot-stat-cake">{{ favoriteCake }}</span>

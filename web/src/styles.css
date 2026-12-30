@@ -529,7 +529,7 @@ img[src*="/static-assets/cakes/"] {
 .status-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 .pill {
@@ -579,11 +579,79 @@ img[src*="/static-assets/cakes/"] {
 
 .hero-preview-head {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.75rem;
   margin-bottom: 0.75rem;
+}
+
+.hero-preview-head > div {
+  min-width: 0;
+}
+
+.hero-preview-expand {
+  flex: none;
+  margin-left: auto;
+}
+
+.hero-preview-expand,
+.hero-avatar-fullscreen-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  border: 0.15625rem solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--surface-alt);
+  color: var(--fg);
+  box-shadow: 0.1875rem 0.1875rem 0 var(--shadow);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hero-avatar-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-sizing: border-box;
+  padding: 1rem 1rem 1.25rem;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.hero-avatar-fullscreen-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.hero-avatar-fullscreen .hero-preview-hud,
+.hero-avatar-fullscreen .avatar-picker {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.hero-avatar-fullscreen .bench-avatar-scene,
+.hero-avatar-fullscreen .bench-avatar-scene:not(.staged) {
+  width: 100%;
+  max-width: none;
+  height: min(68vh, 36rem);
+  margin: 0;
+}
+
+html.avatar-fullscreen-open,
+html.avatar-fullscreen-open body {
+  overflow: hidden;
 }
 
 .hero-preview-kicker {
@@ -594,6 +662,7 @@ img[src*="/static-assets/cakes/"] {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--pink-text);
+  white-space: nowrap;
 }
 
 .hero-preview-name {
@@ -626,7 +695,8 @@ img[src*="/static-assets/cakes/"] {
 .hero-preview-hud {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.75rem;
   margin-bottom: 0.75rem;
 }
 
@@ -1198,6 +1268,13 @@ img[src*="/static-assets/cakes/"] {
 }
 
 .rarity-common { background: #f3e6d3; color: #2a1b2e; }
+
+@media (prefers-color-scheme: dark) {
+  .rarity-common {
+    background: var(--surface-alt);
+    color: var(--fg);
+  }
+}
 .rarity-uncommon { background: var(--accent-cyan); color: #2a1b2e; }
 .rarity-epic { background: var(--primary); color: var(--primary-fg); }
 .rarity-legendary { background: var(--accent-gold); color: #2a1b2e; }
@@ -1215,6 +1292,13 @@ img[src*="/static-assets/cakes/"] {
 .rank-chip.unlocked {
   background: #e7f8ef;
   color: #1d7a4c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .rank-chip.unlocked {
+    background: var(--good-bg);
+    color: var(--good-border);
+  }
 }
 
 .shop-card-title {
@@ -3439,7 +3523,7 @@ main.live-avatar-stage {
 .bot-switcher-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 .bot-switch-chip {
@@ -3827,6 +3911,20 @@ main.live-avatar-stage {
   background: #ffc82c;
 }
 
+@media (prefers-color-scheme: dark) {
+  .preset-bot-chip {
+    background: var(--surface);
+    color: var(--fg);
+    border-color: var(--border);
+  }
+
+  .preset-bot-chip.active {
+    background: var(--accent-gold);
+    color: #1d1520;
+    border-color: var(--border);
+  }
+}
+
 .bookmarklet-drag-row {
   display: flex;
   flex-wrap: wrap;
@@ -3856,8 +3954,8 @@ main.live-avatar-stage {
 
 .bot-profile-avatar {
   border-radius: 0.75rem;
-  border: 0.125rem solid #2a1b2e;
-  background: #fffaf3;
+  border: 0.125rem solid var(--border);
+  background: var(--surface-alt);
   image-rendering: pixelated;
 }
 
@@ -3874,31 +3972,42 @@ main.live-avatar-stage {
 }
 
 .bot-stat {
-  padding: 0.65rem 0.75rem;
+  padding: 0.7rem 0.75rem 0.65rem;
   border-radius: 0.75rem;
-  background: rgba(255, 250, 243, 0.75);
-  border: 0.125rem solid #2a1b2e;
+  background: var(--surface-alt);
+  border: 0.125rem solid var(--border);
+  box-shadow: inset 0 0.22rem 0 var(--pink-text);
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
+  min-width: 0;
 }
 
 .bot-stat-val {
+  font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 900;
-  color: #2a1b2e;
+  color: var(--fg);
+  line-height: 1.15;
 }
 
 .bot-stat-cake {
   font-size: 0.98rem;
+  overflow-wrap: anywhere;
 }
 
-.bot-stat-label {
+.bot-stat-label,
+.bot-stat-note {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #6c5275;
+  color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  overflow-wrap: normal;
+}
+
+.bot-stat-note {
+  letter-spacing: 0.02em;
 }
 
 .rank-bar-wrap {
@@ -3918,8 +4027,8 @@ main.live-avatar-stage {
 .rank-bar-track {
   height: 0.75rem;
   border-radius: 62.4375rem;
-  background: rgba(42, 27, 46, 0.14);
-  border: 0.125rem solid #2a1b2e;
+  background: var(--surface-alt);
+  border: 0.125rem solid var(--border);
   overflow: hidden;
 }
 
@@ -4316,6 +4425,30 @@ button.set-chip {
   background: #fff;
 }
 
+@media (prefers-color-scheme: dark) {
+  .sets-strip-toggle,
+  .set-chip,
+  .set-chip-list,
+  .set-badge-pill,
+  .set-vibe-pill,
+  .set-card,
+  .sets-pin-btn {
+    background: var(--surface);
+    color: var(--fg);
+    border-color: var(--border);
+    box-shadow: 0.125rem 0.125rem 0 var(--shadow);
+  }
+
+  .set-silhouette {
+    border-color: var(--border);
+    background: var(--surface-alt);
+  }
+
+  .set-silhouette.owned {
+    background: var(--surface);
+  }
+}
+
 .set-card h3 {
   margin: 0 0 0.35rem;
   font-size: 0.92rem;
@@ -4667,22 +4800,19 @@ button.set-chip {
 .avatar-stage-hud,
 .hero-preview-hud,
 .status-pills {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 0.75rem;
 }
 
 .live-avatar-pills .pill,
 .hero-preview-chip,
 .avatar-stage-hud .voxel-chip,
 .set-vibe-pill {
-  padding: 2px 8px;
-  font-size: 11px;
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8rem;
   white-space: nowrap;
-}
-
-.live-avatar-pills .pill-wallet,
-.hero-preview-hud .hero-preview-chip:last-child {
-  margin-left: auto;
 }
 
 
@@ -4692,7 +4822,7 @@ button.set-chip {
 .intro-top {
   justify-content: flex-start;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.75rem;
 }
 
 .site-footer {
@@ -4810,7 +4940,7 @@ button.set-chip {
 
 .intro-top > .status-pills {
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.75rem;
   margin-left: auto;
 }
 
@@ -4856,7 +4986,7 @@ button.set-chip {
 
 @media (max-width: 760px) {
   .intro-top {
-    gap: 0.5rem;
+    gap: 0.75rem;
   }
   .intro-top > .top-nav,
   .intro-top > .top-nav-btn {
@@ -4866,7 +4996,7 @@ button.set-chip {
   .intro-top > .status-pills {
     flex: 1 1 100%;
     margin-left: 0;
-    gap: 0.5rem;
+    gap: 0.75rem;
     justify-content: flex-start;
   }
   .intro-top .status-pills > .pill {
@@ -4887,6 +5017,226 @@ button.set-chip {
   max-width: 100%;
   white-space: normal;
   height: auto;
+}
+
+/* Bakery header: navigation stays separate from the baker's status. */
+.bakery-nav {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.bakery-nav-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bakery-back {
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bakery-nav-primary,
+.bakery-nav-links > button,
+.bakery-nav-links > a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0.35rem 0.55rem;
+  border: 0.125rem solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.bakery-nav-primary {
+  background: var(--primary);
+  color: var(--primary-fg);
+  border-color: var(--border);
+}
+
+.bakery-nav-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.bakery-back,
+.baker-status-name,
+.baker-status-wallet,
+.hero-status-wallet {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.baker-status {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.baker-status-card {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  border: 0.125rem solid var(--border);
+  border-radius: 0.85rem;
+  background: var(--surface);
+}
+
+.baker-status-avatar {
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  border: 0.125rem solid var(--border);
+}
+
+.baker-status-copy {
+  min-width: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+
+.baker-status-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.baker-status-rank,
+.hero-status-rank {
+  min-height: 0;
+}
+
+.baker-status-rank:hover:not(:disabled),
+.hero-status-rank:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+.baker-status-rank {
+  justify-self: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  cursor: pointer;
+}
+
+.baker-status-wallet {
+  margin-left: auto;
+  display: grid;
+  justify-items: end;
+  gap: 0.05rem;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.baker-status .bot-switcher-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hero-preview-hud {
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.hero-status-rank {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--pink-text);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  cursor: pointer;
+}
+
+.hero-status-wallet {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .bakery-back,
+  .bakery-nav-primary,
+  .bakery-nav-links > button,
+  .bakery-nav-links > a {
+    min-height: 2.75rem;
+  }
+
+  .bakery-nav-links > button,
+  .bakery-nav-links > a {
+    padding-left: 0.3rem;
+    padding-right: 0.3rem;
+  }
+}
+
+@media (min-width: 761px) {
+  .bakery-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.75rem;
+  }
+
+  .bakery-nav-top {
+    flex: none;
+  }
+
+  .bakery-nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1 1 auto;
+  }
+
+  .baker-status-card {
+    padding: 0.65rem 0.85rem;
+  }
 }
 
 /* Setup page: keep long snippets, links, and code inside their cards */
