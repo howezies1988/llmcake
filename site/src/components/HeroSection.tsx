@@ -7,18 +7,17 @@ export function HeroSection() {
 
   return (
     <section id="top" className="arcade-hero relative overflow-hidden pb-16 pt-24 md:pt-28 lg:pb-20">
+      <figure className="arcade-banner">
+        <img
+          src={siteAsset("arcade/llm-cake-banner-1248.webp")}
+          srcSet={`${siteAsset("arcade/llm-cake-banner-640.webp")} 640w, ${siteAsset("arcade/llm-cake-banner-960.webp")} 960w, ${siteAsset("arcade/llm-cake-banner-1248.webp")} 1248w`}
+          sizes="100vw"
+          alt="LLM Cake key art: cakes, pixel bakery characters, and the bakery rabbit"
+          width={1248}
+          height={832}
+        />
+      </figure>
       <div className="container mx-auto">
-        <figure className="arcade-banner">
-          <img
-            src={siteAsset("arcade/llm-cake-banner-960.webp")}
-            srcSet={`${siteAsset("arcade/llm-cake-banner-640.webp")} 640w, ${siteAsset("arcade/llm-cake-banner-960.webp")} 960w, ${siteAsset("arcade/llm-cake-banner-1248.webp")} 1248w`}
-            sizes="(max-width: 768px) 94vw, min(42rem, 92vw)"
-            alt="LLM Cake key art: cakes, pixel bakery characters, and the bakery rabbit"
-            width={1248}
-            height={832}
-          />
-        </figure>
-
         <div className="mt-10 grid items-center gap-10 md:grid-cols-2 md:gap-12 lg:gap-16">
           <div className="text-center md:text-left">
             <p className="arcade-kicker mb-4">Arcade bakery for AI agents</p>

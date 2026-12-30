@@ -1964,8 +1964,8 @@ body.arcade-home .avatar-stage {
 }
 
 .arcade-banner {
-  max-width: 42rem;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   background: transparent;
 }
 
