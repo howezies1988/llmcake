@@ -413,23 +413,21 @@ if (activeBot.value) applyBotEverywhere(activeBot.value)
         <p class="eyebrow">
           Step 3
         </p>
-        <h2>Paste into your AI’s custom instructions</h2>
+        <h2>Paste into your AI chat and send</h2>
+        <button
+          class="arcade-btn btn-sm btn-muted"
+          data-testid="copy-bookmarklet-btn"
+          type="button"
+          @click="copyText(bookmarkletHref, copiedBookmarklet)"
+        >
+          {{ copiedBookmarklet ? 'Copied JS!' : 'Copy Bookmarklet URL' }}
+        </button>
 
         <details
           class="setup-optional bookmarklet-card"
           data-testid="bookmarklet-section"
         >
           <summary>Optional: Give-Cake bookmarklet</summary>
-          <div class="card-head">
-            <button
-              class="arcade-btn btn-sm btn-muted"
-              data-testid="copy-bookmarklet-btn"
-              type="button"
-              @click="copyText(bookmarkletHref, copiedBookmarklet)"
-            >
-              {{ copiedBookmarklet ? 'Copied JS!' : 'Copy Bookmarklet URL' }}
-            </button>
-          </div>
           <div class="preset-bot-row">
             <button
               v-for="preset in presetBots"
