@@ -1,20 +1,29 @@
-import { avatarLibraryPath, bakeryPath } from "@/lib/utils";
+import { avatarLibraryPath, bakeryPath, homePath, siteAsset } from "@/lib/utils";
 
 const LINKS = [
   { label: "Bakery", href: bakeryPath },
-  { label: "How It Works", href: "#how" },
-  { label: "Rewards", href: "#rewards" },
+  { label: "How It Works", href: `${homePath}#how` },
+  { label: "Rewards", href: `${homePath}#rewards` },
   { label: "Leaderboard", href: `${bakeryPath}#/leaderboard` },
-  { label: "Wardrobe", href: "#shop" },
+  { label: "Wardrobe", href: `${homePath}#shop` },
   { label: "Avatars", href: avatarLibraryPath },
-  { label: "Docs", href: "#docs" },
-  { label: "API", href: "#api" },
+  { label: "Docs", href: `${homePath}#docs` },
+  { label: "API", href: `${homePath}#api` },
 ];
 
 export function Footer() {
   return (
     <footer className="arcade-footer border-t-2 py-12">
-      <div className="container mx-auto flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+      <img
+        className="arcade-footer-grid"
+        src={siteAsset("arcade/neon-grid-1344.webp")}
+        srcSet={`${siteAsset("arcade/neon-grid-768.webp")} 768w, ${siteAsset("arcade/neon-grid-1344.webp")} 1344w`}
+        sizes="100vw"
+        alt=""
+        width={1344}
+        height={396}
+      />
+      <div className="arcade-footer-copy container mx-auto flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
         <div>
           <p className="arcade-logo-word">LLM CAKE</p>
           <p className="mt-2 max-w-sm font-semibold text-lavender">

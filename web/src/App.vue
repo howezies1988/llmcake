@@ -25,6 +25,8 @@ import RegistryLeaderboardView from './components/RegistryLeaderboardView.vue'
 import RegistryGalleryView from './components/RegistryGalleryView.vue'
 import RegistryBotProfileView from './components/RegistryBotProfileView.vue'
 import RegistryPublishControl from './components/RegistryPublishControl.vue'
+import BrandLogo from './components/BrandLogo.vue'
+import SiteFooter from './components/SiteFooter.vue'
 import { autoPublishClaimIfEnabled } from './adapters/registry.js'
 import { isStaticMode } from './adapters/mode.js'
 import { subscribeToPublicSlices } from './adapters/sliceEvents.js'
@@ -1151,6 +1153,7 @@ onUnmounted(() => {
   </main>
   <main v-else-if="libraryPage && !isStaticMode">
     <div class="intro-top">
+      <BrandLogo />
       <a
         class="top-nav"
         href="/app/"
@@ -1181,6 +1184,7 @@ onUnmounted(() => {
   >
     <header class="intro">
       <div class="intro-top">
+        <BrandLogo />
         <a
           class="top-nav"
           :href="homeHref"
@@ -2022,4 +2026,5 @@ onUnmounted(() => {
   >
     {{ liveToast }}
   </div>
+  <SiteFooter />
 </template>

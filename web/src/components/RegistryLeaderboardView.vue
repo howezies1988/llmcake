@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue'
+import BrandLogo from './BrandLogo.vue'
 import RegistryAvatarThumb from './RegistryAvatarThumb.vue'
 import { useRegistryRefresh } from '../utils/registryRefresh.js'
 import {
@@ -77,6 +78,7 @@ useRegistryRefresh(() => loadData(true))
   >
     <div class="cake-link-shell reg-shell">
       <div class="intro-top">
+        <BrandLogo />
         <button
           class="top-nav-btn"
           type="button"

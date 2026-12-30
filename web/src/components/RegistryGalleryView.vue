@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
+import BrandLogo from './BrandLogo.vue'
 import RegistryAvatarThumb from './RegistryAvatarThumb.vue'
 import { isStaticMode } from '../adapters/mode.js'
 import { loadLedger } from '../adapters/staticStore.js'
@@ -96,6 +97,7 @@ useRegistryRefresh(() => Promise.all([loadMyBots(true), loadGallery(true)]))
   >
     <div class="cake-link-shell reg-shell">
       <div class="intro-top">
+        <BrandLogo />
         <button
           class="top-nav-btn"
           type="button"

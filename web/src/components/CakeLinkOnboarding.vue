@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import BrandLogo from './BrandLogo.vue'
 import {
   buildCakeLinkUrl,
   buildBookmarkletCode,
@@ -228,6 +229,7 @@ const platforms = [
   >
     <div class="cake-link-shell setup-shell">
       <div class="cake-link-nav">
+        <BrandLogo />
         <button
           class="top-nav-btn"
           type="button"

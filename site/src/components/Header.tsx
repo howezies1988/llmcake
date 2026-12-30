@@ -34,15 +34,13 @@ export function Header() {
   return (
     <header className={`arcade-nav fixed inset-x-0 top-0 z-50 ${scrolled || open ? "is-scrolled" : ""}`}>
       <div className="container mx-auto flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
-        <a href="#top" className="arcade-logo flex items-center gap-3">
+        <a href="#top" className="arcade-logo">
           <img
-            src={siteAsset("arcade/rabbit-crowned.png")}
-            alt=""
-            width={111}
-            height={212}
-            className="arcade-logo-sprite"
+            src={siteAsset("arcade/llm-cake-logo.webp")}
+            alt="LLM Cake"
+            width={256}
+            height={144}
           />
-          <span className="arcade-logo-word">LLM CAKE</span>
         </a>
 
         <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">

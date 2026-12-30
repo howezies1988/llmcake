@@ -2,6 +2,7 @@
 import { isStaticMode } from '../adapters/mode.js'
 import { staticGetBots } from '../adapters/staticStore.js'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import BrandLogo from './BrandLogo.vue'
 import AgentAvatar from './AgentAvatar.vue'
 import RoomFurniture from './RoomFurniture.vue'
 import StageLighting from './StageLighting.vue'
@@ -430,6 +431,7 @@ onUnmounted(() => {
       v-if="!minimal"
       class="intro-top live-avatar-nav"
     >
+      <BrandLogo />
       <a
         class="top-nav"
         href="/app/"

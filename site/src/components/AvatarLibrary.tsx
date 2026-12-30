@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useCake } from "@/context/CakeContext";
-import { bakeryPath, homePath } from "@/lib/utils";
+import { bakeryPath, homePath, siteAsset } from "@/lib/utils";
 import { portraitSrc } from "@/assets/gear/catalog";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { Footer } from "@/components/Footer";
 
 export function AvatarLibrary() {
   const { avatarCharacters, avatarCharacter, pickCharacter, online } = useCake();
@@ -12,8 +13,13 @@ export function AvatarLibrary() {
     <div className="arcade-shell bakery-grid min-h-screen overflow-x-hidden text-cream">
       <header className="arcade-nav is-scrolled">
         <div className="container mx-auto flex h-16 items-center justify-between gap-4 md:h-20">
-          <a href={homePath} className="arcade-logo-word">
-            LLM CAKE
+          <a href={homePath} className="arcade-logo">
+            <img
+              src={siteAsset("arcade/llm-cake-logo.webp")}
+              alt="LLM Cake"
+              width={256}
+              height={144}
+            />
           </a>
           <nav className="flex items-center gap-4">
             <a href={`${homePath}#shop`} className="arcade-nav-link">
@@ -72,6 +78,7 @@ export function AvatarLibrary() {
           ))}
         </ul>
       </main>
+      <Footer />
     </div>
   );
 }
