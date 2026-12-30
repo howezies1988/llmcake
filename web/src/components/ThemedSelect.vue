@@ -736,9 +736,9 @@ onBeforeUnmount(() => {
 }
 
 .themed-select__option.is-selected .themed-select__badge {
-  background: #fff7ea;
-  border-color: #2a1b2e;
-  color: #2a1b2e;
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--fg);
 }
 
 .themed-select__lock {

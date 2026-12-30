@@ -62,6 +62,7 @@ func TestGearOverlayRejectsBadPaths(t *testing.T) {
 func TestGearManifestAndAvatarOverlayState(t *testing.T) {
 	ts := httptest.NewServer(New(stubEngine(t), "", ioDiscard()).Handler())
 	t.Cleanup(ts.Close)
+	enableHumanOverride(t, ts.URL)
 
 	man, err := http.Get(ts.URL + "/v1/gear/manifest")
 	if err != nil {
@@ -114,6 +115,7 @@ func TestGearManifestAndAvatarOverlayState(t *testing.T) {
 func TestBuyOverlayLibraryItem(t *testing.T) {
 	ts := httptest.NewServer(New(stubEngine(t), "", ioDiscard()).Handler())
 	t.Cleanup(ts.Close)
+	enableHumanOverride(t, ts.URL)
 	list, err := http.Get(ts.URL + "/v1/gear")
 	if err != nil {
 		t.Fatal(err)

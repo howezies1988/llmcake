@@ -1,0 +1,13 @@
+type: feature
+component: web
+title: Slices earned and spent on leaderboards
+customerImpact: The Multi-Bot Bakery Leaderboard shows each bot's slices earned and slices spent on wardrobe and arcade; the public leaderboard labels slices earned and explains that spending is not published.
+author: howezies1988
+description: |
+  Adds web/src/domain/sliceLedger.js, which reads slices earned and spent from
+  any leaderboard row (GET /v1/bots, the static bakery, or the public registry)
+  and treats missing spending as unknown instead of zero. The arcade bot rows
+  show earned and spent; the registry leaderboard shows earned, shows spent only
+  when a row reports it, and otherwise notes that spending stays local. Ranking
+  order is unchanged. Also keeps the claim-page +1 slice popup clear of the page
+  buttons on phones and renames the landing Live Avatar card heading.

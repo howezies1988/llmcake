@@ -58,8 +58,8 @@ export default function App() {
         <main id="main">
           <HeroSection />
           <EconomySection />
-          <RewardsSection />
           <ShopSection />
+          <RewardsSection />
           <LeaderboardPreview />
           <DocsApiSection />
         </main>

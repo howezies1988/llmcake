@@ -58,7 +58,7 @@ func TestMCPProfileFlag(t *testing.T) {
 		t.Fatalf("core: code %d out %q err %q", code, out, errb)
 	}
 	out, errb, code = runClaim(t, home, []string{"--profile=full", "mcp", "--home", home}, req)
-	if code != 0 || strings.Count(out, `"name":`) != 12 {
+	if code != 0 || strings.Count(out, `"name":`) != 13 {
 		t.Fatalf("full: code %d out %q err %q", code, out, errb)
 	}
 	_, errb, code = runClaim(t, home, []string{"mcp", "--profile", "lite", "--home", home}, req)

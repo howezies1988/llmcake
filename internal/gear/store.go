@@ -66,11 +66,17 @@ func (e *RankLockedError) Unwrap() error { return ErrRankLocked }
 var applyMu sync.Mutex
 
 type botDoc struct {
-	Buys        []buy            `json:"buys,omitempty"`
-	WishlistID  string           `json:"wishlist_id,omitempty"`
-	Treats      map[string]int64 `json:"treats,omitempty"`
-	TreatSpends int              `json:"treat_spends,omitempty"`
-	Avatar      *Avatar          `json:"avatar,omitempty"`
+	Buys               []buy            `json:"buys,omitempty"`
+	WishlistID         string           `json:"wishlist_id,omitempty"`
+	Treats             map[string]int64 `json:"treats,omitempty"`
+	TreatSpends        int              `json:"treat_spends,omitempty"`
+	Avatar             *Avatar          `json:"avatar,omitempty"`
+	ControlMode        string           `json:"control_mode,omitempty"`
+	LookLocked         bool             `json:"look_locked,omitempty"`
+	LastLookUnixMs     int64            `json:"last_look_unix_ms,omitempty"`
+	LastLookClaimCount int              `json:"last_look_claim_count,omitempty"`
+	LastLookTheme      string           `json:"last_look_theme,omitempty"`
+	Looks              []LookEvent      `json:"looks,omitempty"`
 }
 
 type fileDoc struct {
@@ -86,9 +92,12 @@ type fileDoc struct {
 }
 
 type buy struct {
-	ID       string `json:"id"`
-	Price    int    `json:"price"`
-	Equipped bool   `json:"equipped"`
+	ID         string `json:"id"`
+	Price      int    `json:"price"`
+	Equipped   bool   `json:"equipped"`
+	DecidedBy  string `json:"decided_by,omitempty"`
+	Ts         int64  `json:"ts,omitempty"`
+	PurchaseID string `json:"purchase_id,omitempty"`
 }
 
 // State is the collapsed shop for one bot.
@@ -100,6 +109,12 @@ type State struct {
 	WishlistID            string
 	Treats                map[string]int64
 	Avatar                *Avatar
+	ControlMode           string
+	Purchases             []Purchase
+	LookLocked            bool
+	LastLookUnixMs        int64
+	LastLookClaimCount    int
+	LastLookTheme         string
 }
 
 func (d *fileDoc) bot(botID string) *botDoc {
@@ -150,6 +165,16 @@ func LoadForBot(home, botID string) (State, error) {
 		return State{}, err
 	}
 	bdoc := doc.botRead(key)
+	if purchaseAuditPending(bdoc) {
+		if _, err = ensurePurchaseAudit(home, key); err != nil {
+			return State{}, err
+		}
+		doc, err = readDoc(root)
+		if err != nil {
+			return State{}, err
+		}
+		bdoc = doc.botRead(key)
+	}
 	st = collapse(bdoc)
 	if roomFurniturePending(st) {
 		return ensureRoomFurniture(home, key)
@@ -187,6 +212,15 @@ func ApplyWithWalletCounter(ctx context.Context, home, id string, equip bool, co
 // Buying an unowned item with equip=false unlocks it into owned inventory without
 // replacing the currently equipped item in that slot.
 func ApplyWithWalletCounterForBot(ctx context.Context, home, botID, id string, equip bool, countSlices func() (int, error), otherSpent func() (int, error)) (State, error) {
+	return applyDecisionForBot(ctx, home, botID, id, equip, DecidedByHuman, false, countSlices, otherSpent)
+}
+
+// ApplyDecisionForBot records who decided a purchase and enforces the bot's control mode.
+func ApplyDecisionForBot(ctx context.Context, home, botID, id string, equip bool, decidedBy string, countSlices func() (int, error), otherSpent func() (int, error)) (State, error) {
+	return applyDecisionForBot(ctx, home, botID, id, equip, decidedBy, true, countSlices, otherSpent)
+}
+
+func applyDecisionForBot(ctx context.Context, home, botID, id string, equip bool, decidedBy string, guard bool, countSlices func() (int, error), otherSpent func() (int, error)) (State, error) {
 	if err := ctx.Err(); err != nil {
 		return State{}, fmt.Errorf("gear: %w", err)
 	}
@@ -202,11 +236,18 @@ func ApplyWithWalletCounterForBot(ctx context.Context, home, botID, id string, e
 		return State{}, fmt.Errorf("gear: nil slice counter")
 	}
 	key := NormalizeBotID(botID)
+	decidedBy = NormalizeDecidedBy(decidedBy)
 
 	return withLockedBotDoc(ctx, home, key, func(bdoc *botDoc) error {
+		migratePurchaseAudit(bdoc)
 		st := collapse(*bdoc)
 		owned := st.Owned[id]
 		if !owned {
+			if guard {
+				if err := GuardPurchase(bdoc.ControlMode, decidedBy); err != nil {
+					return err
+				}
+			}
 			slices, err := countSlices()
 			if err != nil {
 				return err
@@ -222,7 +263,14 @@ func ApplyWithWalletCounterForBot(ctx context.Context, home, botID, id string, e
 			if slices-st.Spent-other < item.Price {
 				return fmt.Errorf("%w", ErrInsufficient)
 			}
-			bdoc.Buys = append(bdoc.Buys, buy{ID: id, Price: item.Price, Equipped: equip})
+			bdoc.Buys = append(bdoc.Buys, buy{
+				ID:         id,
+				Price:      item.Price,
+				Equipped:   equip,
+				DecidedBy:  NormalizeDecidedBy(decidedBy),
+				Ts:         time.Now().UnixMilli(),
+				PurchaseID: newPurchaseID(id),
+			})
 			if bdoc.WishlistID == id {
 				bdoc.WishlistID = ""
 			}
@@ -481,7 +529,7 @@ func withLockedBotDoc(ctx context.Context, home, botID string, mutate func(bdoc 
 }
 
 func emptyState() State {
-	return State{Owned: map[string]bool{}, Equipped: map[string]bool{}, Treats: map[string]int64{}}
+	return State{Owned: map[string]bool{}, Equipped: map[string]bool{}, Treats: map[string]int64{}, ControlMode: ModeAgentLed, Purchases: []Purchase{}}
 }
 
 func readDoc(root *os.Root) (fileDoc, error) {
@@ -634,6 +682,12 @@ func collapse(bdoc botDoc) State {
 		cp := *bdoc.Avatar
 		st.Avatar = &cp
 	}
+	st.ControlMode = NormalizeMode(bdoc.ControlMode)
+	st.Purchases = append(purchasesFromBuys(bdoc.Buys), lookEvents(bdoc)...)
+	st.LookLocked = bdoc.LookLocked
+	st.LastLookUnixMs = bdoc.LastLookUnixMs
+	st.LastLookClaimCount = bdoc.LastLookClaimCount
+	st.LastLookTheme = bdoc.LastLookTheme
 	return st
 }
 

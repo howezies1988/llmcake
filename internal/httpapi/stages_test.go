@@ -132,6 +132,7 @@ func TestStageManifestAndPNG(t *testing.T) {
 func TestAvatarStagePatch(t *testing.T) {
 	ts := httptest.NewServer(New(stubEngine(t), "", ioDiscard()).Handler())
 	t.Cleanup(ts.Close)
+	enableHumanOverride(t, ts.URL)
 
 	req, err := http.NewRequest(http.MethodPatch, ts.URL+"/v1/avatar", strings.NewReader(`{"stage":"kitchen"}`))
 	if err != nil {

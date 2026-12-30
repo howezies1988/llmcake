@@ -119,9 +119,15 @@ func TestClaimStdout(t *testing.T) {
 	if errb != "" {
 		t.Fatalf("stderr %q", errb)
 	}
-	re := regexp.MustCompile(`^ok cake=tipsy-cake size=(sliver|slice|wedge|slab) name="Tipsy & Cake"\n$`)
+	re := regexp.MustCompile(`^ok cake=tipsy-cake size=(sliver|slice|wedge|slab) name="Tipsy & Cake"( .*)?\n$`)
 	if !re.MatchString(out) {
 		t.Fatalf("stdout %q", out)
+	}
+	if !strings.Contains(out, "decision_prompt=") || !strings.Contains(out, "hold, buy, or redecorate") {
+		t.Fatalf("missing decision prompt %q", out)
+	}
+	if strings.Contains(out, "redecorate_hint=") {
+		t.Fatalf("unexpected redecorate hint %q", out)
 	}
 	if strings.Contains(out, `\u0026`) {
 		t.Fatalf("escaped amp %q", out)

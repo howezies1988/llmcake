@@ -48,7 +48,7 @@ site-lint:
 	npm --prefix site audit --omit=dev --audit-level=high
 
 web-unit:
-	node --test web/src/domain/walk.test.js web/src/domain/walkCycle.test.js
+	node --test web/src/domain/walk.test.js web/src/domain/walkCycle.test.js web/src/domain/sliceLedger.test.js web/src/domain/controlMode.test.js web/src/domain/redecorate.test.js web/src/adapters/cakeLinks.test.js web/src/adapters/purchaseLinks.test.js web/src/adapters/staticStore.test.js
 
 check-deps:
 	sh scripts/check-deps.sh

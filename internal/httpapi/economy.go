@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"sort"
@@ -13,6 +14,7 @@ import (
 	"llmcake/data"
 	"llmcake/internal/gear"
 	"llmcake/internal/ledger"
+	"llmcake/internal/purchaselink"
 )
 
 type balanceJSON struct {
@@ -44,6 +46,9 @@ type gearListJSON struct {
 	CompletedCombos       []string             `json:"completed_combos"`
 	OwnedIDs              []string             `json:"owned_ids"`
 	EquippedIDs           []string             `json:"equipped_ids"`
+	ControlMode           string               `json:"control_mode"`
+	Purchases             []gear.Purchase      `json:"purchases"`
+	LookLocked            bool                 `json:"look_locked"`
 }
 
 type wishlistJSON struct {
@@ -145,6 +150,9 @@ func (s *Server) gear(w http.ResponseWriter, r *http.Request) {
 		CompletedCombos:       completedIDs,
 		OwnedIDs:              owned,
 		EquippedIDs:           equipped,
+		ControlMode:           gear.NormalizeMode(st.ControlMode),
+		Purchases:             st.Purchases,
+		LookLocked:            st.LookLocked,
 	}, "")
 }
 
@@ -270,7 +278,7 @@ func (s *Server) applyGearAction(w http.ResponseWriter, r *http.Request, botID, 
 		s.writeErr(w, http.StatusNotFound, "not-found", "")
 		return
 	}
-	st, err := gear.ApplyWithWalletCounterForBot(r.Context(), s.backend.Home(), botID, id, equip, func() (int, error) {
+	st, err := gear.ApplyDecisionForBot(r.Context(), s.backend.Home(), botID, id, equip, gear.DecidedByHuman, func() (int, error) {
 		list, err := s.backend.List(r.Context())
 		if err != nil {
 			return 0, err
@@ -280,6 +288,10 @@ func (s *Server) applyGearAction(w http.ResponseWriter, r *http.Request, botID, 
 	if err != nil {
 		if errors.Is(err, gear.ErrUnknown) {
 			s.writeErr(w, http.StatusNotFound, "not-found", "")
+			return
+		}
+		if errors.Is(err, gear.ErrAgentLed) {
+			s.writeErr(w, http.StatusConflict, "agent-led", "This LLM Avatar is Agent-Led. Prompt the agent to decide, or switch to Human Override to buy.")
 			return
 		}
 		var rl *gear.RankLockedError
@@ -312,7 +324,108 @@ func (s *Server) applyGearAction(w http.ResponseWriter, r *http.Request, botID, 
 		}
 	}
 	s.broker.publish(liveEvent{Kind: "gear", BotID: botID})
-	s.writeJSON(w, http.StatusCreated, one, "")
+	resp := gearBuyJSON{Item: one}
+	if one.Price > 0 && len(st.Purchases) > 0 {
+		var last gear.Purchase
+		found := false
+		for i := len(st.Purchases) - 1; i >= 0; i-- {
+			row := st.Purchases[i]
+			if row.ItemID == one.ID && row.Cost > 0 {
+				last = row
+				found = true
+				break
+			}
+		}
+		if found {
+			list, _ := s.backend.List(r.Context())
+			spent := st.Spent
+			if fn := s.otherSpentForBot(botID); fn != nil {
+				if other, err := fn(); err == nil {
+					spent += other
+				}
+			}
+			bal := len(recordsForBot(list.Records, botID)) - spent
+			if bal < 0 {
+				bal = 0
+			}
+			resp.Cost = last.Cost
+			resp.Balance = bal
+			resp.DecidedBy = last.DecidedBy
+			name := s.botDisplayName(list.Records, botID, "")
+			if url, reply, err := purchaselink.Build(botID, name, one.ID, one.Name, last.Cost, bal, last.DecidedBy); err == nil {
+				resp.PurchaseURL = url
+				resp.ReplyLine = reply
+			}
+		}
+	}
+	s.writeJSON(w, http.StatusCreated, resp, "")
+}
+
+type gearBuyJSON struct {
+	gear.Item
+	Cost        int    `json:"cost,omitempty"`
+	Balance     int    `json:"balance,omitempty"`
+	DecidedBy   string `json:"decided_by,omitempty"`
+	PurchaseURL string `json:"purchase_url,omitempty"`
+	ReplyLine   string `json:"reply_line,omitempty"`
+}
+
+func (s *Server) gearMode(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		s.writeErr(w, http.StatusMethodNotAllowed, "method-not-allowed", "")
+		return
+	}
+	if !s.checkWriteCSRF(w, r) {
+		return
+	}
+	select {
+	case s.sem <- struct{}{}:
+		defer func() { <-s.sem }()
+	default:
+		s.writeErr(w, http.StatusTooManyRequests, "busy", "")
+		return
+	}
+	r.Body = http.MaxBytesReader(underlyingWriter(w), r.Body, maxBodyBytes)
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			s.writeErr(w, http.StatusRequestEntityTooLarge, "too-large", "")
+			return
+		}
+		s.writeErr(w, http.StatusBadRequest, "bad-request", "")
+		return
+	}
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.DisallowUnknownFields()
+	var req struct {
+		Mode    string `json:"mode"`
+		BotID   string `json:"bot_id"`
+		BotName string `json:"bot_name"`
+	}
+	if err := dec.Decode(&req); err != nil || dec.More() {
+		s.writeErr(w, http.StatusBadRequest, "bad-request", "")
+		return
+	}
+	botID, _ := requestBotIdentity(r, body)
+	st, err := gear.SetControlModeForBot(r.Context(), s.backend.Home(), botID, req.Mode)
+	if err != nil {
+		if errors.Is(err, gear.ErrInvalid) {
+			s.writeErr(w, http.StatusUnprocessableEntity, "invalid", "mode must be agent_led or human_override")
+			return
+		}
+		if errors.Is(err, gear.ErrBusy) {
+			s.writeErr(w, http.StatusServiceUnavailable, "busy", "")
+			return
+		}
+		s.writeErr(w, http.StatusInternalServerError, "internal", "")
+		return
+	}
+	s.writeJSON(w, http.StatusOK, struct {
+		BotID       string          `json:"bot_id"`
+		ControlMode string          `json:"control_mode"`
+		Purchases   []gear.Purchase `json:"purchases"`
+	}{BotID: gear.NormalizeBotID(botID), ControlMode: gear.NormalizeMode(st.ControlMode), Purchases: st.Purchases}, "")
 }
 
 func (s *Server) gearWishlist(w http.ResponseWriter, r *http.Request) {
@@ -522,4 +635,133 @@ func computeStreaks(records []ledger.Record, now time.Time) (current, best int) 
 		}
 	}
 	return current, best
+}
+
+func (s *Server) attachRedecorateHint(r *http.Request, out *ClaimJSON) {
+	botID := gear.NormalizeBotID(out.BotID)
+	st, err := gear.LoadForBot(s.backend.Home(), botID)
+	if err != nil {
+		return
+	}
+	out.ControlMode = gear.NormalizeMode(st.ControlMode)
+	claimCount := 0
+	wallet := 0
+	if list, lerr := s.backend.List(r.Context()); lerr == nil {
+		claimCount = len(recordsForBot(list.Records, botID))
+		spent := st.Spent
+		if fn := s.otherSpentForBot(botID); fn != nil {
+			if other, err := fn(); err == nil {
+				spent += other
+			}
+		}
+		wallet = claimCount - spent
+		if wallet < 0 {
+			wallet = 0
+		}
+	}
+	out.Wallet = wallet
+	if out.ControlMode == gear.ModeAgentLed {
+		out.RedecorateHint = gear.MaybeRedecorateHint(st, claimCount, time.Now(), nil)
+		name := out.BotName
+		if strings.TrimSpace(name) == "" {
+			name = botID
+		}
+		out.DecisionPrompt = gear.BuildDecisionPrompt(name, wallet, st, out.RedecorateHint)
+	}
+}
+
+func (s *Server) gearLock(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		s.writeErr(w, http.StatusMethodNotAllowed, "method-not-allowed", "")
+		return
+	}
+	if !s.checkWriteCSRF(w, r) {
+		return
+	}
+	body, err := io.ReadAll(http.MaxBytesReader(underlyingWriter(w), r.Body, maxBodyBytes))
+	if err != nil {
+		s.writeErr(w, http.StatusBadRequest, "bad-request", "")
+		return
+	}
+	var req struct {
+		Locked  *bool  `json:"locked"`
+		BotID   string `json:"bot_id"`
+		BotName string `json:"bot_name"`
+	}
+	if err := json.Unmarshal(body, &req); err != nil || req.Locked == nil {
+		s.writeErr(w, http.StatusBadRequest, "bad-request", "")
+		return
+	}
+	botID, _ := requestBotIdentity(r, body)
+	st, err := gear.SetLookLockForBot(r.Context(), s.backend.Home(), botID, *req.Locked)
+	if err != nil {
+		s.writeErr(w, http.StatusInternalServerError, "internal", "")
+		return
+	}
+	s.writeJSON(w, http.StatusOK, struct {
+		BotID      string `json:"bot_id"`
+		LookLocked bool   `json:"look_locked"`
+	}{BotID: gear.NormalizeBotID(botID), LookLocked: st.LookLocked}, "")
+}
+
+func (s *Server) gearRedecorate(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		s.writeErr(w, http.StatusMethodNotAllowed, "method-not-allowed", "")
+		return
+	}
+	if !s.checkWriteCSRF(w, r) {
+		return
+	}
+	body, err := io.ReadAll(http.MaxBytesReader(underlyingWriter(w), r.Body, maxBodyBytes))
+	if err != nil {
+		s.writeErr(w, http.StatusBadRequest, "bad-request", "")
+		return
+	}
+	var req struct {
+		Theme   string   `json:"theme"`
+		Items   []string `json:"items"`
+		Stage   string   `json:"stage"`
+		BotID   string   `json:"bot_id"`
+		BotName string   `json:"bot_name"`
+	}
+	if err := json.Unmarshal(body, &req); err != nil {
+		s.writeErr(w, http.StatusBadRequest, "bad-request", "")
+		return
+	}
+	botID, botName := requestBotIdentity(r, body)
+	claimCount := 0
+	if list, lerr := s.backend.List(r.Context()); lerr == nil {
+		claimCount = len(recordsForBot(list.Records, botID))
+	}
+	st, ev, err := gear.ApplyRedecorateForBot(r.Context(), s.backend.Home(), botID, req.Theme, gear.DecidedByAgent, req.Items, req.Stage, claimCount)
+	if err != nil {
+		switch {
+		case errors.Is(err, gear.ErrLookLocked):
+			s.writeErr(w, http.StatusConflict, "look-locked", "The room and look are locked. Unlock them before redecorating.")
+		case errors.Is(err, gear.ErrHumanOverride):
+			s.writeErr(w, http.StatusConflict, "human-override", "Human Override is on. The operator controls the room and look.")
+		case errors.Is(err, gear.ErrUnknown), errors.Is(err, gear.ErrInvalid):
+			s.writeErr(w, http.StatusUnprocessableEntity, "invalid", "Redecorate can only place items this bot already owns.")
+		default:
+			s.writeErr(w, http.StatusInternalServerError, "internal", "")
+		}
+		return
+	}
+	if botName == "" {
+		botName = botID
+	}
+	url, reply, _ := purchaselink.Build(botID, botName, "redecorate", ev.Summary, 0, 0, gear.DecidedByAgent)
+	s.broker.publish(liveEvent{Kind: "gear", BotID: gear.NormalizeBotID(botID)})
+	s.writeJSON(w, http.StatusOK, struct {
+		OK            bool            `json:"ok"`
+		Summary       string          `json:"summary"`
+		Theme         string          `json:"theme"`
+		Items         []string        `json:"items"`
+		Cost          int             `json:"cost"`
+		DecidedBy     string          `json:"decided_by"`
+		RedecorateURL string          `json:"redecorate_url"`
+		ReplyLine     string          `json:"reply_line"`
+		Purchases     []gear.Purchase `json:"purchases"`
+	}{OK: true, Summary: ev.Summary, Theme: ev.Theme, Items: ev.Items, Cost: 0, DecidedBy: ev.DecidedBy, RedecorateURL: url, ReplyLine: "🛋️ " + ev.Summary, Purchases: st.Purchases}, "")
+	_ = reply
 }

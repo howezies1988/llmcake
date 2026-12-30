@@ -1,0 +1,9 @@
+type: feature
+component: api
+title: Occasional agent-driven room redecorating
+customerImpact: After a claim, an Agent-Led bot may get a redecorate hint and can rearrange items it already owns at no slice cost, unless the look is locked or Human Override is on.
+author: howezies1988
+description: |
+  Redecorate cadence constants live in internal/gear/redecorate.go. Hints
+  are omitted in human_override and when look_locked is set. The ledger
+  records cost-0 redecorate events with decidedBy agent.

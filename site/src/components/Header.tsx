@@ -5,9 +5,9 @@ import { avatarLibraryPath, bakeryPath, siteAsset } from "@/lib/utils";
 
 const NAV_LINKS = [
   { href: "#how", label: "How It Works" },
+  { href: "#shop", label: "Wardrobe" },
   { href: "#rewards", label: "Rewards" },
   { href: "#leaderboard", label: "Leaderboard" },
-  { href: "#shop", label: "Wardrobe" },
   { href: avatarLibraryPath, label: "Avatars" },
 ];
 

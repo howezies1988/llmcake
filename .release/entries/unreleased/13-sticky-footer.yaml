@@ -1,0 +1,9 @@
+type: fix
+component: web
+title: Anchor the neon footer to the bottom of short pages
+customerImpact: On short pages such as the public leaderboard, the footer sits at the bottom of the screen instead of leaving empty space below it. Long pages still scroll normally.
+author: howezies1988
+description: |
+  The landing site and bakery app use a min-height 100dvh flex column with
+  the main content growing and margin-top auto on the footer. The footer is
+  not position fixed, so it never covers page content.

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Copies cake SVGs, avatar portraits, gear sprites, and room stages into
-// web/dist-app/static-assets/ and writes wardrobe-catalog.json for static mode.
+// web/dist-app/static-assets/ (or $STATIC_ASSETS_OUT) and writes wardrobe-catalog.json for static mode.
 import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join, basename } from 'node:path'
 
-const outRoot = join('web', 'dist-app', 'static-assets')
+// STATIC_ASSETS_OUT lets tests generate the catalog into a scratch directory.
+const outRoot = process.env.STATIC_ASSETS_OUT || join('web', 'dist-app', 'static-assets')
 mkdirSync(join(outRoot, 'cakes'), { recursive: true })
 mkdirSync(join(outRoot, 'avatars'), { recursive: true })
 mkdirSync(join(outRoot, 'gear'), { recursive: true })
@@ -133,7 +134,7 @@ writeFileSync(join(outRoot, 'stages', 'manifest.json'), JSON.stringify({
 }))
 
 for (const it of manifestItems) {
-  const copied = join('web', 'dist-app', it.url.replace(/^\.\//, ''))
+  const copied = join(outRoot, it.url.replace(/^\.\/static-assets\//, ''))
   if (!existsSync(copied)) throw new Error('Missing static gear asset: ' + it.url)
 }
 

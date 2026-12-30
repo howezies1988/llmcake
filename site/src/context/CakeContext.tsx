@@ -16,6 +16,7 @@ import {
   getGearManifest,
   type GearManifestItem,
   patchAvatar,
+  postControlMode,
   postGear,
   postWishlist,
   type AvatarCharacter,
@@ -90,6 +91,9 @@ type CakeContextValue = {
   toggleItem: (item: { id: string }) => Promise<void>;
   pinWishlist: (itemId: string) => void;
   balanceLabel: string;
+  controlMode: string;
+  purchases: Array<{ id: string; itemId?: string; item_id?: string; summary?: string; cost: number; decidedBy?: string; decided_by?: string }>;
+  setControlMode: (mode: string) => Promise<void>;
 };
 
 const CakeContext = createContext<CakeContextValue | null>(null);
@@ -129,6 +133,8 @@ export function CakeProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastState>({ message: "", visible: false });
   const [confettiKey, setConfettiKey] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [controlMode, setControlModeState] = useState("agent_led");
+  const [purchases, setPurchases] = useState<CakeContextValue["purchases"]>([]);
 
   const showToast = useCallback((message: string) => {
     setToast({ message, visible: true });
@@ -164,6 +170,8 @@ export function CakeProvider({ children }: { children: ReactNode }) {
       setBalance(bal.balance);
       setBalanceInfo(bal);
       setItems(gear.items);
+      setControlModeState(gear.control_mode === "human_override" ? "human_override" : "agent_led");
+      setPurchases(Array.isArray(gear.purchases) ? gear.purchases : []);
       setSets(gear.combos);
       setTreats(gear.treats);
       setAvatarKey(Date.now());
@@ -225,6 +233,10 @@ export function CakeProvider({ children }: { children: ReactNode }) {
       if (busy) return Promise.resolve();
       const alreadyOwned = owned.has(item.id);
       const isEquipped = equipped.has(item.id);
+      if (!alreadyOwned && controlMode !== "human_override") {
+        showToast("AGENT-LED: PROMPT THE AGENT OR SWITCH TO HUMAN OVERRIDE");
+        return Promise.resolve();
+      }
       const nextEquip = alreadyOwned ? !isEquipped : true;
       setBusy(true);
       return postGear(item.id, nextEquip)
@@ -270,7 +282,20 @@ export function CakeProvider({ children }: { children: ReactNode }) {
         })
         .finally(() => setBusy(false));
     },
-    [busy, equipped, owned, refresh, showToast],
+    [busy, controlMode, equipped, owned, refresh, showToast],
+  );
+
+  const setControlMode = useCallback(
+    async (mode: string) => {
+      const result = await postControlMode(mode);
+      if (!result.ok) {
+        showToast("COULD NOT SWITCH CONTROL MODE");
+        return;
+      }
+      setControlModeState(result.control_mode === "human_override" ? "human_override" : "agent_led");
+      await refresh();
+    },
+    [refresh, showToast],
   );
 
   const pickCharacter = useCallback((id: string) => {
@@ -362,12 +387,15 @@ export function CakeProvider({ children }: { children: ReactNode }) {
       confettiKey,
       toggleItem,
       pinWishlist,
+      controlMode,
+      purchases,
+      setControlMode,
       balanceLabel:
         online && balance !== null
           ? `${balance.toLocaleString("en-US")} ${balance === 1 ? "Slice" : "Slices"}`
           : "Cake off-line",
     }),
-    [balance, balanceInfo, online, error, owned, equipped, wishlistId, items, sets, gearManifest, highlightSetId, setLook, setAuraOn, toggleSetAura, selectSet, huntSet, treats, nowMs, avatarKey, avatarCharacters, avatarCharacter, avatarStage, avatarFurniture, avatarLayouts, pickCharacter, feed, toast, confettiKey, toggleItem, pinWishlist],
+    [balance, balanceInfo, online, error, owned, equipped, wishlistId, items, sets, gearManifest, highlightSetId, setLook, setAuraOn, toggleSetAura, selectSet, huntSet, treats, nowMs, avatarKey, avatarCharacters, avatarCharacter, avatarStage, avatarFurniture, avatarLayouts, pickCharacter, feed, toast, confettiKey, toggleItem, pinWishlist, controlMode, purchases, setControlMode],
   );
 
   return <CakeContext.Provider value={value}>{children}</CakeContext.Provider>;

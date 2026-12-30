@@ -318,9 +318,9 @@ useRegistryRefresh(() => Promise.all([loadMyBots(true), loadGallery(true)]))
 .reg-search-input {
   padding: 0.45rem 0.75rem;
   border-radius: 0.625rem;
-  border: 0.125rem solid #2a1b2e;
-  background: #fffdf8;
-  color: inherit;
+  border: 0.125rem solid var(--border);
+  background: var(--surface-alt);
+  color: var(--fg);
   font-size: 0.88rem;
   min-width: 10.625rem;
 }

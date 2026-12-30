@@ -530,7 +530,7 @@ Regions of the page, top to bottom:
 
 Selectors for Playwright, stable, not class names: `data-testid="claim-input"`, `claim-submit`, `claim-result`, `claim-log`, `search`, `cake-card` with `data-cake-id`.
 
-Themes follow `prefers-color-scheme`. There is no theme toggle, because a toggle is a second control and a preference that would have to persist. Spacing uses an 8px scale. The claim form sits in the first viewport at 1280, 1440, 1920, 2560, and 3840 CSS pixels, at 100% and 150% zoom, in light and dark. The gallery is allowed to scroll past one viewport. That scroll is the page-height budget. No horizontal overflow. Form controls stay within 40rem. Serious or critical axe violations fail the pass. There is no `AGENTS.md` in this empty tree; those widths are the budget for this page.
+The bakery uses the homepage arcade theme in both OS color schemes. There is no theme toggle. Spacing uses an 8px scale. The claim form sits in the first viewport at 1280, 1440, 1920, 2560, and 3840 CSS pixels, at 100% and 150% zoom, in light and dark. The gallery is allowed to scroll past one viewport. That scroll is the page-height budget. No horizontal overflow. Form controls stay within 40rem. Serious or critical axe violations fail the pass. There is no `AGENTS.md` in this empty tree; those widths are the budget for this page.
 
 Human refusal copy:
 

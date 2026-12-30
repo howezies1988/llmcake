@@ -1,0 +1,10 @@
+type: fix
+component: site
+title: Smaller How It Works images on phones
+customerImpact: On phones, the three "Here's how it works" step images are about half their previous size, so the section takes less scrolling; desktop and tablet are unchanged.
+author: howezies1988
+description: |
+  site/src/index.css: under 768px (where the steps stack in one column)
+  .arcade-step-art is 50% wide and centered; the image keeps width: 100% /
+  height: auto, so its aspect ratio is unchanged. At 375px the art goes from
+  287px to 142px wide, at 320px from 232px to 114px. 768px and up untouched.

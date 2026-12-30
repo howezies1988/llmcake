@@ -323,7 +323,7 @@ async function onPickStage(id) {
       if (!bought.ok) {
         roomNotice.value = bought.error === 'insufficient'
           ? `${name} is locked. Not enough slices yet.`
-          : `Could not unlock ${name} right now.`
+          : (bought.reason || `Could not unlock ${name} right now.`)
         roomNoticeShop.value = true
         return
       }

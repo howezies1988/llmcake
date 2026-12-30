@@ -1,0 +1,12 @@
+type: feature
+component: site
+title: Rewards section follows the wardrobe on the landing page
+customerImpact: On the landing page, Rewards & progression now comes right after the Agent Wardrobe & Shop, the header and footer links match that order, and the decorative Slice cabinet card is gone.
+author: howezies1988
+description: |
+  Moves <RewardsSection /> after <ShopSection /> in site/src/App.tsx (markup
+  order, not CSS order; #shop and #rewards anchors unchanged) and reorders the
+  Header and Footer links to How It Works, Wardrobe, Rewards, Leaderboard.
+  Removes the Slice cabinet card from RewardsSection.tsx along with its
+  .arcade-cake-visual / .arcade-cake-caption CSS and the now-unused
+  site/public/arcade/cake-slice.webp; the Baker Rank track spans the row.

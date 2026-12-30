@@ -27,6 +27,7 @@ import RegistryBotProfileView from './components/RegistryBotProfileView.vue'
 import RegistryPublishControl from './components/RegistryPublishControl.vue'
 import BrandLogo from './components/BrandLogo.vue'
 import SiteFooter from './components/SiteFooter.vue'
+import PurchaseReceipt from './components/PurchaseReceipt.vue'
 import { autoPublishClaimIfEnabled } from './adapters/registry.js'
 import { isStaticMode } from './adapters/mode.js'
 import { subscribeToPublicSlices } from './adapters/sliceEvents.js'
@@ -48,10 +49,12 @@ import {
   patchAvatar,
   postBowlBake,
   postClaim,
+  postControlMode,
   postGear,
   postTreat,
   postWishlist,
 } from './adapters/api.js'
+import { buildDecisionPrompt, normalizeMode } from './domain/controlMode.js'
 import { overlaysFromManifest } from './assets/gear/catalog.js'
 import { presentCombos, readActiveCombo, readAuraOn, writeActiveCombo, writeAuraOn } from './domain/combos.js'
 import { furnitureFitsRoom, previewFurniture, previewRoom, previewStageSrc, stageAvatarStyle } from './domain/rooms.js'
@@ -193,6 +196,12 @@ const treats = ref([])
 const nowMs = ref(Date.now())
 let treatTimer = null
 const wishlistId = ref('')
+const controlMode = ref('agent_led')
+const purchases = ref([])
+const highlightPurchaseId = ref('')
+const lookLocked = ref(false)
+const pendingClaim = ref(null)
+const promptCopied = ref('')
 const gearSlotById = ref({})
 const wishlistConfirm = ref(false)
 const treatConfirmId = ref('')
@@ -211,6 +220,10 @@ const avatarFullscreenClose = ref(null)
 const liveToastKey = ref(0)
 const liveToastReceipt = ref('')
 let liveToastTimer = null
+// On the claim page the toast host becomes a slot above the page nav (styled for phones only),
+// so it never covers the nav or the claim actions. The slot stays once used to avoid a layout jump.
+// The toast element itself is never re-created when the host changes.
+const liveToastSlotUsed = ref(false)
 let stopPublicSlices = null
 let eventSource = null
 let lastCelebratedSeq = 0
@@ -249,6 +262,7 @@ const hashRoute = ref(parseHashRoute(globalThis.location ? globalThis.location.h
 
 function onHashChange() {
   hashRoute.value = parseHashRoute(globalThis.location ? globalThis.location.hash : '')
+  if (hashRoute.value.route !== 'claim') liveToastSlotUsed.value = false
 }
 
 function openBench(botId = '') {
@@ -381,6 +395,64 @@ async function huntSet(row) {
   if (missing) await onPinWishlist(missing)
 }
 
+const decisionPrompt = computed(() => buildDecisionPrompt({
+  botName: activeBotName.value,
+  botId: activeBotId.value,
+  balance: balanceInfo.value.balance,
+  items: gearItems.value,
+}))
+
+async function onSetControlMode(mode) {
+  const outcome = await postControlMode(mode, activeBotId.value)
+  if (!outcome.ok) {
+    shopNotice.value = 'Could not switch control mode right now.'
+    return
+  }
+  controlMode.value = normalizeMode(outcome.controlMode || mode)
+  await loadEconomy()
+}
+
+async function onCopyDecisionPrompt() {
+  const text = decisionPrompt.value
+  try {
+    if (globalThis.navigator && globalThis.navigator.clipboard) {
+      await globalThis.navigator.clipboard.writeText(text)
+    }
+    promptCopied.value = 'Decision prompt copied. Paste it to the agent.'
+    shopNotice.value = promptCopied.value
+  } catch {
+    shopNotice.value = text
+  }
+}
+
+async function onSetLookLock(locked) {
+  try {
+    await globalThis.fetch('/v1/gear/lock', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ locked: Boolean(locked), bot_id: activeBotId.value }),
+    })
+  } catch {
+    // Static bakery stores the lock locally below.
+  }
+  lookLocked.value = Boolean(locked)
+  try {
+    const raw = globalThis.localStorage.getItem('llmcake.publicWardrobe.v1')
+    const doc = raw ? JSON.parse(raw) : { v: 1, bots: {} }
+    const id = activeBotId.value || 'default'
+    doc.bots = doc.bots || {}
+    doc.bots[id] = { ...(doc.bots[id] || {}), lookLocked: Boolean(locked) }
+    globalThis.localStorage.setItem('llmcake.publicWardrobe.v1', JSON.stringify(doc))
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+function onHoldSlices() {
+  pendingClaim.value = null
+  shopNotice.value = `${activeBotName.value} is holding slices.`
+}
+
 const wishlistTarget = computed(() => {
   const unowned = gearItems.value.filter((item) => !item.owned)
   if (unowned.length === 0) return null
@@ -440,6 +512,10 @@ async function loadEconomy() {
     gearItems.value = gear.items
     gearCombos.value = Array.isArray(gear.combos) ? gear.combos : []
     wishlistId.value = gear.wishlistId
+    controlMode.value = normalizeMode(gear.controlMode)
+    purchases.value = Array.isArray(gear.purchases) ? gear.purchases : []
+    lookLocked.value = Boolean(gear.lookLocked)
+    pendingClaim.value = gear.pendingClaim || pendingClaim.value
     treats.value = gear.treats
     activeSetId.value = readActiveCombo(bot)
     setAuraOn.value = readAuraOn(bot)
@@ -573,6 +649,13 @@ async function onGive(feedback) {
         stage: avatarStage.value || 'none',
       },
     }).catch(() => {})
+    pendingClaim.value = {
+      v: 1,
+      bot_id: (outcome.claim && outcome.claim.bot_id) || activeBotId.value,
+      bot_name: (outcome.claim && outcome.claim.bot_name) || activeBotName.value,
+      praise: feedback,
+      ts: Date.now(),
+    }
     await Promise.all([loadClaims(), loadEconomy(), loadSocialMirror()])
     return
   }
@@ -615,12 +698,23 @@ async function onGearAction(item, options) {
       shopNotice.value = outcome.reason || `Requires Baker Rank ${item.min_rank}.`
     } else if (outcome.error === 'insufficient') {
       shopNotice.value = 'Not enough slices yet — keep shipping clean work!'
+      // The wallet may have changed elsewhere (arcade plays, another tab).
+      loadEconomy()
+    } else if (outcome.error === 'agent-led') {
+      shopNotice.value = outcome.reason || 'This LLM Avatar is Agent-Led. Prompt the agent to decide, or switch to Human Override to buy.'
     } else {
-      shopNotice.value = 'Could not update gear right now. Try again.'
+      shopNotice.value = outcome.reason || 'Could not update gear right now. Try again.'
     }
     return
   }
   celebrateToken.value += 1
+  if (!item.owned) {
+    const cost = outcome.cost || item.price
+    const left = outcome.balance
+    const leftText = left === null || left === undefined ? '' : ` · ${left} ${left === 1 ? 'slice' : 'slices'} left`
+    showLiveToast(`🛍️ ${item.name} purchased · ${cost} ${cost === 1 ? 'slice' : 'slices'}${leftText}`)
+    highlightPurchaseId.value = item.id
+  }
   const replacedSuffix = replaced ? ` (replaced ${replaced.name})` : ''
   shopNotice.value = item.owned
     ? (nextEquip ? `Equipped ${item.name}${replacedSuffix}.` : `Unequipped ${item.name}.`)
@@ -825,7 +919,7 @@ async function onPickStage(id) {
     if (!outcome.ok) {
       shopNotice.value = outcome.error === 'insufficient'
         ? 'Not enough slices yet — keep shipping clean work!'
-        : 'Buy this room in the shop first.'
+        : (outcome.reason || 'Buy this room in the shop first.')
       return
     }
   }
@@ -930,6 +1024,7 @@ function onPopState() {
 }
 
 function showLiveToast(message, receiptId = '') {
+  if (hashRoute.value.route === 'claim') liveToastSlotUsed.value = true
   liveToast.value = message
   if (isStaticMode) {
     liveToastKey.value += 1
@@ -1133,14 +1228,36 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <div
+    class="live-toast-host"
+    :class="{ 'live-toast-slot': hashRoute.route === 'claim' && liveToastSlotUsed }"
+  >
+    <div
+      v-if="liveToast"
+      :key="liveToastKey"
+      aria-live="polite"
+      class="live-toast"
+      data-testid="live-toast"
+      :data-receipt-id="isStaticMode ? liveToastReceipt : undefined"
+      role="status"
+    >
+      {{ liveToast }}
+    </div>
+  </div>
+  <PurchaseReceipt
+    v-if="hashRoute.route === 'purchase'"
+    :param-d="hashRoute.paramD"
+    @open-bench="openBench"
+  />
   <CakeLinkClaim
-    v-if="hashRoute.route === 'claim'"
+    v-else-if="hashRoute.route === 'claim'"
     :param-d="hashRoute.paramD"
     @claimed="onLinkClaimed"
     @import-sync="openSyncImport"
     @open-bench="openBench"
     @open-bot="openBotProfile"
     @open-setup="openSetup"
+    @toast="showLiveToast"
   />
   <CakeLinkOnboarding
     v-else-if="hashRoute.route === 'setup'"
@@ -1380,7 +1497,7 @@ onUnmounted(() => {
         </button>
       </div>
       <p class="card-sub static-coming-soon">
-        Works offline · Dress up your bot's avatar · Sync when you want · Give cake in one click
+        Works offline · Your LLM Avatar owns its slices · Sync when you want · Give cake in one click
       </p>
     </section>
 
@@ -1943,11 +2060,20 @@ onUnmounted(() => {
         :room="avatarStage"
         :owned-ids="ownedIds"
         :highlight-set-id="highlightSetId"
+        :control-mode="controlMode"
+        :purchases="purchases"
+        :highlight-purchase-id="highlightPurchaseId"
+        :look-locked="lookLocked"
+        :decision-prompt="decisionPrompt"
+        @set-lock="onSetLookLock"
         @action="onGearAction"
         @pin="onPinWishlist"
         @preview="onPreviewItem"
         @hunt-set="huntSet"
         @select-set="selectSet"
+        @set-mode="onSetControlMode"
+        @copy-prompt="onCopyDecisionPrompt"
+        @hold="onHoldSlices"
       />
 
       <section
@@ -2056,17 +2182,6 @@ onUnmounted(() => {
       />
     </template>
   </main>
-  <div
-    v-if="liveToast"
-    :key="liveToastKey"
-    aria-live="polite"
-    class="live-toast"
-    data-testid="live-toast"
-    :data-receipt-id="isStaticMode ? liveToastReceipt : undefined"
-    role="status"
-  >
-    {{ liveToast }}
-  </div>
   <SiteFooter />
   <Teleport to="body">
     <div

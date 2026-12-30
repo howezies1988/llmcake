@@ -15,12 +15,16 @@ export function StageViewport({
   resetKey = "",
   focusX = 50,
   focusY = 68,
+  fullscreen = false,
+  onFullscreenToggle,
   children,
 }: {
   active?: boolean;
   resetKey?: string;
   focusX?: number;
   focusY?: number;
+  fullscreen?: boolean;
+  onFullscreenToggle?: () => void;
   children: ReactNode;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
@@ -87,11 +91,17 @@ export function StageViewport({
         if (!(w > 0 && h > 0)) return;
         if (!ready.current) {
           resetView();
+          lastW = w;
           return;
         }
-        setView((current) => clampStageView(current, w, h));
+        // Keep the same part of the room in view when the stage resizes
+        // (for example entering or leaving full screen).
+        const ratio = lastW > 0 ? w / lastW : 1;
+        lastW = w;
+        setView((current) => clampStageView({ zoom: current.zoom, x: current.x * ratio, y: current.y * ratio }, w, h));
       })
       : null;
+    let lastW = el.clientWidth;
     observer?.observe(el);
     return () => {
       el.removeEventListener("wheel", onWheel);
@@ -180,6 +190,18 @@ export function StageViewport({
           >
             −
           </button>
+          {onFullscreenToggle && !fullscreen ? (
+            <button
+              aria-label="Full screen"
+              className="stage-zoom-btn stage-fullscreen-btn"
+              data-testid="stage-fullscreen"
+              title="Full screen"
+              type="button"
+              onClick={onFullscreenToggle}
+            >
+              <span aria-hidden="true">⛶</span>
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

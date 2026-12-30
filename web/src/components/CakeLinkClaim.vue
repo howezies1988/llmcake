@@ -2,8 +2,11 @@
 import { isStaticMode } from '../adapters/mode.js'
 import { cakeSvgUrl } from '../adapters/cakeLinks.js'
 import { shareSliceCard } from '../utils/shareCard.js'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { claimFromCakeLink, loadLedger, staticGetAvatarOptions, staticGetBalance } from '../adapters/staticStore.js'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { claimFromCakeLink, loadLedger, staticGetAvatarOptions, staticGetBalance, staticGetGear, staticPostGear, staticSetControlMode, staticClearPendingClaim, staticSetLookLock, staticRedecorate } from '../adapters/staticStore.js'
+import ControlModePanel from './ControlModePanel.vue'
+import { buildDecisionPrompt, canHumanPurchase, normalizeMode } from '../domain/controlMode.js'
+import { maybeRedecorateHint } from '../domain/redecorate.js'
 import { autoPublishClaimIfEnabled, REGISTRY_CHANGED_EVENT } from '../adapters/registry.js'
 import BrandLogo from './BrandLogo.vue'
 import RegistryPublishControl from './RegistryPublishControl.vue'
@@ -17,7 +20,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['open-bench', 'open-setup', 'open-bot', 'claimed', 'import-sync'])
+const emit = defineEmits(['open-bench', 'open-setup', 'open-bot', 'claimed', 'import-sync', 'toast'])
 const publishing = ref(false)
 const botAvatarConfig = ref({})
 const localClaims = ref([])
@@ -30,6 +33,34 @@ const message = ref('')
 const botBalance = ref(null)
 const revisited = ref(false)
 const assignedBot = ref(null)
+const controlMode = ref('agent_led')
+const purchases = ref([])
+const shopItems = ref([])
+const promptCopied = ref('')
+const buyBusy = ref('')
+const lookLocked = ref(false)
+const lastLookUnixMs = ref(0)
+const lastLookClaimCount = ref(0)
+const lastLookTheme = ref('')
+const redecorateHint = computed(() => maybeRedecorateHint({
+  mode: controlMode.value,
+  lookLocked: lookLocked.value,
+  items: shopItems.value,
+  claimCount: localClaims.value.filter((c) => c && claim.value && c.bot_id === claim.value.bot_id).length,
+  lastLookClaimCount: lastLookClaimCount.value,
+  lastLookUnixMs: lastLookUnixMs.value,
+  lastLookTheme: lastLookTheme.value,
+}))
+const decisionPrompt = computed(() => buildDecisionPrompt({
+  botName: claim.value && claim.value.bot_name,
+  botId: claim.value && claim.value.bot_id,
+  balance: botBalance.value ? botBalance.value.balance : 0,
+  items: shopItems.value,
+  hint: redecorateHint.value ? redecorateHint.value.prompt : '',
+}))
+const humanCanBuy = computed(() => canHumanPurchase(controlMode.value))
+const affordableItems = computed(() => shopItems.value.filter((it) => it && !it.owned && botBalance.value && it.price <= botBalance.value.balance).slice(0, 6))
+const ownedItems = computed(() => shopItems.value.filter((it) => it && it.owned).slice(0, 6))
 
 // When a shared default id (grok-bot, ...) or an unnamed bot was credited to this
 // browser's own cake-named bot, say so and offer a rename.
@@ -47,6 +78,86 @@ async function showCreditedBot(c) {
   } catch {
     botAvatarConfig.value = {}
   }
+  try {
+    const gear = await staticGetGear(c.bot_id)
+    controlMode.value = normalizeMode(gear.controlMode)
+    purchases.value = Array.isArray(gear.purchases) ? gear.purchases : []
+    shopItems.value = Array.isArray(gear.items) ? gear.items : []
+    lookLocked.value = Boolean(gear.lookLocked)
+    lastLookUnixMs.value = Number(gear.lastLookUnixMs) || 0
+    lastLookClaimCount.value = Number(gear.lastLookClaimCount) || 0
+    lastLookTheme.value = gear.lastLookTheme || ''
+  } catch {
+    shopItems.value = []
+  }
+}
+
+async function onSetMode(mode) {
+  if (!claim.value) return
+  staticSetControlMode(claim.value.bot_id, mode)
+  await showCreditedBot(claim.value)
+}
+
+async function onSetLock(locked) {
+  if (!claim.value) return
+  staticSetLookLock(claim.value.bot_id, locked)
+  await showCreditedBot(claim.value)
+}
+
+async function onRedecorate() {
+  if (!claim.value || !redecorateHint.value) return
+  const res = await staticRedecorate(claim.value.bot_id, {
+    theme: redecorateHint.value.theme,
+    items: redecorateHint.value.items,
+    decidedBy: 'agent',
+  })
+  if (!res.ok) {
+    promptCopied.value = res.reason || 'Could not redecorate.'
+    return
+  }
+  promptCopied.value = res.replyLine
+  emit('toast', res.replyLine)
+  await showCreditedBot(claim.value)
+}
+
+async function onCopyPrompt() {
+  try {
+    if (globalThis.navigator && globalThis.navigator.clipboard) {
+      await globalThis.navigator.clipboard.writeText(decisionPrompt.value)
+    }
+    promptCopied.value = 'Decision prompt copied. Paste it to the agent.'
+  } catch {
+    promptCopied.value = decisionPrompt.value
+  }
+}
+
+function onHold() {
+  if (!claim.value) return
+  staticClearPendingClaim(claim.value.bot_id)
+  promptCopied.value = `${claim.value.bot_name} is holding slices.`
+}
+
+async function onBuyNow(item, decidedBy) {
+  if (!claim.value || !item) return
+  buyBusy.value = item.id
+  const res = await staticPostGear(item.id, true, claim.value.bot_id, decidedBy)
+  buyBusy.value = ''
+  if (!res.ok) {
+    promptCopied.value = res.reason || 'Could not buy that item.'
+    return
+  }
+  const left = botBalance.value ? Math.max(0, botBalance.value.balance - (item.price || 0)) : 0
+  promptCopied.value = `🛍️ ${item.name} purchased · ${item.price} ${item.price === 1 ? 'slice' : 'slices'} · ${left} left`
+  emit('toast', promptCopied.value)
+  await showCreditedBot(claim.value)
+}
+
+async function onAssignItem(item) {
+  if (!claim.value || !item) return
+  buyBusy.value = item.id
+  await staticPostGear(item.id, true, claim.value.bot_id)
+  buyBusy.value = ''
+  await showCreditedBot(claim.value)
 }
 
 // Publishing can move a shared-id slice (grok-bot, chatgpt, ...) to this
@@ -73,6 +184,7 @@ async function runClaim() {
   botBalance.value = null
   revisited.value = false
   assignedBot.value = null
+  promptCopied.value = ''
 
   try {
     const res = await claimFromCakeLink(props.paramD)
@@ -88,6 +200,7 @@ async function runClaim() {
       } catch {
         botAvatarConfig.value = {}
       }
+      await showCreditedBot(res.claim)
       publishing.value = true
       autoPublishClaimIfEnabled(res.claim, { avatarConfig: botAvatarConfig.value })
         .then(() => refreshCreditedBot())
@@ -267,6 +380,77 @@ watch(() => props.paramD, runClaim)
           </button>
         </p>
 
+        <ControlModePanel
+          :decision-prompt="decisionPrompt"
+          :look-locked="lookLocked"
+          :mode="controlMode"
+          :purchases="purchases"
+          :redecorate-hint="redecorateHint ? redecorateHint.prompt : ''"
+          :show-prompt="true"
+          @copy-prompt="onCopyPrompt"
+          @hold="onHold"
+          @redecorate="onRedecorate"
+          @set-lock="onSetLock"
+          @set-mode="onSetMode"
+        />
+        <p
+          v-if="promptCopied"
+          class="card-sub"
+          data-testid="claim-decision-status"
+        >
+          {{ promptCopied }}
+        </p>
+        <div
+          v-if="humanCanBuy"
+          class="cake-link-override"
+          data-testid="human-override-actions"
+        >
+          <p class="eyebrow">
+            Human Override · Buy Now / Assign Item
+          </p>
+          <button
+            v-for="item in affordableItems"
+            :key="'buy-' + item.id"
+            class="arcade-btn btn-primary"
+            :data-testid="'buy-now-' + item.id"
+            :disabled="buyBusy === item.id"
+            type="button"
+            @click="onBuyNow(item, 'human')"
+          >
+            Buy Now · {{ item.name }} · {{ item.price }}
+          </button>
+          <button
+            v-for="item in ownedItems"
+            :key="'assign-' + item.id"
+            class="arcade-btn btn-secondary"
+            :data-testid="'assign-item-' + item.id"
+            :disabled="buyBusy === item.id"
+            type="button"
+            @click="onAssignItem(item)"
+          >
+            Assign Item · {{ item.name }}
+          </button>
+        </div>
+        <div
+          v-else
+          class="cake-link-agent-buy"
+          data-testid="agent-record-buy"
+        >
+          <p class="card-sub">
+            The public bakery cannot call the agent. After the agent chooses, record that buy here.
+          </p>
+          <button
+            v-for="item in affordableItems"
+            :key="'agent-buy-' + item.id"
+            class="arcade-btn btn-secondary"
+            :data-testid="'record-agent-buy-' + item.id"
+            :disabled="buyBusy === item.id"
+            type="button"
+            @click="onBuyNow(item, 'agent')"
+          >
+            Record agent buy · {{ item.name }}
+          </button>
+        </div>
         <div class="cake-link-actions">
           <button
             class="arcade-btn btn-primary"
@@ -372,6 +556,19 @@ watch(() => props.paramD, runClaim)
   margin: 0.75rem 0 0;
   font-size: 1rem;
 }
+.cake-link-override,
+.cake-link-agent-buy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.cake-link-override .eyebrow,
+.cake-link-agent-buy .card-sub {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--fg);
+}
 .cake-link-rename {
   min-height: 0;
   background: none;
@@ -388,7 +585,10 @@ watch(() => props.paramD, runClaim)
   .cake-link-awarded .cake-link-actions {
     flex-direction: column;
   }
-  .cake-link-awarded .cake-link-actions > button {
+  .cake-link-awarded .cake-link-actions > button,
+  .cake-link-override > button,
+  .cake-link-agent-buy > button {
+    flex: 1 1 100%;
     width: 100%;
   }
 }

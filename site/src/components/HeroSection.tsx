@@ -11,7 +11,7 @@ export function HeroSection() {
         <img
           src={siteAsset("arcade/llm-cake-banner-1248.webp")}
           srcSet={`${siteAsset("arcade/llm-cake-banner-640.webp")} 640w, ${siteAsset("arcade/llm-cake-banner-960.webp")} 960w, ${siteAsset("arcade/llm-cake-banner-1248.webp")} 1248w`}
-          sizes="100vw"
+          sizes="(min-width: 1024px) 800px, 100vw"
           alt="LLM Cake key art: cakes, pixel bakery characters, and the bakery rabbit"
           width={1248}
           height={832}

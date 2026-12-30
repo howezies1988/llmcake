@@ -1,6 +1,6 @@
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useCake } from "@/context/CakeContext";
-import { bakeryPath, siteAsset } from "@/lib/utils";
+import { bakeryPath } from "@/lib/utils";
 
 const RANKS = [
   { rank: 1, title: "Crumb Rookie", slices: 0 },
@@ -37,7 +37,7 @@ export function RewardsSection() {
           </div>
         </ScrollReveal>
 
-        <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+        <div>
           <ScrollReveal>
             <article className="toy-card arcade-inventory p-5 sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -79,24 +79,6 @@ export function RewardsSection() {
                   <span style={{ width: `${progress}%` }} />
                 </div>
               </div>
-            </article>
-          </ScrollReveal>
-
-          <ScrollReveal delay={80}>
-            <article className="toy-card arcade-cabinet p-5 sm:p-6">
-              <h3 className="mb-3 font-display text-2xl font-bold">Slice cabinet</h3>
-              <figure className="arcade-cake-visual">
-                <img
-                  src={siteAsset("arcade/cake-slice.webp")}
-                  alt="Pixel cake slice with frosting, a cherry, and a verified-claim check"
-                  width={220}
-                  height={226}
-                />
-                <figcaption className="arcade-cake-caption">+1 SLICE · VERIFIED CLAIM</figcaption>
-              </figure>
-              <p className="mt-4 text-center font-semibold text-lavender">
-                The bakery pays slices for kind words, never for tasks.
-              </p>
             </article>
           </ScrollReveal>
         </div>

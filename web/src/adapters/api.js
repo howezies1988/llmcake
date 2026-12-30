@@ -17,6 +17,7 @@ import {
   staticPostGear,
   staticPatchAvatar,
   staticPostWishlist,
+  staticSetControlMode,
 } from './staticStore.js'
 // Per-bot wallet/avatar scoping. An empty bot id keeps the legacy default-bot behavior.
 function cleanBotId(botId) {
@@ -212,13 +213,36 @@ export async function getGear(botId = '') {
     completedCombos: Array.isArray(body.completed_combos) ? body.completed_combos : [],
     ownedIds: Array.isArray(body.owned_ids) ? body.owned_ids : [],
     equippedIds: Array.isArray(body.equipped_ids) ? body.equipped_ids : [],
+    controlMode: typeof body.control_mode === 'string' ? body.control_mode : (body.controlMode || 'agent_led'),
+    purchases: Array.isArray(body.purchases) ? body.purchases : [],
+    pendingClaim: body.pendingClaim || body.pending_claim || null,
+    lookLocked: Boolean(body.look_locked || body.lookLocked),
   }
 }
 
 // equip may be a boolean (legacy) or an options object { equip, botId }.
 // equip: false on an unowned item buys it into inventory without wearing it.
-export async function postGear(id, equip, botId = '') {
-  if (isStaticMode) return staticPostGear(id, equip, botId)
+export async function postControlMode(mode, botId = '') {
+  if (isStaticMode) return staticSetControlMode(botId || 'default', mode)
+  let response
+  try {
+    response = await globalThis.fetch('/v1/gear/mode', {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(withBot({ mode }, botId)),
+    })
+  } catch {
+    return { ok: false }
+  }
+  const body = await readJson(response)
+  return { ok: response.ok, controlMode: body && body.control_mode, purchases: body && body.purchases }
+}
+
+export async function postGear(id, equip, botId = '', decidedBy = '') {
+  if (isStaticMode) return staticPostGear(id, equip, botId, decidedBy || undefined)
   let equipFlag = equip
   let bot = botId
   if (equip && typeof equip === 'object') {
@@ -241,7 +265,24 @@ export async function postGear(id, equip, botId = '') {
   }
   const body = await readJson(response)
   if (response.ok) {
-    return { ok: true, error: '', reason: '', item: body }
+    return {
+      ok: true,
+      error: '',
+      reason: '',
+      item: body,
+      cost: body && typeof body.cost === 'number' ? body.cost : 0,
+      balance: body && typeof body.balance === 'number' ? body.balance : null,
+      decidedBy: body && typeof body.decided_by === 'string' ? body.decided_by : '',
+      purchaseUrl: body && typeof body.purchase_url === 'string' ? body.purchase_url : '',
+      replyLine: body && typeof body.reply_line === 'string' ? body.reply_line : '',
+    }
+  }
+  if (response.status === 409 && body && body.error === 'agent-led') {
+    return {
+      ok: false,
+      error: 'agent-led',
+      reason: typeof body.reason === 'string' ? body.reason : 'This LLM Avatar is Agent-Led. Prompt the agent to decide, or switch to Human Override to buy.',
+    }
   }
   return {
     ok: false,

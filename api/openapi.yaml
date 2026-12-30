@@ -5,7 +5,7 @@ info:
 paths:
   /v1/claims:
     post:
-      summary: Award a cake for feedback.
+      summary: Award a cake for feedback. A 201 body may include control_mode, wallet, decision_prompt, and an optional redecorate_hint with theme and prompt.
       requestBody:
         required: true
         content:
@@ -213,7 +213,13 @@ paths:
     get:
       responses:
         "200":
-          description: Shop items with owned and equipped flags.
+          description: Shop items with owned and equipped flags, control_mode, and purchases with decided_by.
+  /v1/gear/mode:
+    post:
+      summary: Set Agent-Led or Human Override for a bot.
+      responses:
+        "200":
+          description: Saved control_mode and purchases.
   /v1/gear/combos:
     get:
       responses:
@@ -588,7 +594,7 @@ paths:
                 $ref: "#/components/schemas/CartridgeLeaderboard"
   /v1/bots:
     get:
-      summary: Multi-Bot Bakery Leaderboard aggregating per-bot slices, trophies, milestones, and best scores
+      summary: Multi-Bot Bakery Leaderboard aggregating per-bot slices earned, slices spent, trophies, milestones, and best scores
       responses:
         "200":
           description: Bot leaderboard rows
@@ -739,6 +745,25 @@ components:
           items:
             type: string
           description: Display name of the bot credited with the slice. Absent for the default baker.
+        control_mode:
+          type: string
+        wallet:
+          type: integer
+        decision_prompt:
+          type: string
+        redecorate_hint:
+          type: object
+          properties:
+            theme:
+              type: string
+            reason:
+              type: string
+            items:
+              type: array
+              items:
+                type: string
+            prompt:
+              type: string
     ClaimList:
       type: object
       properties:

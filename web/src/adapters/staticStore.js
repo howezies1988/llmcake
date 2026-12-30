@@ -3,6 +3,15 @@ import { decodeCakeLinkPayload, hashLinkPayload } from './cakeLinks.js'
 import { evaluatePraise, getWasmCatalog } from './wasm.js'
 import { publishPublicLedger } from './sliceEvents.js'
 import { canonicalGearId } from '../domain/gearAliases.js'
+import {
+  DECIDED_BY_AGENT,
+  DECIDED_BY_HUMAN,
+  MODE_AGENT_LED,
+  MODE_HUMAN_OVERRIDE,
+  migratePurchases,
+  normalizeDecidedBy,
+  normalizeMode,
+} from '../domain/controlMode.js'
 import { canonicalAvatarId } from '../domain/avatarAliases.js'
 import { getOwnerKeysMap, importOwnerKeysMap, syncPublishedLocalSlices } from './registry.js'
 import { resolveClaimIdentity } from './botIdentity.js'
@@ -118,6 +127,11 @@ function computeRank(slices) {
     }
   }
   return { rank: current.rank, title: current.title, nextMin }
+}
+
+function rankTitle(rank) {
+  const found = RANKS.find((r) => r.rank === rank)
+  return found ? found.title : RANKS[RANKS.length - 1].title
 }
 
 function computeStreaks(claims) {
@@ -271,6 +285,7 @@ export async function claimFromCakeLink(rawParam) {
     bot_id: claim.bot_id,
   }
   saveLedger(ledger)
+  staticSetPendingClaim(claim.bot_id, payload)
   return {
     awarded: true,
     reason: '',
@@ -299,7 +314,7 @@ export async function staticGetBalance(botId = '') {
   const ledger = loadLedger()
   const scoped = botId ? claimsForBot(ledger.claims, botId) : claimsForBot(ledger.claims, 'default')
   const slices = scoped.length
-  const spent = staticBotSpent(botId || 'default') + staticBotArcadeSpent(botId || 'default')
+  const spent = staticBotTotalSpent(botId || 'default')
   const balance = Math.max(0, slices - spent)
   const { rank, title, nextMin } = computeRank(slices)
   const { streak, best } = computeStreaks(scoped)
@@ -355,7 +370,8 @@ export async function staticGetBots() {
   }
   const wDoc = loadWardrobeState()
   const bots = Array.from(byId.values()).map((bot) => {
-    const spent = staticBotSpent(bot.bot_id)
+    // Same spend as the wallet (staticGetBalance): wardrobe buys plus arcade plays.
+    const spent = staticBotTotalSpent(bot.bot_id)
     const wBot = wDoc.bots[bot.bot_id]
     const charId = wBot && wBot.character ? wBot.character : ''
     return {
@@ -601,12 +617,42 @@ function assetBase() {
   return base.endsWith('/') ? base : base + '/'
 }
 
+// Catalogs built before the gear SKU rename (or served from an old service
+// worker cache) still list legacy item ids. Purchases and saved wardrobes use
+// the current label-slug ids, so map every shop item onto its canonical id.
+// When a stale catalog and a fresh one disagree, the first entry wins.
+export function normalizeWardrobeCatalog(cat) {
+  if (!cat || typeof cat !== 'object') return null
+  if (!Array.isArray(cat.shop_items)) return cat
+  const seen = new Set()
+  const shopItems = []
+  for (const it of cat.shop_items) {
+    if (!it || typeof it.id !== 'string' || !it.id) continue
+    const id = canonicalGearId(it.id)
+    if (seen.has(id)) continue
+    seen.add(id)
+    shopItems.push(id === it.id ? it : { ...it, id })
+  }
+  return { ...cat, shop_items: shopItems }
+}
+
 export async function loadStaticWardrobeCatalog() {
   if (wardrobeCatalogPromise) return wardrobeCatalogPromise
-  wardrobeCatalogPromise = globalThis.fetch(assetBase() + 'static-assets/wardrobe-catalog.json')
+  const pending = globalThis.fetch(assetBase() + 'static-assets/wardrobe-catalog.json', { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null))
+    .then((cat) => normalizeWardrobeCatalog(cat))
     .catch(() => null)
-  return wardrobeCatalogPromise
+  wardrobeCatalogPromise = pending
+  // Do not pin a failed load for the whole session; retry on the next call.
+  pending.then((cat) => {
+    if (!cat && wardrobeCatalogPromise === pending) wardrobeCatalogPromise = null
+  })
+  return pending
+}
+
+// Test hook: forget the memoized catalog so the next call fetches again.
+export function resetStaticWardrobeCatalog() {
+  wardrobeCatalogPromise = null
 }
 
 // Saved public wardrobes may still hold legacy gear ids (renamed SKUs) and
@@ -618,6 +664,8 @@ function migrateWardrobeIds(doc) {
     if (Array.isArray(bot.equipped)) bot.equipped = Array.from(new Set(bot.equipped.map((id) => canonicalGearId(id))))
     if (typeof bot.wishlist === 'string' && bot.wishlist) bot.wishlist = canonicalGearId(bot.wishlist)
     if (typeof bot.character === 'string' && bot.character) bot.character = canonicalAvatarId(bot.character)
+    bot.mode = normalizeMode(bot.mode)
+    bot.purchases = migratePurchases(bot)
   }
   return doc
 }
@@ -663,9 +711,14 @@ function getBotWardrobe(doc, botId, characters = []) {
       wishlist: '',
       character: defaultCharForBot(id, characters),
       stage: 'none',
+      mode: MODE_AGENT_LED,
+      purchases: [],
     }
   }
-  return doc.bots[id]
+  const bot = doc.bots[id]
+  bot.mode = normalizeMode(bot.mode)
+  bot.purchases = migratePurchases(bot)
+  return bot
 }
 
 export function staticBotArcadeSpent(botId) {
@@ -701,6 +754,12 @@ export function staticBotSpent(botId) {
   return b && Number.isFinite(Number(b.spent)) ? Number(b.spent) : 0
 }
 
+// Everything a bot has spent from its wallet: wardrobe buys plus arcade plays.
+// The wallet balance and the bot picker both subtract this same total.
+export function staticBotTotalSpent(botId) {
+  return staticBotSpent(botId) + staticBotArcadeSpent(botId)
+}
+
 export async function staticGetGearManifest() {
   const cat = await loadStaticWardrobeCatalog()
   return { items: (cat && Array.isArray(cat.manifest)) ? cat.manifest : [] }
@@ -732,6 +791,13 @@ export async function staticGetGear(botId = 'default') {
     treats: [],
     refundedRetiredSlices: 0,
     combos: (cat && Array.isArray(cat.combos)) ? cat.combos : [],
+    controlMode: normalizeMode(b.mode),
+    purchases: b.purchases || [],
+    pendingClaim: b.pendingClaim || null,
+    lookLocked: Boolean(b.lookLocked),
+    lastLookUnixMs: Number(b.lastLookUnixMs) || 0,
+    lastLookClaimCount: Number(b.lastLookClaimCount) || 0,
+    lastLookTheme: b.lastLookTheme || '',
   }
 }
 
@@ -784,27 +850,56 @@ export async function staticGetAvatarOptions(botId = 'default') {
   }
 }
 
-export async function staticPostGear(id, equip = true, botId = 'default') {
+export async function staticPostGear(id, equip = true, botId = 'default', decidedBy = DECIDED_BY_HUMAN) {
   id = canonicalGearId(id)
   const cat = await loadStaticWardrobeCatalog()
   const shopItems = (cat && Array.isArray(cat.shop_items)) ? cat.shop_items : []
   const item = shopItems.find((it) => it.id === id)
-  if (!item) return { ok: false, error: 'Item not found.' }
+  if (!item) {
+    return {
+      ok: false,
+      error: 'not-found',
+      reason: cat
+        ? 'This item is missing from the wardrobe catalog. Reload the page to refresh the shop.'
+        : 'The wardrobe catalog did not load. Check your connection and try again.',
+    }
+  }
 
   const bal = await staticGetBalance(botId)
   const doc = loadWardrobeState()
   const b = getBotWardrobe(doc, botId, cat && cat.characters)
   const ownedSet = new Set(b.owned || [])
   const eqSet = new Set(b.equipped || [])
+  const actor = normalizeDecidedBy(decidedBy)
 
   if (!ownedSet.has(id)) {
+    const mode = normalizeMode(b.mode)
+    if (actor === DECIDED_BY_HUMAN && mode !== 'human_override') {
+      return { ok: false, error: 'agent-led', reason: 'This LLM Avatar is Agent-Led. Prompt the agent to decide, or switch to Human Override to buy.' }
+    }
+    if (actor === DECIDED_BY_AGENT && mode === 'human_override') {
+      return { ok: false, error: 'human-override', reason: 'Human Override is on. Switch back to Agent-Led for the agent to buy.' }
+    }
     const price = Number(item.price) || 0
+    const minRank = Number(item.min_rank) || 1
+    if (bal.baker_rank < minRank) {
+      return { ok: false, error: 'rank-locked', reason: `Requires Baker Rank ${minRank} (${rankTitle(minRank)}).` }
+    }
     if (bal.balance < price) {
-      return { ok: false, error: `Need ${price} slices (you have ${bal.balance}).` }
+      return { ok: false, error: 'insufficient', reason: `Need ${price} slices (you have ${bal.balance}).` }
     }
     ownedSet.add(id)
     b.spent = (Number(b.spent) || 0) + price
     b.owned = Array.from(ownedSet)
+    b.purchases = [...(b.purchases || []), {
+      id: id + '-' + Date.now(),
+      itemId: id,
+      summary: item.name || id,
+      cost: price,
+      decidedBy: actor,
+      ts: Date.now(),
+    }]
+    b.pendingClaim = null
   }
 
   if (item.stage_id) {
@@ -821,7 +916,7 @@ export async function staticPostGear(id, equip = true, botId = 'default') {
   }
   b.equipped = Array.from(eqSet)
   saveWardrobeState(doc)
-  return { ok: true }
+  return { ok: true, error: '', reason: '' }
 }
 
 export async function staticPatchAvatar(patch = {}, botId = 'default') {
@@ -848,4 +943,95 @@ export async function staticPostWishlist(itemId = '', botId = 'default') {
   b.wishlist = b.wishlist === itemId ? '' : String(itemId || '')
   saveWardrobeState(doc)
   return { ok: true, wishlistId: b.wishlist }
+}
+
+export function staticSetControlMode(botId, mode) {
+  const doc = loadWardrobeState()
+  const b = getBotWardrobe(doc, botId)
+  b.mode = normalizeMode(mode)
+  saveWardrobeState(doc)
+  return { ok: true, controlMode: b.mode }
+}
+
+export function staticSetLookLock(botId, locked) {
+  const doc = loadWardrobeState()
+  const b = getBotWardrobe(doc, botId)
+  b.lookLocked = Boolean(locked)
+  saveWardrobeState(doc)
+  return { ok: true, lookLocked: b.lookLocked }
+}
+
+export async function staticRedecorate(botId = 'default', { theme = '', items = [], decidedBy = DECIDED_BY_AGENT } = {}) {
+  const cat = await loadStaticWardrobeCatalog()
+  const doc = loadWardrobeState()
+  const b = getBotWardrobe(doc, botId, cat && cat.characters)
+  const actor = normalizeDecidedBy(decidedBy)
+  if (actor === DECIDED_BY_AGENT && normalizeMode(b.mode) === MODE_HUMAN_OVERRIDE) {
+    return { ok: false, error: 'human-override', reason: 'Human Override is on. The operator controls the room and look.' }
+  }
+  if (actor === DECIDED_BY_AGENT && b.lookLocked) {
+    return { ok: false, error: 'look-locked', reason: 'The room and look are locked. Unlock them before redecorating.' }
+  }
+  const owned = new Set(b.owned || [])
+  const placed = []
+  const eq = new Set(b.equipped || [])
+  for (const raw of items) {
+    const id = canonicalGearId(raw)
+    if (!owned.has(id)) {
+      return { ok: false, error: 'invalid', reason: 'Redecorate can only place items this bot already owns.' }
+    }
+    eq.add(id)
+    placed.push(id)
+  }
+  b.equipped = Array.from(eq)
+  const summary = placed.length ? `Redecorated: ${placed.join(', ')}` : 'Redecorated'
+  const row = {
+    id: `look-${Date.now()}`,
+    itemId: 'redecorate',
+    kind: 'redecorate',
+    summary,
+    theme: String(theme || ''),
+    cost: 0,
+    decidedBy: actor,
+    ts: Date.now(),
+  }
+  b.purchases = [...(b.purchases || []), row]
+  b.lastLookUnixMs = row.ts
+  b.lastLookTheme = row.theme
+  b.lastLookClaimCount = Number(b.lastLookClaimCount) || 0
+  saveWardrobeState(doc)
+  return {
+    ok: true,
+    summary,
+    theme: row.theme,
+    cost: 0,
+    decidedBy: actor,
+    replyLine: `🛋️ ${summary}`,
+    purchases: b.purchases,
+  }
+}
+
+export function staticSetPendingClaim(botId, payload) {
+  const doc = loadWardrobeState()
+  const b = getBotWardrobe(doc, botId)
+  b.pendingClaim = payload || null
+  saveWardrobeState(doc)
+  return b.pendingClaim
+}
+
+export function staticClearPendingClaim(botId) {
+  return staticSetPendingClaim(botId, null)
+}
+
+export async function staticGetWallet(botId = 'default') {
+  const gear = await staticGetGear(botId)
+  const bal = await staticGetBalance(botId)
+  return {
+    botId,
+    mode: gear.controlMode,
+    balance: bal.balance,
+    pendingClaim: gear.pendingClaim || undefined,
+    purchases: gear.purchases || [],
+    items: gear.items,
+  }
 }

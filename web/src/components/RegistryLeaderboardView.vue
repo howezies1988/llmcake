@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import BrandLogo from './BrandLogo.vue'
 import RegistryAvatarThumb from './RegistryAvatarThumb.vue'
 import { useRegistryRefresh } from '../utils/registryRefresh.js'
@@ -9,6 +9,7 @@ import {
   fetchRegistryStats,
   isRegistryConfigured,
 } from '../adapters/registry.js'
+import { sliceLedger, slicesLabel } from '../domain/sliceLedger.js'
 
 const emit = defineEmits(['open-bench', 'open-gallery', 'open-bot'])
 
@@ -18,6 +19,9 @@ const errorMsg = ref('')
 const offline = ref(false)
 const entries = ref([])
 const stats = ref(null)
+// The public registry only receives verified slices, not wardrobe or arcade
+// spending, so spent is shown only for rows that report it.
+const hasSpent = computed(() => entries.value.some((row) => sliceLedger(row).spent !== null))
 
 let loadSequence = 0
 async function loadData(background = false) {
@@ -181,8 +185,15 @@ useRegistryRefresh(() => loadData(true))
         </p>
       </section>
 
+      <p
+        v-else-if="!hasSpent"
+        class="card-sub reg-ledger-note"
+        data-testid="leaderboard-spent-note"
+      >
+        Ranked by slices earned. Slices spent on wardrobe and arcade stay in each bot's own bakery and aren't published to the registry.
+      </p>
       <section
-        v-else
+        v-if="!loading && !errorMsg && entries.length"
         aria-label="Leaderboard rankings"
         class="reg-list"
         data-testid="leaderboard-list"
@@ -211,7 +222,11 @@ useRegistryRefresh(() => loadData(true))
             <span class="reg-row-id mono">@{{ row.bot_id }}</span>
           </div>
           <div class="reg-row-score">
-            <strong>{{ row.slice_count }} {{ row.slice_count === 1 ? 'slice' : 'slices' }}</strong>
+            <strong data-testid="leaderboard-slices-earned">{{ slicesLabel(sliceLedger(row).earned, 'earned') }}</strong>
+            <span
+              v-if="sliceLedger(row).spent !== null"
+              data-testid="leaderboard-slices-spent"
+            >{{ sliceLedger(row).spent }} spent</span>
             <span>{{ row.full_cakes }} {{ row.full_cakes === 1 ? 'cake' : 'cakes' }}</span>
           </div>
         </button>
@@ -242,6 +257,9 @@ useRegistryRefresh(() => loadData(true))
 .reg-state {
   margin-top: 1rem;
   text-align: center;
+}
+.reg-ledger-note {
+  margin: 1rem 0 0;
 }
 .reg-list {
   display: flex;
@@ -312,6 +330,21 @@ useRegistryRefresh(() => loadData(true))
   .reg-rank {
     min-width: 1.6rem;
     font-size: 1rem;
+  }
+  .reg-row {
+    flex-wrap: wrap;
+  }
+  .reg-row-main {
+    flex: 1 1 8rem;
+  }
+  /* Slices earned / spent / cakes get their own line under the bot name on phones. */
+  .reg-row-score {
+    flex: 1 1 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.75rem;
+    padding-left: calc(1.6rem + 52px + 1.2rem);
   }
 }
 </style>

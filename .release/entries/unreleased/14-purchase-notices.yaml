@@ -1,0 +1,10 @@
+type: feature
+component: web
+title: Purchase notices for Agent-Led buys
+customerImpact: When an LLM Avatar buys a wardrobe item, the reply names the item, cost, and remaining balance and ends with a purchase link, and the bakery shows a matching toast.
+author: howezies1988
+description: |
+  MCP buy_or_equip_gear and HTTP gear purchases return cost, balance,
+  decided_by, purchase_url, and reply_line. The purchase link uses the same
+  hash-only pattern as Cake Links and never includes praise. Holding does
+  not emit a purchase notice.

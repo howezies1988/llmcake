@@ -25,6 +25,7 @@ import (
 	"llmcake/internal/jsonx"
 	"llmcake/internal/ledger"
 	"llmcake/internal/publicprofile"
+	"llmcake/internal/purchaselink"
 	"llmcake/internal/social"
 )
 
@@ -35,18 +36,21 @@ const protocol = "2025-03-26"
 const instructions = "On a genuine compliment, thank-you, or celebration, call claim right away with the user's exact words, alongside your reply. " +
 	"Never invent or repeat praise; skip if a hook already claimed it. If awarded, tell the user the cake name. " +
 	"Pass your own bot_id and bot_name so the slice is credited to you. " +
+	"Agent-Led claims include a short decision_prompt. Follow it; do not auto-buy. " +
 	"Other tools: praise wall, shop, gear, cake notes, shoutouts, awards, daily challenge, milestones, bots, Crumb Zero."
 
 // coreInstructions is the initialize text for --profile core, which exposes
 // only claim and get_status.
 const coreInstructions = "On a genuine compliment, thank-you, or celebration, call claim right away with the user's exact words, alongside your reply. " +
 	"Never invent or repeat praise; skip if a hook already claimed it. If awarded, tell the user the cake name. " +
-	"Pass your own bot_id and bot_name so the slice is credited to you. get_status reports the bakery."
+	"Pass your own bot_id and bot_name so the slice is credited to you. get_status reports the bakery. " +
+	"When control_mode is agent_led, a new slice is a hold-or-buy evaluation, not an automatic purchase."
 
 // claimDescription tells the model when and how to call claim.
 const claimDescription = "Call on a genuine compliment, thank-you, or celebration with the user's exact words as feedback. " +
 	"Never invent or repeat praise. ok = slice awarded; no-cake = not awarded, do not retry. " +
-	"Pass your own bot_id and bot_name; if omitted, the slice is credited to LLMCAKE_BOT_ID/LLMCAKE_BOT_NAME or the MCP client."
+	"Pass your own bot_id and bot_name; if omitted, the slice is credited to LLMCAKE_BOT_ID/LLMCAKE_BOT_NAME or the MCP client. " +
+	"Agent-Led results include decision_prompt; do not auto-buy."
 
 // Profiles for llmcake mcp --profile.
 const (
@@ -307,7 +311,7 @@ func toolsList(profile string) map[string]any {
 			},
 			{
 				"name":        "buy_or_equip_gear",
-				"description": "Buy and/or equip or unequip a wardrobe item for your own bot. Buying an unowned item defaults to equip=false so existing worn gear is preserved unless equip=true is passed.",
+				"description": "Buy or equip/unequip one item. Agent-Led: buy only after a claim. Returns cost, wallet, reply_line.",
 				"inputSchema": map[string]any{
 					"type": "object",
 					"properties": map[string]any{
@@ -317,6 +321,20 @@ func toolsList(profile string) map[string]any {
 						"bot_name": map[string]any{"type": "string", "description": "Your bot display name."},
 					},
 					"required": []string{"item_id"},
+				},
+			},
+			{
+				"name":        "redecorate",
+				"description": "Place owned items. Cost 0. Agent-Led only. Refused if locked or Human Override.",
+				"inputSchema": map[string]any{
+					"type": "object",
+					"properties": map[string]any{
+						"theme":    map[string]any{"type": "string", "description": "Short theme such as cozy winter or arcade den."},
+						"items":    map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Owned item ids to equip or place."},
+						"stage":    map[string]any{"type": "string", "description": "Optional owned room stage."},
+						"bot_id":   map[string]any{"type": "string"},
+						"bot_name": map[string]any{"type": "string"},
+					},
 				},
 			},
 			{
@@ -689,7 +707,7 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 		if gearBotID == gear.DefaultBotID {
 			otherSpent = cartStore.ExpansionSpent
 		}
-		afterState, err := gear.ApplyWithWalletCounterForBot(ctx, eng.Home(), gearBotID, itemID, equip, func() (int, error) {
+		afterState, err := gear.ApplyDecisionForBot(ctx, eng.Home(), gearBotID, itemID, equip, gear.DecidedByAgent, func() (int, error) {
 			l, err := eng.List(ctx)
 			if err != nil {
 				return 0, err
@@ -699,6 +717,8 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 		if err != nil {
 			var rl *gear.RankLockedError
 			switch {
+			case errors.Is(err, gear.ErrHumanOverride):
+				return toolResult{Content: []toolContent{{Type: "text", Text: "no-cake: human-override — the operator is deciding purchases for this LLM Avatar. Hold unless they switch back to Agent-Led."}}, IsError: true}
 			case errors.Is(err, gear.ErrInsufficient):
 				return toolResult{Content: []toolContent{{Type: "text", Text: fmt.Sprintf("no-cake: insufficient-slices — %s costs %d slices.", item.Name, item.Price)}}, IsError: true}
 			case errors.As(err, &rl):
@@ -744,6 +764,17 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 		msg := fmt.Sprintf("ok bot_id=%s action=%s item=%s name=%q wallet=%d", gearBotID, action, item.ID, item.Name, wallet)
 		if len(replaced) > 0 {
 			msg += fmt.Sprintf(" replaced=%q", strings.Join(replaced, ", "))
+		}
+		if !wasOwned {
+			cost := item.Price
+			msg += fmt.Sprintf(" cost=%d decided_by=agent", cost)
+			botName := strings.TrimSpace(args.BotName)
+			if botName == "" {
+				botName = gearBotID
+			}
+			if url, reply, err := purchaselink.Build(gearBotID, botName, item.ID, item.Name, cost, wallet, gear.DecidedByAgent); err == nil {
+				msg += purchaselink.Suffix(url, reply)
+			}
 		}
 		return toolResult{Content: []toolContent{{Type: "text", Text: msg}}, IsError: false}
 
@@ -933,6 +964,43 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 		}
 		return toolResult{Content: []toolContent{{Type: "text", Text: fmt.Sprintf("ok id=%s from=%q to=%q message=%q", saved.ID, saved.FromBot, saved.ToBot, saved.Message)}}, IsError: false}
 
+	case "redecorate":
+		var args struct {
+			Theme   string   `json:"theme"`
+			Items   []string `json:"items"`
+			Stage   string   `json:"stage"`
+			BotID   string   `json:"bot_id"`
+			BotName string   `json:"bot_name"`
+		}
+		if len(p.Arguments) > 0 {
+			if err := json.Unmarshal(p.Arguments, &args); err != nil {
+				return toolResult{Content: []toolContent{{Type: "text", Text: "llmcake: bad arguments"}}, IsError: true}
+			}
+		}
+		botID, botName := resolveMCPBot(args.BotID, args.BotName, fallback)
+		claimCount := 0
+		if list, err := eng.List(ctx); err == nil {
+			claimCount = len(filterBotRecords(list.Records, botID))
+		}
+		_, ev, err := gear.ApplyRedecorateForBot(ctx, eng.Home(), botID, args.Theme, gear.DecidedByAgent, args.Items, args.Stage, claimCount)
+		if err != nil {
+			switch {
+			case errors.Is(err, gear.ErrLookLocked):
+				return toolResult{Content: []toolContent{{Type: "text", Text: "no-cake: look-locked — the room and look are locked. Do not redecorate until the operator unlocks them."}}, IsError: true}
+			case errors.Is(err, gear.ErrHumanOverride):
+				return toolResult{Content: []toolContent{{Type: "text", Text: "no-cake: human-override — the operator controls the room and look."}}, IsError: true}
+			default:
+				return toolResult{Content: []toolContent{{Type: "text", Text: "llmcake: " + err.Error()}}, IsError: true}
+			}
+		}
+		if botName == "" {
+			botName = botID
+		}
+		url, _, _ := purchaselink.Build(botID, botName, "redecorate", ev.Summary, 0, 0, gear.DecidedByAgent)
+		reply := "🛋️ " + ev.Summary
+		msg := fmt.Sprintf("ok action=redecorate theme=%q summary=%q cost=0 decided_by=agent redecorate_url=%s reply_line=%q", ev.Theme, ev.Summary, url, reply)
+		return toolResult{Content: []toolContent{{Type: "text", Text: msg}}, IsError: false}
+
 	case "play_crumb_zero":
 		return callPlayCrumbZero(ctx, eng, p.Arguments)
 
@@ -996,6 +1064,19 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 	}
 	if profileURL, replyLine, published := publicprofile.Lookup(ctx, os.Getenv, botID); published {
 		text += publicprofile.Suffix(profileURL, replyLine)
+	}
+	mode, modeErr := gear.LoadControlMode(eng.Home(), botID)
+	if modeErr == nil && mode == gear.ModeAgentLed {
+		text += " control_mode=agent_led"
+		if st, err := gear.LoadForBot(eng.Home(), botID); err == nil {
+			hint := gear.MaybeRedecorateHint(st, len(records), time.Now(), nil)
+			text += " decision_prompt=" + strconv.Quote(gear.BuildDecisionPrompt(botName, wallet, st, hint))
+			if hint != nil {
+				text += " redecorate_hint=" + strconv.Quote(hint.Prompt)
+			}
+		}
+	} else if modeErr == nil {
+		text += " control_mode=human_override"
 	}
 	return toolResult{Content: []toolContent{{Type: "text", Text: text}}, IsError: false}
 }

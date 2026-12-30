@@ -1,0 +1,11 @@
+type: feature
+component: web
+title: Agent-Led and Human Override control modes for LLM Avatars
+customerImpact: Each bot defaults to Agent-Led, so a new slice prompts a hold-or-buy decision instead of a passive dress-up shop. Human Override unlocks Buy Now, and the ledger shows whether the agent or the human decided each purchase.
+author: howezies1988
+description: |
+  Adds per-bot control_mode (default agent_led) and decided_by audit tags on
+  wardrobe purchases. Cake Link payloads stay v1. Legacy buys without a tag
+  migrate to human. The public bakery copies a decision prompt because it
+  cannot call the agent. Claim decoding still accepts payloads that omit
+  optional fields.

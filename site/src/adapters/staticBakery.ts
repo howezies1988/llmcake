@@ -52,6 +52,8 @@ type WardrobeBot = {
   wishlist?: string;
   character?: string;
   stage?: string;
+  mode?: string;
+  purchases?: Array<{ id: string; itemId: string; summary?: string; cost: number; decidedBy: string; ts: number }>;
 };
 
 type Catalog = {
@@ -153,9 +155,23 @@ function botWardrobe(doc: { bots: Record<string, WardrobeBot> }, botId: string, 
       wishlist: "",
       character: defaultCharForBot(botId, characters),
       stage: "none",
+      mode: "agent_led",
+      purchases: [],
     };
   }
-  return doc.bots[botId];
+  const bot = doc.bots[botId];
+  if (bot.mode !== "human_override") bot.mode = "agent_led";
+  if (!Array.isArray(bot.purchases) || bot.purchases.length === 0) {
+    const owned = Array.isArray(bot.owned) ? bot.owned : [];
+    bot.purchases = owned.map((id, i) => ({
+      id: `legacy-${id}-${i}`,
+      itemId: id,
+      cost: i === 0 ? Number(bot.spent) || 0 : 0,
+      decidedBy: "human",
+      ts: 0,
+    }));
+  }
+  return bot;
 }
 
 function computeRank(slices: number) {
@@ -202,7 +218,14 @@ export async function staticGear(): Promise<GearResponse> {
     owned: owned.has(it.id),
     equipped: equipped.has(it.id),
   }));
-  return { items, wishlist_id: bot.wishlist || "", treats: [], combos: Array.isArray(cat.combos) ? cat.combos : [] };
+  return {
+    items,
+    wishlist_id: bot.wishlist || "",
+    treats: [],
+    combos: Array.isArray(cat.combos) ? cat.combos : [],
+    control_mode: bot.mode === "human_override" ? "human_override" : "agent_led",
+    purchases: bot.purchases || [],
+  };
 }
 
 export async function staticGearManifest(): Promise<GearManifestItem[]> {
@@ -284,6 +307,9 @@ export async function staticPostGear(id: string, equip: boolean) {
   const owned = new Set(bot.owned || []);
   const eq = new Set(bot.equipped || []);
   if (!owned.has(id)) {
+    if (bot.mode !== "human_override") {
+      return { ok: false, insufficient: false, rankLocked: false, reason: "Agent-Led: prompt the agent, or switch to Human Override." };
+    }
     const price = Number(item.price) || 0;
     if ((item.min_rank || 1) > bal.baker_rank) {
       return { ok: false, insufficient: false, rankLocked: true, reason: `Baker Rank ${item.min_rank} required` };
@@ -292,6 +318,7 @@ export async function staticPostGear(id: string, equip: boolean) {
     owned.add(id);
     bot.spent = (Number(bot.spent) || 0) + price;
     bot.owned = Array.from(owned);
+    bot.purchases = [...(bot.purchases || []), { id: id + "-" + Date.now(), itemId: id, summary: item.name || id, cost: price, decidedBy: "human", ts: Date.now() }];
   }
   if (item.stage_id) {
     bot.stage = equip ? item.stage_id : "none";
@@ -331,5 +358,13 @@ export async function staticPostWishlist(itemId: string) {
   bot.wishlist = bot.wishlist === itemId ? "" : String(itemId || "");
   writeJson(WARDROBE_KEY, doc);
   return { ok: true, wishlist_id: bot.wishlist };
+}
+
+export function staticSetControlMode(mode: string) {
+  const doc = wardrobeDoc();
+  const bot = botWardrobe(doc, featuredBotId(), []);
+  bot.mode = mode === "human_override" ? "human_override" : "agent_led";
+  writeJson(WARDROBE_KEY, doc);
+  return { ok: true, control_mode: bot.mode };
 }
 

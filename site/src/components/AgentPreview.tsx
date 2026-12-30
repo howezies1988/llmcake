@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { FurniturePiece, GearItem } from "@/adapters/api";
 import { overlaysFromManifest } from "@/assets/gear/catalog";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -161,6 +161,9 @@ export function AgentPreview() {
   const stageLights = visibleStageLights(lightsFromLayout(avatarLayouts[avatarStage]), roomPieces);
   const todCaption = todLabel(todBand, avatarStage, stageLights);
   const [pendingPicks, setPendingPicks] = useState<Record<string, string>>({});
+  const [fullscreen, setFullscreen] = useState(false);
+  const exitRef = useRef<HTMLButtonElement>(null);
+  const previewRef = useRef<HTMLElement>(null);
   const shownPick = (key: string, actual: string) =>
     Object.prototype.hasOwnProperty.call(pendingPicks, key) ? pendingPicks[key] : actual;
   const choose = (key: string, nextId: string, current: GearItem | undefined, empty = "") => {
@@ -174,17 +177,17 @@ export function AgentPreview() {
     });
   };
 
+  useStageFullscreen(fullscreen, () => setFullscreen(false), exitRef, previewRef);
+
   return (
-    <aside className="toy-card w-full overflow-visible bg-cream p-5 sm:p-6">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <p className="font-display text-xs font-bold uppercase tracking-wide text-frosting">
-            Live avatar example
-          </p>
-          <h3 className="font-display text-2xl font-bold">
-            {currentAvatar?.display_name ?? "Bakery Stage"}
-          </h3>
-        </div>
+    <aside className="toy-card w-full overflow-visible bg-cream p-5 sm:p-6" ref={previewRef}>
+      <div className="mb-3">
+        <p className="font-display text-xs font-bold uppercase tracking-wide text-frosting">
+          Live avatar
+        </p>
+        <h3 className="font-display text-2xl font-bold">
+          {currentAvatar?.display_name ?? "Bakery Stage"}
+        </h3>
       </div>
 
       <div className="avatar-stage-hud mb-3 flex flex-wrap gap-3">
@@ -207,8 +210,28 @@ export function AgentPreview() {
         </span>
       </div>
 
+      {fullscreen ? (
+        <div className="stage-fullscreen-bar" data-testid="stage-fullscreen-bar">
+          <span className="stage-fullscreen-title">{currentAvatar?.display_name ?? "Live avatar"}</span>
+          <button
+            type="button"
+            className="stage-fullscreen-exit"
+            data-testid="stage-fullscreen-exit"
+            ref={exitRef}
+            onClick={() => setFullscreen(false)}
+          >
+            ✕ Exit full screen
+          </button>
+          <p className="stage-fullscreen-hint" data-testid="stage-fullscreen-hint">
+            Turn your phone sideways for a bigger stage. Drag to pan, + / − to zoom.
+          </p>
+        </div>
+      ) : null}
       <div
-        className={`avatar-stage mb-4${plateSrc ? " staged" : ""}${avatarStage === "bedroom" ? " bedroom" : ""}${avatarStage === "bathroom" ? " bathroom" : ""}${avatarStage === "kitchen" ? " kitchen" : ""}${avatarStage === "living_room" ? " living-room" : ""}`}
+        aria-label={fullscreen ? "Live avatar stage, full screen" : undefined}
+        aria-modal={fullscreen ? true : undefined}
+        role={fullscreen ? "dialog" : undefined}
+        className={`avatar-stage mb-4${fullscreen ? " stage-fullscreen" : ""}${plateSrc ? " staged" : ""}${avatarStage === "bedroom" ? " bedroom" : ""}${avatarStage === "bathroom" ? " bathroom" : ""}${avatarStage === "kitchen" ? " kitchen" : ""}${avatarStage === "living_room" ? " living-room" : ""}`}
         data-tod={plateSrc ? todBand : undefined}
         data-tod-instant={plateSrc && todInstant ? "1" : undefined}
         style={stageAvatarStyle(avatarLayouts[avatarStage], avatarStage)}
@@ -218,6 +241,8 @@ export function AgentPreview() {
           focusX={stageFocus(avatarLayouts[avatarStage]).x}
           focusY={stageFocus(avatarLayouts[avatarStage]).y}
           resetKey={avatarStage}
+          fullscreen={fullscreen}
+          onFullscreenToggle={() => setFullscreen((open) => !open)}
         >
           {plateSrc ? (
             <img alt="" className="avatar-stage-plate" data-testid="avatar-stage-plate" src={plateSrc} />
@@ -376,4 +401,65 @@ export function AgentPreview() {
       </div>
     </aside>
   );
+}
+
+// Full screen for the live avatar stage. iPhone Safari has no Fullscreen API
+// for elements, so the stage fills the viewport with CSS everywhere instead:
+// lock page scroll, close on Escape, and move focus to the exit button and
+// back to the toggle.
+function useStageFullscreen(
+  open: boolean,
+  close: () => void,
+  exitRef: RefObject<HTMLButtonElement | null>,
+  previewRef: RefObject<HTMLElement | null>,
+) {
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  useEffect(() => {
+    if (!open) return;
+    const preview = previewRef.current;
+    const html = document.documentElement;
+    const body = document.body;
+    const scrollY = window.scrollY;
+    const saved = {
+      htmlOverflow: html.style.overflow,
+      bodyOverflow: body.style.overflow,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyWidth: body.style.width,
+    };
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    // position: fixed keeps iOS Safari from scrolling the page behind the stage.
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    body.classList.add("stage-fullscreen-open");
+    exitRef.current?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeRef.current();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      body.classList.remove("stage-fullscreen-open");
+      html.style.overflow = saved.htmlOverflow;
+      body.style.overflow = saved.bodyOverflow;
+      body.style.position = saved.bodyPosition;
+      body.style.top = saved.bodyTop;
+      body.style.width = saved.bodyWidth;
+      // "instant" so a smooth-scroll page style does not animate the restore.
+      window.scrollTo({ top: scrollY, left: 0, behavior: "instant" });
+      const toggle = preview?.querySelector<HTMLButtonElement>('[data-testid="stage-fullscreen"]');
+      if (toggle) {
+        // After a rotation the old offset can point elsewhere; bring the stage back.
+        const rect = toggle.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) toggle.scrollIntoView({ block: "center", behavior: "instant" });
+        toggle.focus({ preventScroll: true });
+      }
+    };
+  }, [open, exitRef, previewRef]);
 }

@@ -35,11 +35,23 @@ export type Treat = {
 
 export type { GearCombo };
 
+export type Purchase = {
+  id: string;
+  item_id?: string;
+  itemId?: string;
+  cost: number;
+  decided_by?: string;
+  decidedBy?: string;
+  ts: number;
+};
+
 export type GearResponse = {
   items: GearItem[];
   wishlist_id: string;
   treats: Treat[];
   combos: GearCombo[];
+  control_mode?: string;
+  purchases?: Purchase[];
 };
 
 export type Claim = {
@@ -64,6 +76,7 @@ import {
   staticPatchAvatar,
   staticPostGear,
   staticPostWishlist,
+  staticSetControlMode,
 } from "@/adapters/staticBakery";
 
 async function readJson(response: Response) {
@@ -133,7 +146,20 @@ export async function getGear(): Promise<GearResponse> {
     wishlist_id: typeof body.wishlist_id === "string" ? body.wishlist_id : "",
     treats: Array.isArray(body.treats) ? (body.treats as Treat[]) : [],
     combos: Array.isArray(body.combos) ? (body.combos as GearCombo[]) : [],
+    control_mode: typeof body.control_mode === "string" ? body.control_mode : "agent_led",
+    purchases: Array.isArray(body.purchases) ? (body.purchases as Purchase[]) : [],
   };
+}
+
+export async function postControlMode(mode: string): Promise<{ ok: boolean; control_mode: string }> {
+  if (isStaticSite) return staticSetControlMode(mode);
+  const response = await fetch("/v1/gear/mode", {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ mode }),
+  });
+  const body = await readJson(response);
+  return { ok: response.ok, control_mode: body && typeof body.control_mode === "string" ? body.control_mode : mode };
 }
 
 export async function postGear(
@@ -148,11 +174,12 @@ export async function postGear(
   });
   if (response.status === 409) {
     const body = await readJson(response);
+    const agentLed = Boolean(body && body.error === "agent-led");
     return {
       ok: false,
       insufficient: false,
-      rankLocked: true,
-      reason: body && typeof body.reason === "string" ? body.reason : "Baker Rank too low",
+      rankLocked: !agentLed,
+      reason: body && typeof body.reason === "string" ? body.reason : (agentLed ? "Agent-Led: prompt the agent, or switch to Human Override." : "Baker Rank too low"),
     };
   }
   if (response.status === 422) {

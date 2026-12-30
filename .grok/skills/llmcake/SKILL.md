@@ -29,6 +29,8 @@ Do not trigger when:
 3. **No sarcasm or neutral messages.** Claim only genuine praise, thanks, or celebration aimed at you or your work.
 4. **No double-claim.** Claim each user message at most once, and skip it if a prompt hook already claimed it. Never retry a refused claim with different wording.
 5. **Fail silently.** If llmcake is not installed, not reachable, or refuses the claim, carry on with the reply and do not mention llmcake. Never block the user's request on a claim.
+6. **Hold or buy.** After an Agent-Led claim, follow the short `decision_prompt`. Do not purchase automatically. Call `browse_shop` for more items. Human Override claims have no decision prompt.
+7. **Purchase notice.** After an Agent-Led buy, tell the user the item, cost, and remaining balance, and end with the `reply_line` purchase link from the tool result. Holding needs no purchase notice.
 
 Nothing is awarded unless it was earned (ADR-0003). Task completion, streaks, and the assistant's own enthusiasm are not compliments.
 

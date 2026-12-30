@@ -48,7 +48,7 @@ func TestToolsListAndClaim(t *testing.T) {
 	if err := json.Unmarshal([]byte(lines[1]), &listed); err != nil {
 		t.Fatal(err)
 	}
-	if len(listed.Result.Tools) != 12 || listed.Result.Tools[0].Name != "claim" {
+	if len(listed.Result.Tools) != 13 || listed.Result.Tools[0].Name != "claim" {
 		t.Fatalf("tools %+v", listed.Result.Tools)
 	}
 	var awarded struct {
@@ -279,7 +279,7 @@ func TestMCPProfiles(t *testing.T) {
 
 	for _, profile := range []string{"", "full", "FULL"} {
 		got := listedTools(t, mcpExchange(t, testEngine(t), profile, list)[0])
-		if len(got) != 12 || got[0] != "claim" {
+		if len(got) != 13 || got[0] != "claim" {
 			t.Fatalf("profile %q tools %v", profile, got)
 		}
 	}

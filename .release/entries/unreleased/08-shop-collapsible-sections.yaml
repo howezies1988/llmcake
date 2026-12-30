@@ -1,0 +1,12 @@
+type: feature
+component: site
+title: Collapsible combos and shop item sections on the landing page
+customerImpact: The landing page wardrobe now has two collapsible sections, Combos (collapsed by default, count in the header) and Shop items (expanded by default), so phones can skip the long lists.
+author: howezies1988
+description: |
+  ShopSection.tsx wraps the combo strip and the item list in their own
+  <section> panels with heading buttons that carry aria-expanded and
+  aria-controls. Combos start collapsed and show "completed / total" in the
+  header; Shop items start expanded, show the filtered item count, and hold
+  the category tabs (now aria-pressed). Pinning missing combo pieces reopens
+  the item list. Combo cards inside the panel use the dark arcade card style.

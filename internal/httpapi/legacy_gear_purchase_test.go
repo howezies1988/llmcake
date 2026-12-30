@@ -13,6 +13,7 @@ func TestLegacyGearPurchaseReturnsCanonicalItem(t *testing.T) {
 	eng := stubEngine(t)
 	ts := httptest.NewServer(New(eng, "", ioDiscard()).Handler())
 	t.Cleanup(ts.Close)
+	enableHumanOverride(t, ts.URL)
 	for i := 0; i < 6; i++ {
 		if resp := post(t, ts.URL, `{"feedback":"thank you"}`); resp.StatusCode != http.StatusCreated {
 			t.Fatalf("award %d: %d %s", i, resp.StatusCode, resp.Body)

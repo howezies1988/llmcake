@@ -12,13 +12,14 @@ fi
 npm --prefix site run build
 if [ -n "${PAGES_BASE:-}" ] && [ -z "${VITE_STATIC_MODE:-}" ]; then
   VITE_STATIC_MODE=1 npm --prefix web run build
-  node scripts/generate-static-catalog.mjs
 elif [ "${VITE_STATIC_MODE:-}" = "1" ]; then
   npm --prefix web run build
-  node scripts/generate-static-catalog.mjs
 else
   npm --prefix web run build
 fi
+# Cake Link claims always read the browser wardrobe catalog, including when
+# the same Vue build is served by local llmcake serve.
+node scripts/generate-static-catalog.mjs
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT

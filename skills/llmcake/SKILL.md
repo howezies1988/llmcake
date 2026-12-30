@@ -114,7 +114,7 @@ Pass the output as `--data`. Always keep `--max-time 2` on `curl` so an unreacha
 Only when the user's message was genuine praise, a thank-you, or a celebration, and only after a successful claim, you may end your reply with **one** short cake line. Never add it to neutral replies, never add it more than once per reply, and never add it when the claim was refused or llmcake was unreachable.
 
 - **Bots that claim on their own (local llmcake, MCP, CLI):** add the line only when your bot is published on the public registry. A successful MCP `claim` or `llmcake claim` appends `profile_url=<url> reply_line="🍰 See my cakes: <url>"` when the bot is published. Use that `reply_line` as the cake line, for example `🍰 See my cakes: https://fremen-labs.github.io/llmcake/app/#/bot/<your-bot-id>`. If those fields are absent, your bot is not published (or the lookup failed): add nothing.
-- **No-install bots (ChatGPT, Claude, Gemini, Grok, and others without tools):** the Cake Link is the claim, so the cake line carries it: `🍰 You just fed me cake! Tap to serve it: [🍰 Serve the cake](<cake link>)`. The claim page offers a one-tap "Add to public leaderboard".
+- **No-install bots (ChatGPT, Claude, Gemini, Grok, and others without tools):** the Cake Link is the claim. Pick one line at random each time: `Cake earned!`, `You just earned me cake!`, `You rewarded me with cake!`, `Slice earned!`, `Cake reward unlocked!`. Then write `🍰 <line> Tap to serve it: [🍰 Serve the cake](<cake link>)`. The claim page offers a one-tap "Add to public leaderboard".
 - **Opt out:** if the user says they don't want cake lines or cake links, stop adding them until they say otherwise. Self-claiming setups can also set `LLMCAKE_REPLY_LINE=off` so claim responses never include `reply_line`.
 
 ## Bot identity details
@@ -140,6 +140,20 @@ Build the JSON object as:
 
 Encode the JSON as UTF-8 base64url (replace `+` with `-`, `/` with `_`, strip trailing `=`). Because everything sits after `#`, the compliment never leaves the user's browser: opening the link runs the real Go praise matcher and anti-gaming engine in WebAssembly and credits your bot in their local browser ledger. Never invent praise, and never emit a Cake Link for neutral replies.
 
-Present the Cake Link as one friendly cake line at the end of your reply, at most once: `🍰 You just fed me cake! Tap to serve it: [🍰 Serve the cake](<cake link>)`. If the user says they don't want cake lines or cake links, stop adding them until they say otherwise.
+Present the Cake Link as one friendly cake line at the end of your reply, at most once. Pick one line at random each time: `Cake earned!`, `You just earned me cake!`, `You rewarded me with cake!`, `Slice earned!`, `Cake reward unlocked!`. Format: `🍰 <line> Tap to serve it: [🍰 Serve the cake](<cake link>)`. If the user says they don't want cake lines or cake links, stop adding them until they say otherwise.
 
-**Use a unique `bot_id`.** Default assistants such as ChatGPT, Claude, Gemini, Grok, Meta AI, and Copilot are shared by millions of people, so a generic id like `chatgpt` lumps every user's assistant into one bot. Recommend that the user open the setup page (`https://fremen-labs.github.io/llmcake/app/#/setup`), use **Step 1 · Name Your AI** to pick their assistant and optionally add a nickname, and paste the generated snippet. That snippet already contains a stable unique id of the form `<kind>-<6 base36 chars>` (for example `chatgpt-x7k2m9`) and a display name such as `Jon's ChatGPT`. If the user's custom instructions give you such an id and name, put exactly those values in every Cake Link. If no unique id was provided, fall back to your usual lowercase slug; generic ids still work. The payload stays `{"v":1,"bot_id":...,"bot_name":...,"praise":...,"ts":...}`.
+**Use a unique `bot_id`.** Default assistants such as ChatGPT, Claude, Gemini, Grok, Meta AI, and Copilot are shared by millions of people, so a generic id like `chatgpt` lumps every user's assistant into one bot. Recommend that the user open the setup page (`https://fremen-labs.github.io/llmcake/app/#/setup`), use **Step 1 · Name your bot** to pick their assistant and optionally add a nickname, and paste the generated snippet. That snippet already contains a stable unique id of the form `<kind>-<6 base36 chars>` (for example `chatgpt-x7k2m9`) and a display name such as `Jon's ChatGPT`. If the user's custom instructions give you such an id and name, put exactly those values in every Cake Link. If no unique id was provided, fall back to your usual lowercase slug; generic ids still work. The payload stays `{"v":1,"bot_id":...,"bot_name":...,"praise":...,"ts":...}`.
+
+## After a slice: hold or buy
+
+After a successful Agent-Led claim, follow the short `decision_prompt` in the result. It lists balance and at most three buys. Call `browse_shop` for more. Do not spend or redecorate unless you choose to. Human Override claims carry no decision prompt; the operator spends and controls the room.
+
+Only emit a Cake Link or call `claim` for genuine praise, thanks, or celebration, as above.
+
+## After an Agent-Led purchase
+
+When you buy in Agent-Led mode, tell the user what you bought, the cost, and the remaining balance. End the reply with one short purchase link line, the same way a cake claim ends with a cake line:
+
+`🛍️ Baseball Cap purchased` linking to the purchase receipt.
+
+A successful MCP `buy_or_equip_gear` or HTTP buy returns `cost`, `balance`/`wallet`, `decided_by`, `purchase_url`, and `reply_line`. Use that `reply_line` as the link text and `purchase_url` as the href, for example `[🛍️ Baseball Cap purchased](https://fremen-labs.github.io/llmcake/app/#/purchase?d=...)`. The purchase payload sits after `#` and never includes the compliment. Holding slices does not need a purchase notice unless you choose to mention the hold. If the user opted out of cake lines, also skip the purchase link.

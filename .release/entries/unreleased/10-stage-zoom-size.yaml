@@ -1,0 +1,13 @@
+type: fix
+component: web
+title: Smaller zoom buttons on the live avatar stage
+customerImpact: The live avatar stage's + / − and full screen buttons are about 28-30px instead of 44px on phones, so they no longer cover the avatar.
+author: howezies1988
+description: |
+  .stage-zoom-btn (site/src/index.css and web/src/styles.css) is 1.75rem
+  (1.875rem on coarse pointers) with min-width/min-height reset so the phone
+  44px button rule no longer applies, and a ::before hit area 3px larger on
+  each side; the 0.375rem gap keeps neighbouring hit areas from overlapping.
+  The stage controls are dropped from the coarse-pointer 44px rules added in
+  #33 (time-of-day controls keep them). The full screen toggle is hidden while
+  full screen, so only the top "Exit full screen" button and Escape close it.

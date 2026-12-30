@@ -3,6 +3,8 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { progressCombos, comboChipForItem } from '../domain/combos.js'
 import ThemedSelect from './ThemedSelect.vue'
 import WardrobeItemArt from './WardrobeItemArt.vue'
+import ControlModePanel from './ControlModePanel.vue'
+import { canHumanPurchase } from '../domain/controlMode.js'
 
 const VIEW_KEY = 'llmcake.wardrobe.view'
 
@@ -63,9 +65,30 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  controlMode: {
+    type: String,
+    default: 'agent_led',
+  },
+  purchases: {
+    type: Array,
+    default: () => [],
+  },
+  decisionPrompt: {
+    type: String,
+    default: '',
+  },
+  highlightPurchaseId: {
+    type: String,
+    default: '',
+  },
+  lookLocked: {
+    type: Boolean,
+    default: false,
+  },
 })
 
-const emit = defineEmits(['action', 'pin', 'preview', 'hunt-set', 'select-set'])
+const emit = defineEmits(['action', 'pin', 'preview', 'hunt-set', 'select-set', 'set-mode', 'copy-prompt', 'hold', 'set-lock'])
+const humanCanBuy = computed(() => canHumanPurchase(props.controlMode))
 
 const categories = [
   { id: 'all', label: 'All' },
@@ -405,6 +428,7 @@ function primaryButtonText(item) {
   if (props.busyId === item.id) return 'Working…'
   if (item.owned) return item.equipped ? 'Unequip' : 'Equip'
   if (isRankLocked(item)) return `Rank ${item.min_rank} Locked`
+  if (!humanCanBuy.value) return 'Agent decides'
   if (!canAfford(item)) return `Need ${item.price - props.balance} more`
   if (confirmId.value === item.id && confirmMode.value === 'equip') return `Confirm · ${item.price} ${item.price === 1 ? 'slice' : 'slices'}`
   return `Buy & Equip · ${item.price} ${item.price === 1 ? 'slice' : 'slices'}`
@@ -419,8 +443,20 @@ function primaryButtonText(item) {
     <div class="case-header">
       <div class="case-heading-block">
         <h2 id="wardrobe-heading">
-          Agent Wardrobe &amp; Shop
+          LLM Avatar Closet
         </h2>
+        <ControlModePanel
+          :decision-prompt="decisionPrompt"
+          :highlight-purchase-id="highlightPurchaseId"
+          :look-locked="lookLocked"
+          :mode="controlMode"
+          :purchases="purchases"
+          :show-prompt="!humanCanBuy"
+          @copy-prompt="emit('copy-prompt')"
+          @hold="emit('hold')"
+          @set-lock="emit('set-lock', $event)"
+          @set-mode="emit('set-mode', $event)"
+        />
         <div class="wardrobe-stats-row">
           <p
             class="shop-for-label"
@@ -772,7 +808,7 @@ function primaryButtonText(item) {
                     : (isRankLocked(item) || !canAfford(item) ? 'btn-muted' : 'btn-primary'),
                   { 'is-confirm': !item.owned && confirmId === item.id && confirmMode === 'equip' },
                 ]"
-                :disabled="busyId === item.id || (!item.owned && (isRankLocked(item) || !canAfford(item)))"
+                :disabled="busyId === item.id || (!item.owned && (!humanCanBuy || isRankLocked(item) || !canAfford(item)))"
                 type="button"
                 @blur="confirmId === item.id && clearConfirm()"
                 @click="onPrimaryClick(item)"
@@ -785,7 +821,7 @@ function primaryButtonText(item) {
                 class="wardrobe-secondary-actions"
               >
                 <button
-                  v-if="!isRankLocked(item) && canAfford(item)"
+                  v-if="humanCanBuy && !isRankLocked(item) && canAfford(item)"
                   :class="['arcade-btn', 'btn-secondary', 'wardrobe-sub-btn', { 'is-confirm': confirmId === item.id && confirmMode === 'buy' }]"
                   :disabled="busyId === item.id"
                   :title="'Buy into inventory without changing what is worn'"
@@ -993,8 +1029,8 @@ function primaryButtonText(item) {
 }
 
 .tab-pill.active .tab-count {
-  background: rgba(255, 255, 255, 0.82);
-  color: #2a1b2e;
+  background: var(--surface);
+  color: var(--fg);
 }
 
 .case-filter {
@@ -1131,8 +1167,9 @@ function primaryButtonText(item) {
 }
 
 .shop-card.equipped {
-  background: #fff6d4;
-  color: #2a1b2e;
+  background: linear-gradient(180deg, rgba(255, 210, 74, 0.16) 0%, var(--surface-alt) 100%);
+  color: var(--fg);
+  border-color: var(--accent-gold);
 }
 
 .shop-card.locked {
@@ -1151,7 +1188,7 @@ function primaryButtonText(item) {
   padding: 0.45rem;
   border: 0.1875rem solid var(--border);
   border-radius: 1.15rem;
-  background: radial-gradient(circle at 50% 42%, #fffaf2 0 54%, #f1e1cc 100%);
+  background: radial-gradient(circle at 50% 42%, #2a1c38 0 54%, #161022 100%);
   box-shadow: 0.1875rem 0.1875rem 0 var(--shadow);
   flex-shrink: 0;
 }
@@ -1190,8 +1227,8 @@ function primaryButtonText(item) {
 }
 
 .wardrobe-frame-badge.is-owned {
-  background: #e7f8ef;
-  color: #1d7a4c;
+  background: var(--good-bg);
+  color: var(--good-border);
 }
 
 .wardrobe-frame-badge.is-starter {
@@ -1249,9 +1286,9 @@ function primaryButtonText(item) {
 }
 
 .shop-card.equipped .wardrobe-lore {
-  background: rgba(255, 255, 255, 0.72);
-  color: #3a273f;
-  border-left-color: #d99b00;
+  background: rgba(29, 18, 48, 0.85);
+  color: var(--fg);
+  border-left-color: var(--accent-gold);
 }
 
 /* Card Footer & Actions */
@@ -1273,8 +1310,8 @@ function primaryButtonText(item) {
 }
 
 .state-pinned {
-  background: #fdecef;
-  color: #b5175a;
+  background: #462332;
+  color: #ff8ab5;
 }
 
 .shop-card-actions {
@@ -1373,33 +1410,21 @@ function primaryButtonText(item) {
   width: auto;
 }
 
-@media (prefers-color-scheme: dark) {
-  .wardrobe-art-frame {
-    background: radial-gradient(circle at 50% 42%, #47364e 0 54%, #2e2234 100%);
-  }
+.shop-card.equipped .wardrobe-lore {
+  background: rgba(29, 18, 48, 0.85);
+  color: var(--fg);
+  border-left-color: var(--accent-gold);
+}
 
-  .shop-card.equipped {
-    background: linear-gradient(180deg, rgba(255, 210, 77, 0.16) 0%, #2b2030 100%);
-    color: var(--fg);
-    border-color: var(--accent-gold);
-  }
+.shop-card.equipped .rank-chip,
+.shop-card.equipped .slot-chip {
+  background: var(--surface);
+  color: var(--fg);
+}
 
-  .shop-card.equipped .wardrobe-lore {
-    background: rgba(51, 37, 56, 0.85);
-    color: var(--fg);
-    border-left-color: var(--accent-gold);
-  }
-
-  .shop-card.equipped .rank-chip,
-  .shop-card.equipped .slot-chip {
-    background: #3d2d44;
-    color: var(--fg);
-  }
-
-  .state-pinned {
-    background: #462332;
-    color: #ff8ab5;
-  }
+.state-pinned {
+  background: #462332;
+  color: #ff8ab5;
 }
 
 @media (max-width: 44rem) {

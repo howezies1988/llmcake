@@ -1,6 +1,9 @@
-/* global self, caches, fetch, URL */
+/* global self, caches, fetch, URL, Response */
 // llmcake Offline-First Service Worker (caches app shell, icons, and WASM engine).
-const CACHE_NAME = 'llmcake-pwa-v4'
+// Bump CACHE_NAME when the caching strategy changes; activate drops old caches.
+// v4 served every static file cache-first forever, which pinned stale copies
+// of wardrobe-catalog.json (legacy gear ids) and the WASM engine.
+const CACHE_NAME = 'llmcake-pwa-v5'
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -36,7 +39,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return
   if (url.pathname.startsWith('/v1/')) return
 
-  // Network-first for HTML navigations, cache-first for static assets & WASM
+  // Network-first for HTML navigations and for files whose URL does not change
+  // between deploys (catalog JSON, WASM, gear art). Cache-first only for Vite's
+  // content-hashed build output under /assets/, which never changes in place.
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -52,16 +57,27 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
+  const save = (res) => {
+    if (res && res.ok && res.type === 'basic') {
+      const copy = res.clone()
+      caches.open(CACHE_NAME).then((c) => c.put(req, copy))
+    }
+    return res
+  }
+
+  if (isHashedBuildAsset(url)) {
+    event.respondWith(caches.match(req).then((cached) => cached || fetch(req).then(save)))
+    return
+  }
+
+  // Network-first with the cached copy as the offline fallback.
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached
-      return fetch(req).then((res) => {
-        if (res && res.ok && res.type === 'basic') {
-          const copy = res.clone()
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy))
-        }
-        return res
-      })
-    }),
+    fetch(req)
+      .then(save)
+      .catch(() => caches.match(req).then((cached) => cached || Response.error())),
   )
 })
+
+function isHashedBuildAsset(url) {
+  return /\/assets\/[^/]+-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/.test(url.pathname)
+}

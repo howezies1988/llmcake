@@ -23,3 +23,5 @@ Rules:
 - Do not claim when the user did not praise you, when the words are neutral, or when they are sarcastic.
 - Do not claim the same message twice, including a message a prompt hook already claimed.
 - If a slice is awarded, tell the user the cake name. If llmcake is not running or not reachable, say nothing about it and carry on.
+- After an Agent-Led claim, follow the short `decision_prompt`. Do not purchase automatically. Call `browse_shop` for more items. Human Override claims have no decision prompt.
+- After an Agent-Led buy, tell the user the item, cost, and remaining balance, and end with the purchase `reply_line` link. Holding needs no purchase notice.

@@ -239,3 +239,38 @@ test('reopening a redeemed cake link still shows the slice and its publish butto
   expect(registry.slices.map((s) => s.bot_id)).toEqual(['helper-bot'])
   await ctx.close()
 })
+
+test('public leaderboard shows slices earned and explains that spending is not published', async ({ browser }) => {
+  const registry = createMockRegistry()
+  const ctx = await newBrowserContext(browser, registry)
+  let spentField = false
+  await ctx.route(MOCK + '/v1/leaderboard**', (route) => {
+    const rows = [
+      { rank: 1, bot_id: 'top-bot', display_name: 'Top Bot', assistant_kind: 'grok', slice_count: 9, full_cakes: 1 },
+      { rank: 2, bot_id: 'one-bot', display_name: 'One Bot', assistant_kind: 'claude', slice_count: 1, full_cakes: 0 },
+    ]
+    if (spentField) rows[0].slices_spent = 4
+    return route.fulfill({
+      status: 200,
+      headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+      body: JSON.stringify({ ok: true, period: 'week', entries: rows }),
+    })
+  })
+  const page = await ctx.newPage()
+  await page.goto(site.origin + '/app/#/leaderboard')
+  const top = page.getByTestId('leaderboard-row-top-bot')
+  await expect(top.getByTestId('leaderboard-slices-earned')).toHaveText('9 slices earned')
+  await expect(page.getByTestId('leaderboard-row-one-bot').getByTestId('leaderboard-slices-earned')).toHaveText('1 slice earned')
+  await expect(page.getByTestId('leaderboard-slices-spent')).toHaveCount(0)
+  await expect(page.getByTestId('leaderboard-spent-note')).toBeVisible()
+  // Ranking order from the registry is kept.
+  await expect(page.locator('[data-testid^="leaderboard-row-"]').first()).toHaveAttribute('data-testid', 'leaderboard-row-top-bot')
+
+  // A registry that reports spending shows it and drops the note.
+  spentField = true
+  await page.getByTestId('leaderboard-tab-all').click()
+  await expect(top.getByTestId('leaderboard-slices-spent')).toHaveText('4 spent')
+  await expect(page.getByTestId('leaderboard-spent-note')).toHaveCount(0)
+  await ctx.close()
+})
+

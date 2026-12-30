@@ -14,6 +14,7 @@ import (
 
 	"llmcake/internal/catalog"
 	"llmcake/internal/engine"
+	"llmcake/internal/gear"
 	"llmcake/internal/id"
 	"llmcake/internal/ledger"
 	"llmcake/internal/pick"
@@ -21,20 +22,24 @@ import (
 
 // ClaimJSON is the award body for POST 201 and GET.
 type ClaimJSON struct {
-	ID            string   `json:"id"`
-	Seq           uint64   `json:"seq"`
-	CreatedUnixMs int64    `json:"created_unix_ms"`
-	Feedback      string   `json:"feedback"`
-	CakeID        string   `json:"cake_id"`
-	CakeName      string   `json:"cake_name"`
-	Size          string   `json:"size"`
-	SizeLabel     string   `json:"size_label"`
-	Description   string   `json:"description"`
-	Origin        string   `json:"origin"`
-	BotID         string   `json:"bot_id,omitempty"`
-	BotName       string   `json:"bot_name,omitempty"`
-	ReceiptOrigin string   `json:"receipt_origin,omitempty"`
-	Aliases       []string `json:"aliases,omitempty"`
+	ID             string               `json:"id"`
+	Seq            uint64               `json:"seq"`
+	CreatedUnixMs  int64                `json:"created_unix_ms"`
+	Feedback       string               `json:"feedback"`
+	CakeID         string               `json:"cake_id"`
+	CakeName       string               `json:"cake_name"`
+	Size           string               `json:"size"`
+	SizeLabel      string               `json:"size_label"`
+	Description    string               `json:"description"`
+	Origin         string               `json:"origin"`
+	BotID          string               `json:"bot_id,omitempty"`
+	BotName        string               `json:"bot_name,omitempty"`
+	ReceiptOrigin  string               `json:"receipt_origin,omitempty"`
+	Aliases        []string             `json:"aliases,omitempty"`
+	RedecorateHint *gear.RedecorateHint `json:"redecorate_hint,omitempty"`
+	ControlMode    string               `json:"control_mode,omitempty"`
+	DecisionPrompt string               `json:"decision_prompt,omitempty"`
+	Wallet         int                  `json:"wallet,omitempty"`
 }
 
 type claimsJSON struct {
@@ -62,6 +67,9 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/v1/gear/combos", s.gearCombos)
 	s.mux.HandleFunc("/v1/gear/buy", s.gearBuy)
 	s.mux.HandleFunc("/v1/gear/wishlist", s.gearWishlist)
+	s.mux.HandleFunc("/v1/gear/mode", s.gearMode)
+	s.mux.HandleFunc("/v1/gear/lock", s.gearLock)
+	s.mux.HandleFunc("/v1/gear/redecorate", s.gearRedecorate)
 	s.mux.HandleFunc("/v1/gear/treat", s.gearTreat)
 	s.mux.HandleFunc("/v1/gear/manifest", s.gearManifest)
 	s.mux.HandleFunc("/v1/gear/{slot}/{filename}", s.gearPNG)
@@ -176,6 +184,7 @@ func (s *Server) postClaim(w http.ResponseWriter, r *http.Request) {
 	s.broker.publish(liveEvent{Kind: "claim", CakeName: res.CakeName, BotID: evID, BotName: evName, Seq: res.Seq})
 	out := claimFromResult(res)
 	out.BotID, out.BotName = normalizeBotIdentity(botID, botName)
+	s.attachRedecorateHint(r, &out)
 	s.writeJSON(w, http.StatusCreated, out, "")
 }
 

@@ -3,9 +3,9 @@ import { avatarLibraryPath, bakeryPath, homePath, siteAsset } from "@/lib/utils"
 const LINKS = [
   { label: "Bakery", href: bakeryPath },
   { label: "How It Works", href: `${homePath}#how` },
+  { label: "Wardrobe", href: `${homePath}#shop` },
   { label: "Rewards", href: `${homePath}#rewards` },
   { label: "Leaderboard", href: `${bakeryPath}#/leaderboard` },
-  { label: "Wardrobe", href: `${homePath}#shop` },
   { label: "Avatars", href: avatarLibraryPath },
   { label: "Docs", href: `${homePath}#docs` },
   { label: "API", href: `${homePath}#api` },

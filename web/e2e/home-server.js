@@ -156,7 +156,7 @@ export function claimThankYou(home) {
           reject(new Error(`llmcake claim failed: ${stderr || err.message}`, { cause: err }))
           return
         }
-        const match = /^ok cake=([a-z0-9-]{2,64}) size=(sliver|slice|wedge|slab) name=(.*)$/.exec(
+        const match = /^ok cake=([a-z0-9-]{2,64}) size=(sliver|slice|wedge|slab) name=("(?:\\.|[^"\\])*")/.exec(
           stdout.trim(),
         )
         if (!match) {

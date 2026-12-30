@@ -101,6 +101,9 @@ export function parseHashRoute(hashStr = '') {
   if (pathPart === 'claim') {
     return { route: 'claim', paramD: params.get('d') || '' }
   }
+  if (pathPart === 'purchase') {
+    return { route: 'purchase', paramD: params.get('d') || '' }
+  }
   if (pathPart === 'setup' || pathPart === 'onboarding') {
     return { route: 'setup', paramD: '' }
   }

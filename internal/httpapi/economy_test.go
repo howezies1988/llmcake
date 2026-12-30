@@ -64,6 +64,7 @@ func TestEquipSpendsAndRankLock(t *testing.T) {
 	eng := stubEngine(t)
 	ts := httptest.NewServer(New(eng, "", ioDiscard()).Handler())
 	t.Cleanup(ts.Close)
+	enableHumanOverride(t, ts.URL)
 	first := post(t, ts.URL, `{"feedback":"thank you"}`)
 	if first.StatusCode != 201 {
 		t.Fatal(string(first.Body))
@@ -136,6 +137,7 @@ func TestGearConcurrentPurchaseCannotOverspend(t *testing.T) {
 	eng := stubEngine(t)
 	ts := httptest.NewServer(New(eng, "", ioDiscard()).Handler())
 	t.Cleanup(ts.Close)
+	enableHumanOverride(t, ts.URL)
 	for i := 0; i < 3; i++ {
 		if post(t, ts.URL, `{"feedback":"thank you"}`).StatusCode != 201 {
 			t.Fatalf("award %d", i)
@@ -183,6 +185,23 @@ func TestFeedIsClaimLog(t *testing.T) {
 	}
 }
 
+func enableHumanOverride(t *testing.T, base string) {
+	t.Helper()
+	enableHumanOverrideBot(t, base, "")
+}
+
+func enableHumanOverrideBot(t *testing.T, base, botID string) {
+	t.Helper()
+	body := `{"mode":"human_override"}`
+	if botID != "" {
+		body = `{"mode":"human_override","bot_id":"` + botID + `"}`
+	}
+	r := postPath(t, base+"/v1/gear/mode", body)
+	if r.StatusCode != http.StatusOK {
+		t.Fatalf("human override: %d %s", r.StatusCode, r.Body)
+	}
+}
+
 func postPath(t *testing.T, url, body string) roundTrip {
 	t.Helper()
 	resp, err := http.Post(url, "application/json", bytes.NewReader([]byte(body)))
@@ -201,6 +220,8 @@ func TestPerBotHTTPWalletAvatarAndBuyWithoutEquip(t *testing.T) {
 	eng := stubEngine(t)
 	ts := httptest.NewServer(New(eng, "", ioDiscard()).Handler())
 	t.Cleanup(ts.Close)
+	enableHumanOverride(t, ts.URL)
+	enableHumanOverrideBot(t, ts.URL, "llmcake")
 
 	for i := 0; i < 4; i++ {
 		if r := post(t, ts.URL, `{"feedback":"thank you"}`); r.StatusCode != 201 {

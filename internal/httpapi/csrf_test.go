@@ -24,6 +24,7 @@ func TestWriteCSRFProtection(t *testing.T) {
 			t.Fatal("seed award")
 		}
 	}
+	enableHumanOverride(t, ts.URL)
 
 	endpoints := []struct {
 		name   string

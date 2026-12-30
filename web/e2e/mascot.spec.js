@@ -143,7 +143,7 @@ test('/app/avatar shows the live stage and updates after a claim', async ({ page
   })
   await expect(kitchen).toHaveCount(1)
   await expect(kitchen.locator('.shop-price')).toHaveText('7 slices')
-  await expect(kitchen.getByRole('button', { name: /Need 6 more|Buy · 7 slices/ })).toBeVisible()
+  await expect(kitchen.getByRole('button', { name: /Agent decides|Need 6 more|Buy · 7 slices/ })).toBeVisible()
   await page.getByRole('tab', { name: 'Furniture' }).click()
   const sofa = page.locator('.shop-card').filter({
     has: page.getByRole('heading', { name: 'Sofa', exact: true }),

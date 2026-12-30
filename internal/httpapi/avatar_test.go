@@ -40,6 +40,7 @@ func TestAvatarOptionsOmitUnowned(t *testing.T) {
 	eng := stubEngine(t)
 	ts := httptest.NewServer(New(eng, "", ioDiscard()).Handler())
 	t.Cleanup(ts.Close)
+	enableHumanOverride(t, ts.URL)
 	if post(t, ts.URL, `{"feedback":"thank you"}`).StatusCode != 201 {
 		t.Fatal("seed")
 	}
@@ -291,6 +292,7 @@ func TestAvatarSpriteByID(t *testing.T) {
 func TestAvatarStateAndSpritePNG(t *testing.T) {
 	ts := httptest.NewServer(New(stubEngine(t), "", ioDiscard()).Handler())
 	t.Cleanup(ts.Close)
+	enableHumanOverride(t, ts.URL)
 
 	resp, err := http.Get(ts.URL + "/v1/avatar/state")
 	if err != nil {
@@ -407,6 +409,7 @@ func TestAvatarStateAndSpritePNG(t *testing.T) {
 	if post(t, ts.URL, `{"feedback":"thank you"}`).StatusCode != 201 {
 		t.Fatal("second seed")
 	}
+	enableHumanOverride(t, ts.URL)
 	buy, err := http.Post(ts.URL+"/v1/gear/ball-cap", "application/json", strings.NewReader(`{"equip":true}`))
 	if err != nil {
 		t.Fatal(err)
@@ -566,6 +569,7 @@ func TestAvatarSVGHeadersAndPatch(t *testing.T) {
 	eng := stubEngine(t)
 	ts := httptest.NewServer(New(eng, "", ioDiscard()).Handler())
 	t.Cleanup(ts.Close)
+	enableHumanOverride(t, ts.URL)
 	if post(t, ts.URL, `{"feedback":"thank you"}`).StatusCode != 201 {
 		t.Fatal("seed")
 	}
@@ -765,6 +769,7 @@ func TestAvatarStateBalanceIncludesExpansionSpend(t *testing.T) {
 func TestGearAndTreatPurchasesRespectExpansionSpend(t *testing.T) {
 	ts := newTestServerWithSlices(t, 8)
 	defer ts.Close()
+	enableHumanOverride(t, ts.URL)
 
 	post := func(path, body string) int {
 		t.Helper()
@@ -838,6 +843,7 @@ func TestAvatarStateEquippedItemsFollowGearState(t *testing.T) {
 	}
 	ts := httptest.NewServer(New(eng, "", nil).Handler())
 	defer ts.Close()
+	enableHumanOverride(t, ts.URL)
 
 	for _, id := range []string{"medium-roast", "snowflake-beanie"} {
 		resp, err := http.Post(ts.URL+"/v1/gear/"+id, "application/json", bytes.NewReader([]byte(`{"equip":true}`)))
