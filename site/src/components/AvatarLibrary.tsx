@@ -9,28 +9,28 @@ export function AvatarLibrary() {
   const [previewId, setPreviewId] = useState("");
 
   return (
-    <div className="bakery-grid min-h-screen overflow-x-hidden text-cocoa">
-      <header className="border-b-[2.5px] border-cocoa bg-cream">
+    <div className="arcade-shell bakery-grid min-h-screen overflow-x-hidden text-cream">
+      <header className="arcade-nav is-scrolled">
         <div className="container mx-auto flex h-16 items-center justify-between gap-4 md:h-20">
-          <a href={homePath} className="font-display text-2xl font-bold">
-            LLM Cake
+          <a href={homePath} className="arcade-logo-word">
+            LLM CAKE
           </a>
           <nav className="flex items-center gap-4">
-            <a href={`${homePath}#shop`} className="font-display font-semibold hover:text-frosting">
-              Shop
+            <a href={`${homePath}#shop`} className="arcade-nav-link">
+              Wardrobe
             </a>
-            <a href={bakeryPath} className="toy-btn bg-frosting py-2 text-base text-white">
-              Enter Bakery
+            <a href={bakeryPath} className="toy-btn arcade-btn-gold py-2 text-base">
+              Get Started
             </a>
           </nav>
         </div>
       </header>
       <main className="container mx-auto py-12" data-testid="avatar-library">
-        <p className="mb-3 font-display text-sm font-semibold uppercase tracking-wide text-frosting">
+        <p className="arcade-kicker mb-3">
           Avatar library
         </p>
-        <h1 className="font-display text-3xl font-bold sm:text-4xl">Choose a portrait</h1>
-        <p className="mt-3 text-lg font-semibold text-cocoa/80">
+        <h1 className="arcade-section-title">Choose a portrait</h1>
+        <p className="mt-3 text-lg font-semibold text-lavender">
           {online ? `${avatarCharacters.length} vendored CC0 characters. Hover to preview, then click one to wear it.` : "The bakery API is not reachable."}
         </p>
         <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -44,7 +44,7 @@ export function AvatarLibrary() {
                 onMouseLeave={() => setPreviewId("")}
                 onFocus={() => setPreviewId(row.id)}
                 onBlur={() => setPreviewId("")}
-                className={`voxel-press flex w-full flex-col gap-2 overflow-hidden rounded-[14px] border-[2.5px] border-cocoa bg-white p-3 text-left shadow-toy-sm ${
+                className={`voxel-press flex w-full flex-col gap-2 overflow-hidden rounded-[10px] border-[2.5px] border-cocoa bg-white p-3 text-left shadow-toy-sm ${
                   row.id === avatarCharacter ? "outline outline-4 outline-arcade" : ""
                 }`}
               >

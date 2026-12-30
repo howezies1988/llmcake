@@ -18,15 +18,16 @@ export default {
     extend: {
       fontFamily: {
         display: [
+          '"Pixelify Sans"',
           "ui-rounded",
           '"SF Pro Rounded"',
-          '"Hiragino Maru Gothic ProN"',
-          "Quicksand",
           '"Trebuchet MS"',
           "system-ui",
           "sans-serif",
         ],
+        arcade: ['"Press Start 2P"', "ui-monospace", "monospace"],
         sans: [
+          '"Pixelify Sans"',
           '"SF Pro Text"',
           "system-ui",
           "-apple-system",
@@ -44,15 +45,16 @@ export default {
         ],
       },
       colors: {
-        cream: "#FFF7EA",
-        tile: "#F3E6D3",
-        frosting: "#FF4D8D",
-        arcade: "#2EC4FF",
-        candle: "#FFC82C",
-        cocoa: "#2A1B2E",
+        cream: "#F6EBD4",
+        tile: "#241833",
+        frosting: "#FF3DB5",
+        arcade: "#3CE0FF",
+        candle: "#FFD24A",
+        cocoa: "#12081C",
         mint: "#7ADFFF",
-        berry: "#FF4D8D",
-        crust: "#FFC82C",
+        berry: "#FF3DB5",
+        crust: "#FFD24A",
+        lavender: "#C9B6FF",
       },
       boxShadow: {
         toy: "4px 4px 0px #2A1B2E",

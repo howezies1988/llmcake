@@ -85,10 +85,11 @@ test('/app/ renders the avatar preview with no runtime errors and hover try-on w
   expect(errors).toEqual([])
 })
 
-test('/ renders the landing cake mascot with no runtime errors', async ({ page }) => {
+test('/ renders the landing pixel mascot with no runtime errors', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto(`${ctx.origin}/`)
-  await expectVisibleMascot(page, 'img[alt^="Bouncing voxel birthday cake mascot"]')
+  await expectVisibleMascot(page, 'img[alt^="Pixel rabbit mascot"]')
+  await expect(page.locator('img[alt^="Pixel cake slice"]').first()).toBeVisible()
   await expect(page.getByTestId('agent-avatar')).toBeVisible()
   await expect(page.getByTestId('agent-avatar')).toHaveAttribute('data-clip', 'idle')
   const siteOptions = await page.request.get(`${ctx.origin}/v1/avatar/options`)
@@ -96,7 +97,6 @@ test('/ renders the landing cake mascot with no runtime errors', async ({ page }
   await page.getByTestId('avatar-character').click()
   await expect(page.getByTestId('avatar-character-option')).toHaveCount(siteCatalog.characters.length)
   await page.keyboard.press('Escape')
-  await page.locator('[aria-label="Poke the cake mascot"]').first().click()
   await page.waitForLoadState('networkidle')
   expect(errors).toEqual([])
 })

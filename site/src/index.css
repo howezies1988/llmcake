@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("./assets/fonts/PressStart2P-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("./assets/fonts/PixelifySans.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -1752,5 +1768,466 @@ img, canvas { image-rendering: pixelated; }
   .stage-zoom-btn {
     width: auto;
     height: auto;
+  }
+}
+
+/* Retro-arcade homepage theme. Applied on the React site shell. */
+body.arcade-home {
+  background: #0b0614;
+  color: #f6ebd4;
+}
+
+body.arcade-home .text-cocoa,
+body.arcade-home .text-cocoa\/80,
+body.arcade-home .text-cocoa\/75,
+body.arcade-home .text-cocoa\/60 {
+  color: #f6ebd4;
+}
+
+body.arcade-home .bg-white,
+body.arcade-home .bg-cream,
+body.arcade-home .bg-tile {
+  background-color: #161022;
+  color: #f6ebd4;
+}
+
+body.arcade-home .border-cocoa {
+  border-color: #3ce0ff;
+}
+
+body.arcade-home .bakery-grid {
+  background-color: #0b0614;
+  background-image:
+    linear-gradient(rgba(60, 224, 255, 0.07) 0.0625rem, transparent 0.0625rem),
+    linear-gradient(90deg, rgba(255, 61, 181, 0.06) 0.0625rem, transparent 0.0625rem);
+  background-size: 1.5rem 1.5rem;
+}
+
+body.arcade-home .toy-card {
+  border: 0.125rem solid #3ce0ff;
+  border-radius: 0.5rem;
+  background: #161022;
+  color: #f6ebd4;
+  box-shadow:
+    0 0 0 0.125rem #12081c,
+    0.25rem 0.25rem 0 #ff3db5,
+    0 0 1.25rem rgba(60, 224, 255, 0.18);
+}
+
+body.arcade-home .toy-btn {
+  border: 0.125rem solid #f6ebd4;
+  border-radius: 0.35rem;
+  box-shadow: 0.25rem 0.25rem 0 #12081c, 0 0 0.9rem rgba(255, 210, 74, 0.25);
+  color: #12081c;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+body.arcade-home .toy-btn:hover,
+body.arcade-home .voxel-press:hover,
+body.arcade-home .toy-card.voxel-press:hover {
+  box-shadow: 0.375rem 0.375rem 0 #12081c, 0 0 1.1rem rgba(60, 224, 255, 0.45);
+}
+
+body.arcade-home .toy-btn:focus-visible,
+body.arcade-home .voxel-press:focus-visible,
+body.arcade-home a:focus-visible,
+body.arcade-home button:focus-visible {
+  outline: 0.1875rem solid #ffd24a;
+  outline-offset: 0.1875rem;
+}
+
+body.arcade-home .voxel-chip {
+  border-color: #c9b6ff;
+  background: #1d1230;
+  color: #f6ebd4;
+  box-shadow: 0.15rem 0.15rem 0 #3ce0ff;
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+}
+
+body.arcade-home .avatar-stage {
+  border-color: #3ce0ff;
+  background:
+    linear-gradient(rgba(60, 224, 255, 0.08) 0.0625rem, transparent 0.0625rem),
+    linear-gradient(90deg, rgba(255, 61, 181, 0.07) 0.0625rem, transparent 0.0625rem),
+    #12081c;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 80;
+  background: #ffd24a;
+  color: #12081c;
+  padding: 0.6rem 0.9rem;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.arcade-nav {
+  background: rgba(11, 6, 20, 0.72);
+  border-bottom: 0.125rem solid transparent;
+  backdrop-filter: blur(8px);
+}
+
+.arcade-nav.is-scrolled,
+.arcade-mobile-nav {
+  background: #0b0614;
+  border-bottom: 0.125rem solid #3ce0ff;
+  box-shadow: 0 0 1.2rem rgba(255, 61, 181, 0.25);
+}
+
+.arcade-logo-sprite {
+  width: auto;
+  height: 3rem;
+  image-rendering: pixelated;
+}
+
+.arcade-logo-word {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: clamp(0.72rem, 1.6vw, 0.95rem);
+  letter-spacing: 0.04em;
+  color: #f6ebd4;
+  text-shadow: 0 0 0.6rem rgba(60, 224, 255, 0.7);
+}
+
+.arcade-nav-link {
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f6ebd4;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.arcade-nav-link:hover {
+  color: #3ce0ff;
+  text-shadow: 0 0 0.6rem rgba(60, 224, 255, 0.8);
+}
+
+.arcade-menu-btn {
+  border: 0.125rem solid #3ce0ff;
+  background: #161022;
+  color: #f6ebd4;
+  border-radius: 0.35rem;
+}
+
+.arcade-kicker {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ff3db5;
+}
+
+.arcade-headline {
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: clamp(2.1rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: #f6ebd4;
+  text-shadow: 0 0 1.2rem rgba(255, 61, 181, 0.28);
+}
+
+.arcade-section-title {
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+  font-weight: 700;
+  color: #f6ebd4;
+}
+
+.arcade-btn-gold {
+  background: #ffd24a;
+  color: #12081c;
+}
+
+.arcade-btn-cyan {
+  background: #3ce0ff;
+  color: #12081c;
+}
+
+.arcade-banner {
+  max-width: 36rem;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 0.125rem solid #ff3db5;
+  border-radius: 0.5rem;
+  box-shadow:
+    0 0 0 0.125rem #12081c,
+    0.3rem 0.3rem 0 #3ce0ff,
+    0 0 1.6rem rgba(255, 61, 181, 0.28);
+  background: #fff7ea;
+}
+
+.arcade-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: auto;
+}
+
+.arcade-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-height: 22rem;
+  padding: 1.5rem 1rem 1.25rem;
+  border: 0.125rem solid #3ce0ff;
+  border-radius: 0.5rem;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255, 61, 181, 0.22), transparent 42%),
+    linear-gradient(#12081c, #0b0614);
+  box-shadow:
+    inset 0 0 2rem rgba(60, 224, 255, 0.12),
+    0.3rem 0.3rem 0 #ff3db5;
+  overflow: hidden;
+}
+
+.arcade-stage-glow {
+  position: absolute;
+  inset: auto 12% 18% 12%;
+  height: 4.5rem;
+  background: radial-gradient(ellipse at center, rgba(60, 224, 255, 0.45), transparent 70%);
+  filter: blur(6px);
+}
+
+.arcade-hero-rabbit {
+  position: relative;
+  z-index: 1;
+  width: auto;
+  height: min(16.5rem, 58vw);
+  image-rendering: pixelated;
+  animation: arcade-bob 3.4s steps(2) infinite;
+}
+
+.arcade-stage-floor {
+  width: min(16rem, 70%);
+  height: 0.7rem;
+  margin-top: -0.4rem;
+  background: repeating-linear-gradient(
+    90deg,
+    #3ce0ff 0 0.7rem,
+    #ff3db5 0.7rem 1.4rem,
+    #ffd24a 1.4rem 2.1rem
+  );
+  box-shadow: 0 0 1rem rgba(60, 224, 255, 0.55);
+}
+
+.arcade-stage-caption {
+  margin-top: 0.9rem;
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: #ffd24a;
+}
+
+.arcade-steps {
+  display: grid;
+  gap: 1rem;
+}
+
+.arcade-step-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 11rem;
+  overflow: hidden;
+  border: 0.125rem solid rgba(201, 182, 255, 0.45);
+  background: #10081a;
+}
+
+.arcade-step-art img {
+  max-height: 11rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.arcade-step-rabbit {
+  position: absolute;
+  right: 0.55rem;
+  bottom: 0.35rem;
+  width: auto !important;
+  height: 6.4rem !important;
+  max-height: 6.4rem !important;
+  image-rendering: pixelated;
+}
+
+.arcade-step-num {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: 0.85rem;
+  color: #ffd24a;
+}
+
+.arcade-step-magenta { border-color: #ff3db5; }
+.arcade-step-cyan { border-color: #3ce0ff; }
+.arcade-step-gold { border-color: #ffd24a; }
+
+.arcade-step-arrow {
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.arcade-step-arrow span {
+  width: 2.4rem;
+  height: 0.7rem;
+  background: #ffd24a;
+  clip-path: polygon(0 20%, 62% 20%, 62% 0, 100% 50%, 62% 100%, 62% 80%, 0 80%);
+  box-shadow: 0 0 0.7rem rgba(255, 210, 74, 0.7);
+}
+
+.arcade-cake-visual {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 1.1rem 0.8rem 1rem;
+  border: 0.125rem solid rgba(255, 210, 74, 0.55);
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255, 61, 181, 0.18), transparent 46%),
+    #10081a;
+}
+
+.arcade-cake-visual img {
+  width: min(13.5rem, 70vw);
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.arcade-cake-caption {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  color: #ffd24a;
+  text-align: center;
+}
+
+.arcade-rank-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.arcade-rank-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.7rem 0.8rem;
+  border: 0.125rem solid #3a2a55;
+  background: #10081a;
+}
+
+.arcade-rank-list li.is-reached {
+  border-color: #ffd24a;
+  box-shadow: 0 0 0.8rem rgba(255, 210, 74, 0.2);
+}
+
+.arcade-rank-index {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0.125rem solid #3ce0ff;
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: #3ce0ff;
+}
+
+.arcade-rank-list small {
+  display: block;
+  color: #c9b6ff;
+  font-weight: 600;
+}
+
+.arcade-rank-state {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: 0.55rem;
+  color: #c9b6ff;
+}
+
+.arcade-rank-list li.is-reached .arcade-rank-state {
+  color: #ffd24a;
+}
+
+.arcade-progress-bar {
+  height: 0.9rem;
+  border: 0.125rem solid #3ce0ff;
+  background: #10081a;
+}
+
+.arcade-progress-bar span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #ffd24a 0 0.55rem,
+    #ff3db5 0.55rem 1.1rem
+  );
+}
+
+.arcade-score-row {
+  display: grid;
+  gap: 0.35rem 0.8rem;
+  align-items: center;
+  padding: 0.8rem 0.9rem;
+  border: 0.125rem solid #3ce0ff;
+  background: #10081a;
+}
+
+.arcade-score-rank {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: #ff3db5;
+}
+
+.arcade-footer {
+  border-color: #3ce0ff;
+  background: #08040f;
+  color: #f6ebd4;
+}
+
+.arcade-footer-link {
+  border: 0.125rem solid #c9b6ff;
+  padding: 0.45rem 0.75rem;
+  font-family: "Pixelify Sans", sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.arcade-footer-link:hover {
+  border-color: #ff3db5;
+  color: #ffd24a;
+}
+
+@keyframes arcade-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.45rem); }
+}
+
+@media (min-width: 768px) {
+  .arcade-steps {
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: stretch;
+  }
+
+  .arcade-step-arrow {
+    display: flex;
+  }
+
+  .arcade-score-row {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-hero-rabbit {
+    animation: none;
   }
 }

@@ -41,11 +41,11 @@ export function ShopSection() {
       <div className="container mx-auto">
         <ScrollReveal>
           <div className="mx-auto mb-10 max-w-3xl text-center">
-            <p className="mb-3 font-display text-sm font-semibold uppercase tracking-wide text-frosting">
+            <p className="arcade-kicker mb-3">
               Agent Wardrobe &amp; Shop
             </p>
-            <h2 className="font-display text-3xl font-bold sm:text-4xl">Dress Up Your Agent</h2>
-            <p className="mt-3 text-lg font-semibold text-cocoa/80">
+            <h2 className="arcade-section-title">Dress Up Your Agent</h2>
+            <p className="mt-3 text-lg font-semibold text-lavender">
               Equip one item per category simultaneously — hat, a right-hand desk object, and a left-hand hobby.
             </p>
           </div>
@@ -58,7 +58,7 @@ export function ShopSection() {
               type="button"
               onClick={() => setCategory(tab.id)}
               className={cn(
-                "voxel-press rounded-[14px] border-[2.5px] border-cocoa px-4 py-2 font-display text-sm font-bold shadow-toy-sm",
+                "voxel-press rounded-[10px] border-[2.5px] border-cocoa px-4 py-2 font-display text-sm font-bold shadow-toy-sm",
                 category === tab.id ? "bg-frosting text-white" : "bg-white",
               )}
             >
@@ -207,7 +207,7 @@ export function ShopSection() {
                         <h3 className="font-display text-xl font-bold">{item.name}</h3>
                       </div>
                     </div>
-                    <p className="mt-1 text-sm font-semibold text-cocoa/75">{item.blurb}</p>
+                    <p className="mt-1 text-sm font-semibold text-lavender">{item.blurb}</p>
                   </div>
 
                   <div className="mt-4 flex items-center justify-between gap-2">
