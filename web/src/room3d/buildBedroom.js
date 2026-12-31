@@ -1,11 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-import { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js'
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js'
 import { PMREMGenerator } from 'three'
+import { VISUAL } from './visual.js'
 import { bedroomFits, modelForItem } from './catalogMap.js'
 import {
   createCharacterActor,
@@ -56,25 +52,7 @@ import {
   setTextureAnisotropy,
 } from './materials.js'
 
-export const VISUAL = {
-  exposure: 1.02,
-  envIntensity: 0.34,
-  fov: 32,
-  fovPortrait: 35,
-  fovClose: 30,
-  shadowMapDesktop: 2048,
-  shadowMapMobile: 1024,
-  shadowRadiusDesktop: 4.5,
-  shadowRadiusMobile: 3.5,
-  shadowBias: -0.00015,
-  shadowNormalBias: 0.035,
-  ssaoKernelRadius: 6,
-  ssaoMinDistance: 0.0015,
-  ssaoMaxDistance: 0.09,
-  dprCap: 2,
-  wanderSeed: 0x51f15e,
-  freezeTime: 0.8,
-}
+export { VISUAL }
 
 const ROOM = 7.2
 const WALL_H = 3.55
@@ -195,14 +173,13 @@ function fitKeyShadow(light) {
   camera.updateProjectionMatrix()
 }
 
-function addLights(scene) {
+function addLights(scene, mobile) {
   scene.add(new THREE.HemisphereLight(0xd7e6f4, 0x6a4638, 0.42))
   scene.add(new THREE.AmbientLight(0xffd8c0, 0.1))
 
   const sun = new THREE.DirectionalLight(0xffe0bc, 1.05)
   sun.position.set(4.5, 7.5, 5.2)
   sun.castShadow = true
-  const mobile = (globalThis.innerWidth || 1280) < 700
   const map = mobile ? VISUAL.shadowMapMobile : VISUAL.shadowMapDesktop
   sun.shadow.mapSize.set(map, map)
   sun.shadow.radius = mobile ? VISUAL.shadowRadiusMobile : VISUAL.shadowRadiusDesktop
@@ -404,19 +381,144 @@ export function placeOwnedItems(scene, items) {
   return placed
 }
 
-function cameraFor(view, aspect) {
+const VIEW_DIR = {
+  default: new THREE.Vector3(8.25, 5.95, 7.7).normalize(),
+  side: new THREE.Vector3(7.45, 4.15, 1.7).normalize(),
+}
+const CLOSE_FOCUS = new THREE.Vector3(0.2, 0.75, 1.4)
+
+function boxCorners(box) {
+  const corners = []
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) {
+        corners.push(new THREE.Vector3(x, y, z))
+      }
+    }
+  }
+  return corners
+}
+
+function belongsTo(node, root) {
+  let current = node
+  while (current) {
+    if (current === root) return true
+    current = current.parent
+  }
+  return false
+}
+
+function collectDioramaPoints(scene, actorRoot) {
+  const points = []
+  scene.updateMatrixWorld(true)
+  scene.traverse((node) => {
+    if (!node.isMesh) return
+    if (node.userData.contact || node.userData.cornerDarkening) return
+    if (actorRoot && belongsTo(node, actorRoot)) return
+    const box = new THREE.Box3().setFromObject(node)
+    if (!box.isEmpty()) points.push(...boxCorners(box))
+  })
+  return points
+}
+
+function centroid(points) {
+  const center = new THREE.Vector3()
+  if (!points.length) return center
+  for (const point of points) center.add(point)
+  return center.multiplyScalar(1 / points.length)
+}
+
+function fitDistance(fov, aspect, target, dir, right, up, points, margin) {
+  const halfV = THREE.MathUtils.degToRad(fov) * 0.5
+  const halfH = Math.atan(Math.tan(halfV) * aspect)
+  const usableV = Math.tan(halfV) * (1 - margin)
+  const usableH = Math.tan(halfH) * (1 - margin)
+  let dist = 4
+  for (const point of points) {
+    const offset = point.clone().sub(target)
+    const x = Math.abs(offset.dot(right))
+    const y = Math.abs(offset.dot(up))
+    const along = offset.dot(dir)
+    dist = Math.max(dist, along + x / usableH, along + y / usableV, along + 0.6)
+  }
+  return dist
+}
+
+function ndcBounds(camera, points) {
+  camera.updateMatrixWorld()
+  camera.matrixWorldInverse.copy(camera.matrixWorld).invert()
+  let minX = Infinity
+  let maxX = -Infinity
+  let minY = Infinity
+  let maxY = -Infinity
+  const projected = new THREE.Vector3()
+  for (const point of points) {
+    projected.copy(point).project(camera)
+    minX = Math.min(minX, projected.x)
+    maxX = Math.max(maxX, projected.x)
+    minY = Math.min(minY, projected.y)
+    maxY = Math.max(maxY, projected.y)
+  }
+  return { minX, maxX, minY, maxY }
+}
+
+function cameraFor(view, aspect, points) {
   const portrait = aspect < 1
   const fov = view === 'close' ? VISUAL.fovClose : (portrait ? VISUAL.fovPortrait : VISUAL.fov)
-  const camera = new THREE.PerspectiveCamera(fov, aspect, 0.1, 60)
+  const camera = new THREE.PerspectiveCamera(fov, aspect, 0.1, 80)
   if (view === 'close') {
+    const target = CLOSE_FOCUS.clone()
     camera.position.set(3.4, 2.6, 4.0)
-  } else if (view === 'side') {
-    camera.position.set(7.6, 5.0, 2.6)
-  } else {
-    camera.position.set(8.4, 6.8, 8.6)
+    camera.lookAt(target)
+    camera.userData.target = target
+    camera.userData.fitDistance = camera.position.distanceTo(target)
+    return camera
   }
-  camera.lookAt(0.15, 0.85, 0.9)
+  const use = points.length ? points : [new THREE.Vector3()]
+  const target = centroid(use)
+  const dir = (VIEW_DIR[view] || VIEW_DIR.default).clone()
+  camera.position.copy(target).add(dir)
+  camera.lookAt(target)
+  camera.updateMatrixWorld()
+  let right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize()
+  let up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize()
+  let dist = fitDistance(fov, aspect, target, dir, right, up, use, VISUAL.frameMargin)
+  camera.position.copy(target).addScaledVector(dir, dist)
+  camera.lookAt(target)
+
+  const want = 1 - 2 * VISUAL.frameMargin
+  const halfV = Math.tan(THREE.MathUtils.degToRad(fov) * 0.5)
+  const halfH = halfV * aspect
+  for (let i = 0; i < 4; i += 1) {
+    const bounds = ndcBounds(camera, use)
+    const cx = (bounds.minX + bounds.maxX) * 0.5
+    const cy = (bounds.minY + bounds.maxY) * 0.5
+    dist = camera.position.distanceTo(target)
+    camera.updateMatrixWorld()
+    right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize()
+    up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize()
+    const shift = right.multiplyScalar(cx * halfH * dist).add(up.multiplyScalar(cy * halfV * dist))
+    camera.position.add(shift)
+    target.add(shift)
+    camera.lookAt(target)
+    const fitted = ndcBounds(camera, use)
+    const extent = Math.max(Math.abs(fitted.minX), Math.abs(fitted.maxX), Math.abs(fitted.minY), Math.abs(fitted.maxY))
+    if (extent > 1e-4) {
+      dist = camera.position.distanceTo(target) * (extent / want)
+      camera.position.copy(target).addScaledVector(dir, dist)
+      camera.lookAt(target)
+    }
+  }
+
+  camera.userData.target = target
+  camera.userData.fitDistance = camera.position.distanceTo(target)
   return camera
+}
+
+function isMobileViewport(canvas) {
+  const inner = globalThis.innerWidth || 1280
+  const canvasWidth = canvas.clientWidth || inner
+  return Math.min(inner, canvasWidth) < VISUAL.mobileBreakpoint || inner < VISUAL.mobileBreakpoint
 }
 
 function disposeObject(root) {
@@ -432,11 +534,6 @@ function disposeObject(root) {
   })
 }
 
-function supportsMsaa(renderer) {
-  const gl = renderer.getContext()
-  return Boolean(gl && gl.getParameter && (renderer.capabilities.isWebGL2 || gl.SAMPLES))
-}
-
 export function createBedroomScene({ canvas, view = '', look = null, botId = '', freeze = false }) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -444,11 +541,13 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     alpha: false,
     preserveDrawingBuffer: true,
   })
-  const mobile = (canvas.clientWidth || globalThis.innerWidth || 1280) < 700
+  const mobile = isMobileViewport(canvas)
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, VISUAL.dprCap))
   renderer.shadowMap.enabled = true
   // Three r182 remaps PCFSoftShadowMap to PCFShadowMap. This PCF path uses shadow.radius.
   renderer.shadowMap.type = THREE.PCFShadowMap
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = VISUAL.exposure
@@ -465,7 +564,7 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
   addFloor(scene)
   addWalls(scene)
   if (mobile) addCornerDarkening(scene)
-  addLights(scene)
+  addLights(scene, mobile)
   const lights = starterRoom(scene)
   applyEnvIntensity(scene, VISUAL.envIntensity)
 
@@ -476,44 +575,47 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
   applyEnvIntensity(actor.root, VISUAL.envIntensity)
 
   let activeView = view
-  const camera = cameraFor(activeView, 1)
+  let fitPoints = collectDioramaPoints(scene, actor.root)
+  const camera = cameraFor(activeView, 1, fitPoints)
   const controls = new OrbitControls(camera, canvas)
   controls.enableDamping = true
   controls.dampingFactor = 0.08
   controls.enablePan = false
   controls.minDistance = 3.6
-  controls.maxDistance = 18
+  controls.maxDistance = 28
   controls.minPolarAngle = 0.72
   controls.maxPolarAngle = 1.18
   controls.minAzimuthAngle = -0.35
   controls.maxAzimuthAngle = 1.15
-  controls.target.set(0.15, 0.85, 0.9)
-  if (activeView === 'close') controls.target.set(0.2, 0.75, 1.4)
+  controls.target.copy(camera.userData.target)
   controls.update()
 
-  let composer = null
+  let composerApi = null
   let renderPath = 'direct-webgl'
-  if (!mobile) {
-    const size = renderer.getDrawingBufferSize(new THREE.Vector2())
-    const samples = supportsMsaa(renderer) ? 4 : 0
-    const target = new THREE.WebGLRenderTarget(Math.max(1, size.x), Math.max(1, size.y), {
-      type: THREE.HalfFloatType,
-      samples,
-    })
-    composer = new EffectComposer(renderer, target)
-    composer.addPass(new RenderPass(scene, camera))
-    const ssao = new SSAOPass(scene, camera, Math.max(1, Math.floor(size.x * 0.5)), Math.max(1, Math.floor(size.y * 0.5)), 8)
-    ssao.kernelRadius = VISUAL.ssaoKernelRadius
-    ssao.minDistance = VISUAL.ssaoMinDistance
-    ssao.maxDistance = VISUAL.ssaoMaxDistance
-    ssao.output = SSAOPass.OUTPUT.Default
-    composer.addPass(ssao)
-    composer.userData = { ssao }
-    if (!samples) composer.addPass(new SMAAPass())
-    composer.addPass(new OutputPass())
-    renderPath = samples ? 'composer-ssao-msaa4-output' : 'composer-ssao-smaa-output'
-  }
+  let disposed = false
   canvas.dataset.renderPath = renderPath
+  canvas.dataset.shadowsFrozen = '1'
+
+  function markShadowsDirty() {
+    renderer.shadowMap.needsUpdate = true
+  }
+
+  function applyFraming() {
+    const framed = cameraFor(activeView, camera.aspect, fitPoints)
+    camera.fov = framed.fov
+    camera.near = framed.near
+    camera.far = framed.far
+    camera.position.copy(framed.position)
+    camera.quaternion.copy(framed.quaternion)
+    camera.updateProjectionMatrix()
+    controls.target.copy(framed.userData.target)
+    controls.maxDistance = Math.max(28, framed.userData.fitDistance * 1.45)
+    controls.update()
+    if (scene.fog) {
+      scene.fog.near = framed.userData.fitDistance + 8
+      scene.fog.far = framed.userData.fitDistance + 22
+    }
+  }
 
   const clock = new THREE.Clock()
   let frame = 0
@@ -541,7 +643,7 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
   }
 
   function draw() {
-    if (composer) composer.render()
+    if (composerApi) composerApi.composer.render()
     else renderer.render(scene, camera)
   }
 
@@ -552,6 +654,7 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     actor = createCharacterActor(nextLook.character_id, nextLook.accessories, nextRng)
     scene.add(actor.root)
     applyEnvIntensity(actor.root, VISUAL.envIntensity)
+    fitPoints = collectDioramaPoints(scene, actor.root)
   }
 
   function seek(time) {
@@ -589,18 +692,14 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     const height = canvas.clientHeight || 1
     renderer.setSize(width, height, false)
     camera.aspect = width / height
-    const framed = cameraFor(activeView, camera.aspect)
-    camera.fov = framed.fov
-    camera.updateProjectionMatrix()
-    if (composer) {
-      composer.setPixelRatio(renderer.getPixelRatio())
-      composer.setSize(width, height)
-      const ssao = composer.passes.find((pass) => pass instanceof SSAOPass)
-      if (ssao) {
-        const buffer = renderer.getDrawingBufferSize(new THREE.Vector2())
-        ssao.setSize(Math.max(1, Math.floor(buffer.x * 0.5)), Math.max(1, Math.floor(buffer.y * 0.5)))
-      }
-    }
+    applyFraming()
+    if (composerApi) composerApi.resize(width, height)
+    markShadowsDirty()
+    if (paused) draw()
+  }
+
+  function onViewportChange() {
+    resize()
   }
 
   function tick() {
@@ -619,21 +718,37 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
 
   function setView(next) {
     activeView = next || ''
-    const framed = cameraFor(activeView, camera.aspect)
-    camera.fov = framed.fov
-    camera.position.copy(framed.position)
-    camera.updateProjectionMatrix()
-    controls.target.set(activeView === 'close' ? 0.2 : 0.15, activeView === 'close' ? 0.75 : 0.85, activeView === 'close' ? 1.4 : 0.9)
-    controls.update()
+    applyFraming()
+    if (paused) draw()
   }
 
-  resize()
-  if (freeze) seek(VISUAL.freezeTime)
-  else tick()
-  if (freeze) {
-    paused = true
-    draw()
-  }
+  const ready = (async () => {
+    if (!mobile) {
+      try {
+        const mod = await import('./desktopComposer.js')
+        if (disposed) return
+        composerApi = mod.createDesktopComposer({ renderer, scene, camera, visual: VISUAL })
+        renderPath = composerApi.renderPath
+        canvas.dataset.renderPath = renderPath
+      } catch {
+        composerApi = null
+        renderPath = 'direct-webgl'
+        canvas.dataset.renderPath = renderPath
+      }
+    }
+    if (disposed) return
+    resize()
+    if (freeze) {
+      seek(VISUAL.freezeTime)
+      paused = true
+      draw()
+    } else {
+      tick()
+    }
+  })()
+
+  globalThis.addEventListener('resize', onViewportChange)
+  globalThis.addEventListener('orientationchange', onViewportChange)
 
   return {
     scene,
@@ -641,10 +756,17 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     renderer,
     controls,
     resize,
-    renderPath,
+    ready,
+    get renderPath() {
+      return renderPath
+    },
     placeOwnedItems: (items) => {
       const placed = placeOwnedItems(scene, items)
       applyEnvIntensity(scene, VISUAL.envIntensity)
+      fitPoints = collectDioramaPoints(scene, actor.root)
+      applyFraming()
+      markShadowsDirty()
+      if (paused) draw()
       return placed
     },
     setLook(next) {
@@ -656,6 +778,8 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
       actor = replacement
       scene.add(actor.root)
       applyEnvIntensity(actor.root, VISUAL.envIntensity)
+      fitPoints = collectDioramaPoints(scene, actor.root)
+      markShadowsDirty()
       publishDebug()
       if (paused) draw()
     },
@@ -704,12 +828,15 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
       }
     },
     dispose() {
+      disposed = true
       running = false
       globalThis.cancelAnimationFrame(frame)
       canvas.removeEventListener('pointerdown', onPointerDown)
       canvas.removeEventListener('pointerup', onPointerUp)
+      globalThis.removeEventListener('resize', onViewportChange)
+      globalThis.removeEventListener('orientationchange', onViewportChange)
       controls.dispose()
-      if (composer) composer.dispose()
+      if (composerApi) composerApi.dispose()
       disposeObject(scene)
       env.dispose()
       disposeMaterialCaches()

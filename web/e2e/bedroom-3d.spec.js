@@ -87,3 +87,19 @@ test('frozen renderOnce frames match pixel for pixel', async ({ page }) => {
   expect(changed).toBeLessThan(first.length * 0.001)
   await expect(canvas).toHaveAttribute('data-paused', '1')
 })
+
+test('mobile viewport does not fetch the desktop AO chunk', async ({ page }) => {
+  test.setTimeout(60000)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const urls = []
+  page.on('request', (request) => {
+    urls.push(request.url())
+  })
+  await page.goto(`${ctx.origin}/app/#/room?fixture=1&freeze=1`)
+  const canvas = page.getByTestId('bedroom-3d-canvas')
+  await expect(canvas).toHaveAttribute('data-ready', '1', { timeout: 20000 })
+  await expect(canvas).toHaveAttribute('data-render-path', 'direct-webgl')
+  const fetched = urls.join('\n')
+  expect(fetched).not.toMatch(/desktopComposer/)
+  expect(fetched).not.toMatch(/SSAOPass|EffectComposer|OutputPass/)
+})

@@ -14,7 +14,9 @@ function mesh(geo, color, extras = {}) {
     envMapIntensity: extras.envMapIntensity ?? 0.32,
   })
   const item = new THREE.Mesh(geo, material)
-  item.castShadow = true
+  // Characters keep a blob contact shadow. Leaving them out of the key-light
+  // map lets that map stay frozen while they wander.
+  item.castShadow = false
   item.receiveShadow = true
   return item
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { VISUAL } from './visual.js'
 
 const textureCache = new Map()
 const materialCache = new Map()
@@ -55,11 +56,11 @@ function valueNoise(x, y, seed) {
   return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy
 }
 
-function fillNoise(ctx, size, alpha, seed) {
+function fillNoise(ctx, size, alpha, seed, freq = 0.18) {
   const image = ctx.getImageData(0, 0, size, size)
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
-      const n = (valueNoise(x * 0.18, y * 0.18, seed) - 0.5) * 255 * alpha
+      const n = (valueNoise(x * freq, y * freq, seed) - 0.5) * 255 * alpha
       const i = (y * size + x) * 4
       image.data[i] = Math.max(0, Math.min(255, image.data[i] + n))
       image.data[i + 1] = Math.max(0, Math.min(255, image.data[i + 1] + n))
@@ -184,19 +185,22 @@ export function plasterMaps(color = '#e7a090') {
     const ctx = colorCanvas.getContext('2d')
     ctx.fillStyle = color
     ctx.fillRect(0, 0, size, size)
-    fillNoise(ctx, size, 0.1, 29)
+    fillNoise(ctx, size, VISUAL.plasterContrast, 29, VISUAL.plasterFillFreq)
     const height = new Float32Array(size * size)
+    const freq = VISUAL.plasterNoiseFreq
     for (let y = 0; y < size; y += 1) {
       for (let x = 0; x < size; x += 1) {
-        height[y * size + x] = valueNoise(x * 0.35, y * 0.35, 29)
+        height[y * size + x] = valueNoise(x * freq, y * freq, 29)
       }
     }
-    const rough = grayCanvas(size, (x, y) => 0.86 + valueNoise(x * 0.2, y * 0.2, 31) * 0.1)
+    const rough = grayCanvas(size, (x, y) => (
+      VISUAL.plasterRoughMin + valueNoise(x * freq, y * freq, 31) * VISUAL.plasterRoughSpan
+    ))
     return {
-      map: canvasTexture(colorCanvas, { color: true, repeat: 3 }),
-      roughnessMap: canvasTexture(rough, { repeat: 3 }),
-      bumpMap: canvasTexture(grayCanvas(size, (x, y) => height[y * size + x]), { repeat: 3 }),
-      normalMap: canvasTexture(heightToNormal(height, size, 1.1), { repeat: 3 }),
+      map: canvasTexture(colorCanvas, { color: true, repeat: 2 }),
+      roughnessMap: canvasTexture(rough, { repeat: 2 }),
+      bumpMap: canvasTexture(grayCanvas(size, (x, y) => height[y * size + x]), { repeat: 2 }),
+      normalMap: canvasTexture(heightToNormal(height, size, 0.55), { repeat: 2 }),
     }
   })
 }
@@ -283,7 +287,7 @@ export function makeMaterial(color, extras = {}) {
   } else {
     const profile = {
       wood: { roughness: 0.62, metalness: 0.04, maps: woodMaps(color, { floor: Boolean(extras.floor) }) },
-      plaster: { roughness: 0.9, metalness: 0.0, maps: plasterMaps(color) },
+      plaster: { roughness: VISUAL.plasterRoughness, metalness: 0.0, maps: plasterMaps(color) },
       ceramic: { roughness: 0.34, metalness: 0.06 },
       metal: { roughness: 0.28, metalness: 0.78 },
       organic: { roughness: 0.7, metalness: 0.02 },
@@ -306,8 +310,8 @@ export function makeMaterial(color, extras = {}) {
     if (profile.maps) {
       applyMaps(material, profile.maps, {
         ...extras,
-        bumpScale: kind === 'plaster' ? 0.045 : 0.03,
-        normalScale: kind === 'plaster' ? 0.35 : 0.5,
+        bumpScale: kind === 'plaster' ? VISUAL.plasterBumpScale : 0.03,
+        normalScale: kind === 'plaster' ? VISUAL.plasterNormalScale : 0.5,
       })
     }
   }

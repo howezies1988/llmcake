@@ -78,15 +78,18 @@ async function mountScene() {
   disposeScene()
   if (!canvas.value || errorMsg.value) return
   const freeze = Boolean(globalThis.location && /(?:\?|&)freeze=1(?:&|$)/.test(globalThis.location.hash.split('?')[1] || ''))
-  room = createBedroomScene({
+  const nextRoom = createBedroomScene({
     canvas: canvas.value,
     view: cameraView.value,
     look: look.value,
     botId: lookKey.value,
     freeze,
   })
-  if (bot.value) room.placeOwnedItems(bot.value.owned_items)
-  if (freeze && room.renderOnce) room.renderOnce({ time: 0.8, paused: true, view: cameraView.value })
+  room = nextRoom
+  if (nextRoom.ready) await nextRoom.ready
+  if (room !== nextRoom || !canvas.value) return
+  if (bot.value) nextRoom.placeOwnedItems(bot.value.owned_items)
+  if (freeze && nextRoom.renderOnce) nextRoom.renderOnce({ time: 0.8, paused: true, view: cameraView.value })
   canvas.value.dataset.ready = '1'
   globalThis.__llmcakeRoom = room
   if (typeof globalThis.ResizeObserver === 'function') {
