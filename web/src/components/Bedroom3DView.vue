@@ -458,11 +458,20 @@ onBeforeUnmount(disposeScene)
 }
 
 .room3d-stage {
+  position: relative;
   min-height: 46dvh;
   border-radius: 1rem;
   overflow: hidden;
   background: #1a1224;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.room3d-stage::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(18, 10, 16, 0.38) 100%);
 }
 
 .room3d-canvas {

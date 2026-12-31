@@ -41,7 +41,9 @@ function setPicklePose(rig, anim, t) {
     rig.legR.rotation.x = -swing * 0.55
     rig.armL.rotation.x = -swing * 0.45
     rig.armR.rotation.x = swing * 0.45
-    rig.body.position.y = Math.abs(swing) * 0.03
+    rig.body.position.y = Math.abs(swing) * 0.035
+    rig.body.scale.set(1 + Math.abs(swing) * 0.03, 1 - Math.abs(swing) * 0.04, 1 + Math.abs(swing) * 0.03)
+    rig.head.rotation.z = swing * 0.06
     rig.armR.rotation.z = 0
   } else if (anim === 'wave') {
     rig.legL.rotation.x = 0
@@ -50,6 +52,8 @@ function setPicklePose(rig, anim, t) {
     rig.armR.rotation.z = -2.2
     rig.armR.rotation.x = Math.sin(t * 10) * 0.35
     rig.body.position.y = Math.sin(t * 3) * 0.015
+    rig.body.scale.set(1, 1, 1)
+    rig.head.rotation.z = 0
   } else {
     rig.legL.rotation.x = 0
     rig.legR.rotation.x = 0
@@ -57,6 +61,8 @@ function setPicklePose(rig, anim, t) {
     rig.armR.rotation.x = -Math.sin(t * 2) * 0.08
     rig.armR.rotation.z = 0
     rig.body.position.y = Math.sin(t * 2.2) * 0.02
+    rig.body.scale.set(1, 1, 1)
+    rig.head.rotation.z = Math.sin(t * 1.6) * 0.04
   }
 }
 
@@ -67,13 +73,16 @@ function setAlienPose(rig, anim, t, root) {
   if (anim === 'celebrate') {
     root.rotation.y += 0.08
     rig.body.position.y = hover + Math.abs(Math.sin(t * 8)) * 0.08
+    rig.body.scale.set(1.04, 0.94, 1.04)
     rig.glow.material.emissiveIntensity = 0.9 + Math.sin(t * 10) * 0.3
     rig.torso.material.emissiveIntensity = 0.7
   } else if (anim === 'glide') {
+    rig.body.scale.set(1, 1, 1)
     rig.body.rotation.y = Math.sin(t * 1.4) * 0.15
     rig.glow.material.emissiveIntensity = 0.5 + Math.sin(t * 3) * 0.15
     rig.torso.material.emissiveIntensity = 0.4
   } else {
+    rig.body.scale.set(1, 1, 1)
     rig.body.rotation.y += 0.01
     rig.glow.material.emissiveIntensity = 0.45 + Math.sin(t * 2.5) * 0.2
     rig.torso.material.emissiveIntensity = 0.35 + Math.sin(t * 2.5) * 0.1

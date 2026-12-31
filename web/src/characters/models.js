@@ -1,11 +1,12 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { contactShadow } from '../room3d/materials.js'
 
 function mesh(geo, color, extras = {}) {
   const material = new THREE.MeshStandardMaterial({
     color,
-    roughness: extras.roughness ?? 0.62,
-    metalness: extras.metalness ?? 0.05,
+    roughness: extras.roughness ?? 0.68,
+    metalness: extras.metalness ?? 0.04,
     emissive: extras.emissive ?? 0x000000,
     emissiveIntensity: extras.emissiveIntensity ?? 0,
     transparent: Boolean(extras.transparent),
@@ -30,13 +31,7 @@ function cyl(rt, rb, h, color) {
 }
 
 function shadowBlob(radius = 0.28) {
-  const blob = new THREE.Mesh(
-    new THREE.CircleGeometry(radius, 18),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.24 }),
-  )
-  blob.rotation.x = -Math.PI / 2
-  blob.position.y = 0.025
-  return blob
+  return contactShadow(radius, 0.28)
 }
 
 export function makePickle() {
@@ -131,9 +126,7 @@ export function makeAlien() {
   glow.position.y = 0.3
   glow.castShadow = false
   body.add(torso, belly, eyeWhiteL, eyeWhiteR, pupilL, pupilR, glow)
-  const blob = shadowBlob(0.22)
-  blob.material.opacity = 0.16
-  root.add(blob, body)
+  root.add(shadowBlob(0.22), body)
   root.userData.rig = { body, glow, torso }
   return root
 }
@@ -141,10 +134,10 @@ export function makeAlien() {
 export function makeBaseballCap() {
   const g = new THREE.Group()
   g.name = 'baseball_cap'
-  const crown = ball(0.2, '#d64545')
+  const crown = ball(0.2, '#d64545', { roughness: 0.78 })
   crown.scale.set(1, 0.7, 1)
   crown.position.y = 0.06
-  const brim = cyl(0.24, 0.24, 0.03, '#b83333')
+  const brim = mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 14), '#b83333', { roughness: 0.8 })
   brim.position.set(0, 0.01, 0.08)
   brim.scale.set(1, 1, 1.15)
   const button = ball(0.025, '#f2d36b')
@@ -156,7 +149,11 @@ export function makeBaseballCap() {
 export function makeSunglasses() {
   const g = new THREE.Group()
   g.name = 'sunglasses'
-  const lensL = box(0.12, 0.07, 0.03, '#1b1b22', 0.02)
+  const lensL = mesh(
+    new RoundedBoxGeometry(0.12, 0.07, 0.03, 3, 0.02),
+    '#1b1b22',
+    { roughness: 0.18, metalness: 0.42 },
+  )
   lensL.position.x = -0.08
   const lensR = lensL.clone()
   lensR.position.x = 0.08

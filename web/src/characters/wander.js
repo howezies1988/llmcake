@@ -11,7 +11,7 @@ export const FURNITURE_BOXES = [
   { minX: -2.7, maxX: -1.55, minZ: 0.7, maxZ: 2.45 }, // desk
   { minX: -1.6, maxX: -0.9, minZ: 1.2, maxZ: 1.95 }, // chair
   { minX: 1.75, maxX: 3.3, minZ: -2.75, maxZ: -1.95 }, // dresser
-  { minX: 2.25, maxX: 3.25, minZ: -0.4, maxZ: 0.75 }, // cabinet
+  { minX: 2.55, maxX: 3.4, minZ: -0.85, maxZ: 0.2 }, // cabinet
   { minX: 2.2, maxX: 2.95, minZ: 2.05, maxZ: 2.7 },
   { minX: -2.95, maxX: -2.15, minZ: 2.1, maxZ: 2.8 },
 ]

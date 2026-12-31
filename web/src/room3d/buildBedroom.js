@@ -38,10 +38,12 @@ import {
   makeWardrobe,
   makeWateringCan,
   makeWindow,
-  mat,
+  plaster,
   roundedBox,
   shadow,
+  wood,
 } from './furniture.js'
+import { makeMaterial } from './materials.js'
 
 const ROOM = 7.2
 const WALL_H = 3.55
@@ -49,13 +51,13 @@ const WALL_H = 3.55
 function addFloor(scene) {
   const floor = shadow(new THREE.Mesh(
     new THREE.BoxGeometry(ROOM + 0.35, 0.18, ROOM + 0.35),
-    mat('#c4845a', { roughness: 0.86 }),
+    wood('#c4845a'),
   ))
   floor.position.y = -0.09
   floor.receiveShadow = true
   scene.add(floor)
 
-  const plankMat = mat('#b56f48', { roughness: 0.9 })
+  const plankMat = wood('#b56f48')
   for (let i = 0; i < 12; i += 1) {
     const plank = shadow(new THREE.Mesh(new THREE.BoxGeometry(ROOM, 0.02, 0.52), plankMat))
     plank.position.set(0, 0.01, -ROOM / 2 + 0.35 + i * 0.58)
@@ -63,14 +65,14 @@ function addFloor(scene) {
     scene.add(plank)
   }
 
-  const base = roundedBox(ROOM + 0.55, 0.22, ROOM + 0.55, 0.08, mat('#8d5a3c'))
+  const base = roundedBox(ROOM + 0.55, 0.22, ROOM + 0.55, 0.08, wood('#8d5a3c'))
   base.position.y = -0.22
   scene.add(base)
 }
 
 function addWalls(scene) {
-  const wall = mat('#e7a090', { roughness: 0.84 })
-  const trim = mat('#f0d2c4')
+  const wall = plaster('#e7a090')
+  const trim = wood('#f0d2c4')
   const back = roundedBox(ROOM, WALL_H, 0.16, 0.04, wall)
   back.position.set(0, WALL_H / 2, -ROOM / 2)
   const left = roundedBox(0.16, WALL_H, ROOM, 0.04, wall)
@@ -83,7 +85,7 @@ function addWalls(scene) {
   leftTrim.position.set(-ROOM / 2 + 0.02, 0.08, 0)
   scene.add(backTrim, leftTrim)
 
-  const roofMat = mat('#eef3f8', { roughness: 0.95 })
+  const roofMat = makeMaterial('#eef3f8', { kind: 'snow' })
   const roofBack = roundedBox(ROOM + 0.9, 0.42, 1.45, 0.16, roofMat)
   roofBack.position.set(0, WALL_H + 0.22, -ROOM / 2 + 0.18)
   roofBack.rotation.x = -0.32
@@ -94,11 +96,16 @@ function addWalls(scene) {
 }
 
 function addLights(scene) {
-  scene.add(new THREE.HemisphereLight(0xffe2cc, 0x6a4638, 0.85))
-  const sun = new THREE.DirectionalLight(0xffe6c8, 1.15)
+  scene.add(new THREE.HemisphereLight(0xffe6d2, 0x6a4638, 0.78))
+  scene.add(new THREE.AmbientLight(0xffd8c0, 0.16))
+  const sun = new THREE.DirectionalLight(0xffe0bc, 1.12)
   sun.position.set(4.5, 7.5, 5.2)
   sun.castShadow = true
-  sun.shadow.mapSize.set(1024, 1024)
+  const mobile = (globalThis.innerWidth || 1280) < 700
+  const map = mobile ? 512 : 1024
+  sun.shadow.mapSize.set(map, map)
+  sun.shadow.radius = 3
+  sun.shadow.bias = -0.0008
   sun.shadow.camera.near = 1
   sun.shadow.camera.far = 24
   sun.shadow.camera.left = -8
@@ -107,13 +114,15 @@ function addLights(scene) {
   sun.shadow.camera.bottom = -8
   scene.add(sun)
 
-  const lampA = new THREE.PointLight(0xffc98a, 1.4, 6, 2)
+  const lampA = new THREE.PointLight(0xffc98a, 1.15, 5.5, 2)
   lampA.position.set(1.55, 1.35, -1.55)
-  const lampB = new THREE.PointLight(0xffc98a, 1.2, 6, 2)
+  const lampB = new THREE.PointLight(0xffc98a, 1.05, 5.5, 2)
   lampB.position.set(-1.55, 1.35, -1.55)
-  const windowGlow = new THREE.PointLight(0xb9dcff, 0.7, 7, 2)
+  const windowGlow = new THREE.PointLight(0xc5ddf2, 0.28, 5, 2)
   windowGlow.position.set(1.7, 2.1, -3.1)
-  scene.add(lampA, lampB, windowGlow)
+  const stringGlow = new THREE.PointLight(0xffd7a0, 0.55, 5, 2)
+  stringGlow.position.set(0.1, 2.95, -3.15)
+  scene.add(lampA, lampB, windowGlow, stringGlow)
 }
 
 function place(scene, object, x, y, z, rotY = 0) {
@@ -135,7 +144,7 @@ function starterRoom(scene) {
   place(scene, makeWardrobe(), -2.85, 0, -1.7, Math.PI / 2)
   place(scene, makeBookshelf(), -2.85, 0, 0.55, Math.PI / 2)
   place(scene, makeDresser(), 2.55, 0, -2.35)
-  place(scene, makeCabinet(), 2.7, 0, 0.15, -Math.PI / 2)
+  place(scene, makeCabinet(), 3.05, 0, -0.35, -Math.PI / 2)
   place(scene, makePlant(), 2.55, 0, 2.35)
   place(scene, makePlant(true), -2.55, 0, 2.45)
   const window = makeWindow()
@@ -273,7 +282,8 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '' 
     alpha: false,
     preserveDrawingBuffer: true,
   })
-  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2))
+  const mobile = (canvas.clientWidth || globalThis.innerWidth || 1280) < 700
+  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, mobile ? 1.5 : 2))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   renderer.outputColorSpace = THREE.SRGBColorSpace
