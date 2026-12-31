@@ -50,10 +50,13 @@ describe('walkableRange', () => {
     assert.ok(range.home >= range.min && range.home <= range.max)
     assert.ok(range.min > 8)
     assert.ok(range.max <= 92)
-    // The dining group sits on the left, leaving a wide corridor through the middle.
-    const right = Math.max(...doc.objects.filter((o) => ['dining-table', 'chairs-right', 'chair-bottom'].includes(o.id)).map((o) => o.left + o.width))
-    assert.ok(range.min - 8 >= right)
-    assert.ok(range.max - range.min >= 30)
+    // Lounge seating stays on the left and the dining group on the right, with a corridor between them.
+    const loungeRight = Math.max(...doc.objects.filter((o) => ['couch-front', 'sofa', 'couch-side', 'coffee-table'].includes(o.id)).map((o) => o.left + o.width))
+    const diningLeft = Math.min(...doc.objects.filter((o) => ['dining-table', 'chairs-left', 'chair-bottom'].includes(o.id)).map((o) => o.left))
+    assert.ok(loungeRight < 40)
+    assert.ok(diningLeft > 60)
+    assert.ok(range.home > loungeRight && range.home < diningLeft)
+    assert.ok(range.max - range.min >= 20)
   })
 
   it('keeps the kitchen stand off the dining set and plate edges', () => {

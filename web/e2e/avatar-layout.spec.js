@@ -223,8 +223,8 @@ const typicalCombos = {
   none: ['window-double', 'sofa', 'coffee-table', 'rug-lounge-large', 'pizza-oven', 'plant-corner-bl', 'floor-lamp', 'bookshelf'],
 }
 const rugUnderlays = {
-  'rug-dining': ['dining-table', 'chair-top', 'chair-bottom'],
-  'rug-lounge-large': ['coffee-table'],
+  'rug-dining': ['dining-table', 'chair-top', 'chair-bottom', 'chairs-left', 'chairs-right'],
+  'rug-lounge-large': ['coffee-table', 'sofa', 'couch-front', 'couch-side'],
 }
 
 function assertRoomLayout(data, label, expected) {

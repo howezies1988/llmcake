@@ -75,13 +75,13 @@ func TestStagesEmbedded(t *testing.T) {
 		}
 		if row.ID == "couch-front" {
 			slot, ok := row.Slots["living_room"]
-			if !ok || slot.Anchor != "bottom" || slot.BottomY != 71.5 || slot.Left != 88.08 {
+			if !ok || slot.Anchor != "bottom" || slot.BottomY != 84.4 || slot.Left != 11.8 {
 				t.Fatalf("living room couch-front slot %+v", row.Slots)
 			}
 		}
 		if row.ID == "bookshelf" {
 			slot, ok := row.Slots["living_room"]
-			if !ok || slot.Anchor != "bottom" || slot.BottomY != 49.5 || slot.Left != 42.83 {
+			if !ok || slot.Anchor != "bottom" || slot.BottomY != 49.5 || slot.Left != 26.8 {
 				t.Fatalf("living room bookshelf slot %+v", row.Slots)
 			}
 		}
@@ -119,7 +119,7 @@ func TestStagesEmbedded(t *testing.T) {
 	if !ok || kitchen.Datums.FloorY != 0.395 || kitchen.Avatar.Left != 70 || kitchen.Avatar.BottomY != 80 {
 		t.Fatalf("kitchen layout %+v", kitchen)
 	}
-	if len(layout.Lights) != 2 || layout.Lights[0].ID != "fireplace" || layout.Lights[0].Kind != "hearth" || layout.Lights[0].X != 15.75 {
+	if len(layout.Lights) != 2 || layout.Lights[0].ID != "fireplace" || layout.Lights[0].Kind != "hearth" || layout.Lights[0].X != 14.16 {
 		t.Fatalf("living room lights %+v", layout.Lights)
 	}
 	if len(kitchen.Lights) != 1 || kitchen.Lights[0].ID != "stove-oven" || kitchen.Lights[0].Kind != "hearth" {
