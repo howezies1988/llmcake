@@ -18,7 +18,9 @@ import {
   avatarActor, avatarUpdateEvent, avatarCreateEvent,
 } from './botWrites.js';
 import { isKnownAvatar, avatarLabel } from './avatars.js';
-import { selectCatalogPreview } from './catalogPreview.js';
+import { selectCatalogPreview, furnitureRoomsFor } from './catalogPreview.js';
+import { actionableUnplaced, pickReceiptGoal } from '../../shared/receiptAdvice.js';
+import combosDoc from '../../data/combos.json' with { type: 'json' };
 import {
   clampLimit,
   clientIp,
@@ -234,10 +236,11 @@ function buildDecisionPrompt(state, catalogPreview) {
     permittedActions = ['hold'];
   }
 
+  const readyToPlace = actionableUnplaced(state.unplaced_items, state.placed_items);
   let redecorateHint = null;
-  if (!isHumanOverride && !isRoomLocked && state.unplaced_items.length > 0) {
-    const names = state.unplaced_items.slice(0, 4).map((i) => i.item_id).join(', ');
-    redecorateHint = `redecorate_hint: You have ${state.unplaced_items.length} owned-but-unplaced item(s) (${names}) that fit the ${cfg.theme} / ${cfg.season} vibe.`;
+  if (!isHumanOverride && !isRoomLocked && readyToPlace.length > 0) {
+    const names = readyToPlace.slice(0, 4).map((i) => i.item_id).join(', ');
+    redecorateHint = `redecorate_hint: You have ${readyToPlace.length} owned item(s) ready to place (${names}).`;
   }
 
   let modeNotice = '';
@@ -252,8 +255,8 @@ function buildDecisionPrompt(state, catalogPreview) {
   const affordableSummary = affordable.length > 0
     ? affordable.slice(0, 8).map((i) => `${i.item_id} (${i.price} slices)`).join(', ')
     : 'none right now';
-  const unplacedSummary = state.unplaced_items.length > 0
-    ? state.unplaced_items.slice(0, 8).map((i) => i.item_id).join(', ')
+  const unplacedSummary = readyToPlace.length > 0
+    ? readyToPlace.slice(0, 8).map((i) => i.item_id).join(', ')
     : 'none';
 
   const template = cfg.decision_prompt_template || [
@@ -266,6 +269,7 @@ function buildDecisionPrompt(state, catalogPreview) {
     '{{redecorate_hint}}',
     '{{mode_notice}}',
     'Recommendations do not execute transactions; use a separate authorized API call to buy or redecorate.',
+    '{{goal_notice}}',
   ].join(' ');
 
   const replacements = {
@@ -285,6 +289,7 @@ function buildDecisionPrompt(state, catalogPreview) {
     '{{unplaced_items}}': isHumanOverride || isRoomLocked ? '(suppressed)' : unplacedSummary,
     '{{redecorate_hint}}': redecorateHint || '',
     '{{mode_notice}}': modeNotice,
+    '{{goal_notice}}': state.goal_notice || '',
   };
 
   let prompt = template;
@@ -292,6 +297,9 @@ function buildDecisionPrompt(state, catalogPreview) {
     prompt = prompt.split(k).join(v);
   }
   prompt = prompt.replace(/\s+/g, ' ').trim();
+  if (state.goal_notice && !prompt.includes(state.goal_notice)) {
+    prompt = (prompt + ' ' + state.goal_notice).replace(/\s+/g, ' ').trim();
+  }
 
   return { prompt, redecorateHint, permittedActions };
 }
@@ -314,7 +322,36 @@ async function loadCatalogPreview(db, state, limit = 12) {
     featured: Boolean(r.featured),
     active: r.active !== 0,
   }));
-  return selectCatalogPreview(rows, state, limit);
+  return { preview: selectCatalogPreview(rows, state, limit), rows };
+}
+
+function catalogRowsForGoal(rows) {
+  return (rows || []).map((row) => ({
+    ...row,
+    rooms: row.category === 'furniture' ? furnitureRoomsFor(row.item_id) : row.rooms,
+  }));
+}
+
+function goalNoticeForState(state, catalogRows) {
+  const rooms = [];
+  if (state.avatar_config && state.avatar_config.stage) rooms.push(state.avatar_config.stage);
+  for (const row of state.owned_items || []) {
+    if (row && row.category === 'rooms') rooms.push(row.item_id);
+  }
+  const goal = pickReceiptGoal({
+    balance: state.balance,
+    rank: state.rank,
+    catalog: catalogRowsForGoal(catalogRows),
+    ownedIds: (state.owned_items || []).map((row) => row.item_id),
+    rooms,
+    theme: (state.config && (state.config.season || state.config.theme)) || '',
+    combos: Array.isArray(combosDoc.combos) ? combosDoc.combos : [],
+  });
+  if (!goal || !goal.text) return { goal: null, notice: '' };
+  return {
+    goal,
+    notice: `Goal: ${goal.text} Prefer buying something new or saving for this goal. Leave already owned swapped-out items in the collection.`,
+  };
 }
 
 function decodeBase64UrlJson(raw) {
@@ -777,7 +814,10 @@ export async function handleApiClaim(request, env, origin, checkIpLimit) {
   // Helper to build the spec-compliant claim response.
   const buildClaimResponse = async (existingClaim, isDuplicate) => {
     const state = await loadBotFullState(env.DB, botId);
-    const catalogPreview = await loadCatalogPreview(env.DB, state, 12);
+    const loaded = await loadCatalogPreview(env.DB, state, 12);
+    const catalogPreview = loaded.preview;
+    const { notice } = goalNoticeForState(state, loaded.rows);
+    state.goal_notice = notice;
     const { prompt, redecorateHint } = buildDecisionPrompt(state, catalogPreview);
     return jsonResponse({
       ok: true,

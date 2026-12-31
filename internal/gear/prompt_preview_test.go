@@ -23,4 +23,7 @@ func TestDecisionPromptSkipsFurnitureOutsideOwnedRooms(t *testing.T) {
 	if strings.Contains(kitchen, "Sofa") || strings.Contains(kitchen, "Bed") {
 		t.Fatalf("kitchen prompt suggested furniture from another room: %q", kitchen)
 	}
+	if !strings.Contains(kitchen, "Goal:") {
+		t.Fatalf("kitchen prompt missing a savings goal: %q", kitchen)
+	}
 }

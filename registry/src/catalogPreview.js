@@ -3,6 +3,8 @@
 // affordable, and allowed by Baker Rank. Furniture is limited to the bot's
 // current room and any rooms it already owns, using the stage manifest.
 import stagesManifest from '../../data/stages/manifest.json' with { type: 'json' };
+import { closestComboGoal, steerPreviewTowardCombo } from '../../shared/receiptAdvice.js';
+import combosDoc from '../../data/combos.json' with { type: 'json' };
 
 const FURNITURE_ROOMS = new Map();
 for (const row of stagesManifest.furniture || []) {
@@ -67,11 +69,11 @@ export function selectCatalogPreview(rows, state = {}, limit = 12) {
   if (state.ownedIds instanceof Set) {
     for (const id of state.ownedIds) ownedIds.add(id);
   }
-  const rooms = botAvailableRooms(state);
+  const availableRooms = botAvailableRooms(state);
   const eligible = [];
   for (const row of rows || []) {
     if (!isPurchasablePreviewItem(row, { ownedIds, balance: state.balance, rank: state.rank })) continue;
-    if (!itemFitsAvailableRooms(row, rooms)) continue;
+    if (!itemFitsAvailableRooms(row, availableRooms)) continue;
     eligible.push(row);
   }
   eligible.sort((a, b) => {
@@ -82,5 +84,20 @@ export function selectCatalogPreview(rows, state = {}, limit = 12) {
     return String(a.item_id || a.id).localeCompare(String(b.item_id || b.id));
   });
   const cap = Math.max(0, Math.floor(Number(limit) || 0));
-  return eligible.slice(0, cap);
+  const seed = state.preview_seed || state.claim_id || state.total_earned || state.bot_id || '0';
+  const roomList = [...availableRooms];
+  const combo = closestComboGoal({
+    rank: state.rank,
+    catalog: (rows || []).map((row) => ({
+      ...row,
+      id: row.item_id || row.id,
+      rooms: row.category === 'furniture' ? furnitureRoomsFor(row.item_id || row.id) : row.rooms,
+    })),
+    ownedIds: [...ownedIds],
+    rooms: roomList,
+    theme: state.theme || (state.config && (state.config.season || state.config.theme)) || '',
+    combos: Array.isArray(combosDoc.combos) ? combosDoc.combos : [],
+  });
+  const missingIds = combo ? combo.missing.map((row) => row.item_id || row.id) : [];
+  return steerPreviewTowardCombo(eligible, missingIds, seed, cap);
 }

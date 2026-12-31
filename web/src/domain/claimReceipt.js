@@ -16,6 +16,8 @@ import {
   normalizeMode,
 } from './controlMode.js'
 import { seasonTheme } from './redecorate.js'
+import { actionableUnplaced, pickReceiptGoal, steerPreviewTowardCombo } from '../../../shared/receiptAdvice.js'
+import combosDoc from '../../../data/combos.json' with { type: 'json' }
 
 export const RECEIPT_VERSION = 1
 export const RECEIPT_SCHEMA_VERSION = 2
@@ -122,19 +124,38 @@ export function buildClaimReceipt(state = {}, claimResult = {}) {
   const currency = String(state.currency || RECEIPT_CURRENCY)
   const stateVersion = Math.max(1, Math.floor(Number(state.stateVersion || gear.stateVersion) || RECEIPT_STATE_VERSION))
 
-  // Actual owned-but-unplaced inventory only, never the entire catalog.
-  const unplaced = Array.isArray(gear.unplacedIds) ? [...gear.unplacedIds] : items
-    .filter((it) => it && (it.lifecycle_state === ITEM_STATE_UNPLACED || (Boolean(it.owned) && !it.equipped)))
-    .map((it) => String(it.id))
+  // Owned-but-unplaced inventory, minus wearables swapped out of a filled slot.
+  const placedItems = items.filter((it) => it && it.owned && it.equipped)
+  const ownedItems = items.filter((it) => it && it.owned)
+  const rawUnplaced = Array.isArray(gear.unplacedIds)
+    ? gear.unplacedIds.map((id) => items.find((it) => it && String(it.id) === String(id)) || { id })
+    : items.filter((it) => it && (it.lifecycle_state === ITEM_STATE_UNPLACED || (Boolean(it.owned) && !it.equipped)))
+  const unplaced = actionableUnplaced(
+    rawUnplaced.map((it) => ({ ...it, item_id: it.item_id || it.id })),
+    placedItems.map((it) => ({ ...it, item_id: it.item_id || it.id })),
+  ).map((it) => String(it.item_id || it.id))
 
   // Compact informational preview: unowned store items the bot can buy now.
   // Furniture is limited to the current room and rooms the bot already owns.
   const availableRooms = receiptAvailableRooms(gear, items)
-  const preview = items
-    .filter((it) => receiptPreviewItemAvailable(it, { wallet, rank, availableRooms }))
-    .sort((a, b) => Number(a.price) - Number(b.price))
-    .slice(0, CATALOG_PREVIEW_LIMIT)
-    .map((it) => ({ id: String(it.id), name: shortName(it.name || it.id), price: Number(it.price) }))
+  const previewSeed = String(claimResult.claimId || claim.claim_id || claim.id || wallet)
+  const goal = pickReceiptGoal({
+    balance: wallet,
+    rank,
+    catalog: items,
+    ownedIds: ownedItems.map((it) => String(it.id)),
+    rooms: [...availableRooms],
+    theme: seasonTheme(now),
+    combos: Array.isArray(combosDoc.combos) ? combosDoc.combos : [],
+  })
+  const preview = steerPreviewTowardCombo(
+    items
+      .filter((it) => receiptPreviewItemAvailable(it, { wallet, rank, availableRooms }))
+      .sort((a, b) => Number(a.price) - Number(b.price)),
+    goal && goal.missing_ids,
+    previewSeed,
+    CATALOG_PREVIEW_LIMIT,
+  ).map((it) => ({ id: String(it.id), name: shortName(it.name || it.id), price: Number(it.price) }))
 
   const claimId = String(claimResult.claimId || claim.claim_id || claim.id || '').trim()
   const receiptId = String(claimResult.receiptId || createReceiptId()).trim()
@@ -158,6 +179,7 @@ export function buildClaimReceipt(state = {}, claimResult = {}) {
   payload.room_locked = roomLocked
   payload.unplaced_items = unplaced.slice(0, UNPLACED_LIMIT)
   payload.catalog_preview = preview
+  if (goal && goal.text) payload.goal = goal.text
   // First slice, or avatar never chosen: in Agent-Led mode the bot picks its avatar first.
   const avatarChosen = Boolean(gear.avatarChosen)
   const chooseAvatarFirst = !avatarChosen && !agentLocked
@@ -186,6 +208,7 @@ export function buildClaimReceipt(state = {}, claimResult = {}) {
       : ' Room locked: agent redecorating is locked.'
   } else {
     line += ' Paste this back to your agent to decide.'
+    if (goal && goal.text) line += ' Goal: ' + goal.text
   }
 
   const json = JSON.stringify(payload)
@@ -308,6 +331,9 @@ export function validateClaimReceipt(obj) {
   }
   if (obj.theme !== undefined && (typeof obj.theme !== 'string' || obj.theme.length > 64)) {
     errors.push('theme must be a string (max 64 chars).')
+  }
+  if (obj.goal !== undefined && (typeof obj.goal !== 'string' || !obj.goal.trim() || obj.goal.length > 280)) {
+    errors.push('goal must be a short string.')
   }
   if (obj.redecorate_hint !== undefined && typeof obj.redecorate_hint !== 'boolean') {
     errors.push('redecorate_hint must be a boolean.')

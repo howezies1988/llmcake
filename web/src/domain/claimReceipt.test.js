@@ -54,7 +54,9 @@ describe('buildClaimReceipt', () => {
     assert.equal(JSON.stringify(inputState), beforeSnapshot)
     assert.equal(r.readOnly, true)
 
-    assert.equal(r.line, '🍰 Receipt: +1 slice served! Balance: 42 (Baker Rank 3, Leaderboard #7). Mode: agent_led. Unplaced items: 2. Paste this back to your agent to decide.')
+    assert.match(r.line, /^🍰 Receipt: \+1 slice served! Balance: 42 \(Baker Rank 3, Leaderboard #7\)\. Mode: agent_led\. Unplaced items: 2\. Paste this back to your agent to decide\./)
+    if (r.payload.goal) assert.match(r.line, / Goal: /)
+    assert.equal(r.payload.catalog_preview.length, 3)
     assert.deepEqual(r.payload, {
       v: 1,
       schema_version: RECEIPT_SCHEMA_VERSION,
@@ -71,11 +73,7 @@ describe('buildClaimReceipt', () => {
       mode: 'agent_led',
       room_locked: false,
       unplaced_items: ['party-hat', 'scarf'],
-      catalog_preview: [
-        { id: 'shop-1', name: 'Shop Item 1', price: 1 },
-        { id: 'shop-2', name: 'Shop Item 2', price: 2 },
-        { id: 'shop-3', name: 'Shop Item 3', price: 3 },
-      ],
+      catalog_preview: r.payload.catalog_preview,
       avatar: 'kate',
       theme: 'cozy winter',
       redecorate_hint: true,
@@ -112,11 +110,8 @@ describe('buildClaimReceipt', () => {
       balance: { balance: 6, baker_rank: 1, slices: 6 },
       gear: { controlMode: 'agent_led', lookLocked: false, items: shop, avatarChosen: true, character: 'bacondude', avatar: { stage: 'none' } },
     }), claim)
-    assert.deepEqual(r.payload.catalog_preview, [
-      { id: 'nap-mask', name: 'Nap Mask', price: 2 },
-      { id: 'round-glasses', name: 'Round Glasses', price: 2 },
-      { id: 'almond-milk', name: 'Almond Milk', price: 3 },
-    ])
+    assert.equal(r.payload.catalog_preview.length, 3)
+    assert.deepEqual(r.payload.catalog_preview.map((it) => it.id).sort(), ['almond-milk', 'nap-mask', 'round-glasses'])
     for (const it of r.payload.catalog_preview) {
       const row = shop.find((item) => item.id === it.id)
       assert.equal(row.owned, false)
@@ -172,7 +167,48 @@ describe('buildClaimReceipt', () => {
     for (const it of r.payload.catalog_preview) assert.deepEqual(Object.keys(it).sort(), ['id', 'name', 'price'])
     assert.deepEqual(r.payload.unplaced_items, ['party-hat', 'scarf'])
     // Rough token estimate (~4 chars/token) stays compact.
-    assert.ok(r.text.length / 4 < 220, 'receipt too long: ' + r.text.length)
+    assert.ok(r.text.length / 4 < 260, 'receipt too long: ' + r.text.length)
+  })
+
+  it('does not nudge a redecorate loop when owned wearables were only swapped out', () => {
+    const worn = (id, slot, category) => ({ id, name: id, price: 2, owned: true, equipped: true, min_rank: 1, slot, category })
+    const idle = (id, slot, category) => ({ id, name: id, price: 2, owned: true, equipped: false, min_rank: 1, slot, category })
+    const shop = [
+      worn('cowboy-hat', 'head', 'outfits_hats'),
+      idle('baseball-cap', 'head', 'outfits_hats'),
+      worn('banana-milk', 'hand', 'desk_objects'),
+      idle('almond-milk', 'hand', 'desk_objects'),
+      { id: 'nap-mask', name: 'Nap Mask', price: 2, owned: false, min_rank: 1, category: 'outfits_hats', slot: 'eyewear' },
+      { id: 'round-glasses', name: 'Round Glasses', price: 2, owned: false, min_rank: 1, category: 'outfits_hats', slot: 'eyewear' },
+      { id: 'kitchen', name: 'Kitchen', price: 7, owned: true, equipped: true, min_rank: 1, category: 'rooms', slot: 'room', stage_id: 'kitchen' },
+      { id: 'window', name: 'Window', price: 22, owned: false, min_rank: 1, category: 'furniture', slot: 'furniture:window', rooms: ['kitchen'] },
+      { id: 'espresso-coffee', name: 'Espresso Coffee', price: 3, owned: false, min_rank: 1, category: 'desk_objects', slot: 'hand' },
+    ]
+    const first = buildClaimReceipt(state({
+      balance: { balance: 6, baker_rank: 2, slices: 6 },
+      gear: { controlMode: 'agent_led', lookLocked: false, items: shop, avatarChosen: true, character: 'bacondude', avatar: { stage: 'kitchen' }, unplacedIds: ['baseball-cap'] },
+    }), { ...claim, claimId: 'clm_loop_1', claim: { ...claim.claim, claim_id: 'clm_loop_1' } })
+    assert.deepEqual(first.payload.unplaced_items, [])
+    assert.equal('redecorate_hint' in first.payload, false)
+    assert.match(first.payload.goal, /Save \d+ more slices for a Window/)
+    assert.match(first.payload.goal, /Diner Shift|Garden Elf|Midnight Study|Kitchen Counter/)
+    assert.match(first.line, /Goal: Save \d+ more slices/)
+    assert.doesNotMatch(first.line, /Unplaced items: [1-9]/)
+
+    const swapped = shop.map((it) => {
+      if (it.id === 'cowboy-hat') return { ...it, equipped: false }
+      if (it.id === 'baseball-cap') return { ...it, equipped: true }
+      if (it.id === 'banana-milk') return { ...it, equipped: false }
+      if (it.id === 'almond-milk') return { ...it, equipped: true }
+      return it
+    })
+    const second = buildClaimReceipt(state({
+      balance: { balance: 5, baker_rank: 2, slices: 5 },
+      gear: { controlMode: 'agent_led', lookLocked: false, items: swapped, avatarChosen: true, character: 'bacondude', avatar: { stage: 'kitchen' }, unplacedIds: ['banana-milk', 'cowboy-hat'] },
+    }), { ...claim, claimId: 'clm_loop_2', claim: { ...claim.claim, claim_id: 'clm_loop_2' } })
+    assert.deepEqual(second.payload.unplaced_items, [])
+    assert.equal('redecorate_hint' in second.payload, false)
+    assert.notDeepEqual(second.payload.catalog_preview.map((it) => it.id), first.payload.catalog_preview.map((it) => it.id))
   })
 
   it('omits leaderboard position when unknown and falls back to Baker Rank', () => {

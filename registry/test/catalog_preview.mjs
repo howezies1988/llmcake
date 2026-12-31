@@ -36,7 +36,7 @@ describe('selectCatalogPreview', () => {
       avatar_config: { stage: 'none' },
     }, 12);
     const ids = preview.map((it) => it.item_id);
-    assert.deepEqual(ids.slice(0, 3), ['nap-mask', 'round-glasses', 'almond-milk']);
+    assert.deepEqual(ids.slice(0, 3).sort(), ['almond-milk', 'nap-mask', 'round-glasses']);
     for (const it of preview) {
       assert.equal(it.item_id === 'baseball-cap', false);
       assert.equal(it.item_id === 'retired-hat', false);
@@ -74,5 +74,20 @@ describe('selectCatalogPreview', () => {
       avatar_config: { stage: 'none' },
     }, 12);
     assert.deepEqual(preview, []);
+  });
+
+  it('rotates suggestions across receipts instead of always the same cheapest items', () => {
+    const base = {
+      balance: 6,
+      rank: 1,
+      owned_items: [{ item_id: 'baseball-cap', category: 'outfits_hats' }],
+      placed_items: [],
+      avatar_config: { stage: 'none' },
+    };
+    const first = selectCatalogPreview(catalog, { ...base, preview_seed: 'claim-a' }, 3).map((it) => it.item_id);
+    const second = selectCatalogPreview(catalog, { ...base, preview_seed: 'claim-b' }, 3).map((it) => it.item_id);
+    assert.equal(first.length, 3);
+    assert.equal(second.length, 3);
+    assert.notDeepEqual(first, second);
   });
 });

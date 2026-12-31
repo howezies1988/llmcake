@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"llmcake/data"
 )
 
 // Redecorate cadence. Hint only when a reason applies and the random draw hits.
@@ -68,10 +70,47 @@ func redecorateChance() float64 {
 	return RedecorateChance
 }
 
+func wearableSlot(id string) string {
+	if gear, ok := data.GearLookup(id); ok {
+		switch gear.Slot {
+		case "head", "hair", "headwear":
+			return "head"
+		case "eyewear", "eyes":
+			return "eyewear"
+		case "hand", "hand_left", "neck", "feet":
+			return gear.Slot
+		}
+	}
+	if it, err := Lookup(id); err == nil {
+		switch it.Category {
+		case "hobbies":
+			return "hand_left"
+		case "desk_objects":
+			return "hand"
+		}
+	}
+	return ""
+}
+
+func slotFilled(st State, slot string) bool {
+	if slot == "" {
+		return false
+	}
+	for id, equipped := range st.Equipped {
+		if equipped && wearableSlot(id) == slot {
+			return true
+		}
+	}
+	return false
+}
+
 func ownedIdleItems(st State) []string {
 	out := make([]string, 0)
 	for id, owned := range st.Owned {
 		if !owned || st.Equipped[id] {
+			continue
+		}
+		if slotFilled(st, wearableSlot(id)) {
 			continue
 		}
 		out = append(out, id)
@@ -96,8 +135,6 @@ func MaybeRedecorateHint(st State, claimCount int, now time.Time, rng func() flo
 		reason = "no look or room change for several days"
 	case st.LastLookTheme != "" && st.LastLookTheme != seasonTheme(now):
 		reason = "a new season theme is available"
-	case st.LastLookUnixMs == 0 && len(st.Owned) > 0:
-		reason = "the room has not been decorated yet"
 	}
 	if reason == "" {
 		return nil
@@ -111,11 +148,7 @@ func MaybeRedecorateHint(st State, claimCount int, now time.Time, rng func() flo
 	theme := seasonTheme(now)
 	items := idle
 	if len(items) == 0 {
-		for id, owned := range st.Owned {
-			if owned {
-				items = append(items, id)
-			}
-		}
+		return nil
 	}
 	shown := items
 	if len(shown) > 3 {
