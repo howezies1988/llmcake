@@ -1,0 +1,428 @@
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+
+const cache = new Map()
+
+export function mat(color, extras = {}) {
+  const key = color + JSON.stringify(extras)
+  if (!cache.has(key)) {
+    cache.set(key, new THREE.MeshStandardMaterial({
+      color,
+      roughness: extras.roughness ?? 0.72,
+      metalness: extras.metalness ?? 0.04,
+      emissive: extras.emissive ?? 0x000000,
+      emissiveIntensity: extras.emissiveIntensity ?? 0,
+      transparent: Boolean(extras.transparent),
+      opacity: extras.opacity ?? 1,
+      side: extras.side ?? THREE.FrontSide,
+    }))
+  }
+  return cache.get(key)
+}
+
+export function shadow(mesh) {
+  mesh.castShadow = true
+  mesh.receiveShadow = true
+  return mesh
+}
+
+export function roundedBox(w, h, d, radius, material) {
+  const r = Math.min(radius, w / 2, h / 2, d / 2)
+  return shadow(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), material))
+}
+
+export function cyl(rt, rb, h, material, segs = 16) {
+  return shadow(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, segs), material))
+}
+
+export function sph(r, material, segs = 16) {
+  return shadow(new THREE.Mesh(new THREE.SphereGeometry(r, segs, 12), material))
+}
+
+export function makeBed() {
+  const g = new THREE.Group()
+  const wood = mat('#d7b48a')
+  const sheet = mat('#f7efe6')
+  const blanket = mat('#e89aaa')
+  const pillow = mat('#fff7f2')
+  const frame = roundedBox(2.15, 0.28, 3.15, 0.08, wood)
+  frame.position.y = 0.22
+  const mattress = roundedBox(2.02, 0.22, 3.0, 0.08, sheet)
+  mattress.position.y = 0.44
+  const cover = roundedBox(2.04, 0.1, 2.05, 0.06, blanket)
+  cover.position.set(0, 0.58, 0.38)
+  const p1 = roundedBox(0.78, 0.16, 0.46, 0.07, pillow)
+  p1.position.set(-0.46, 0.62, -1.12)
+  const p2 = roundedBox(0.78, 0.16, 0.46, 0.07, pillow)
+  p2.position.set(0.46, 0.62, -1.12)
+  const head = roundedBox(2.15, 0.95, 0.14, 0.06, wood)
+  head.position.set(0, 0.78, -1.52)
+  g.add(frame, mattress, cover, p1, p2, head)
+  return g
+}
+
+export function makeNightstand() {
+  const g = new THREE.Group()
+  const wood = mat('#c9a078')
+  const body = roundedBox(0.62, 0.58, 0.52, 0.06, wood)
+  body.position.y = 0.29
+  const knob = sph(0.035, mat('#f0d7a4'))
+  knob.position.set(0, 0.3, 0.27)
+  g.add(body, knob)
+  return g
+}
+
+export function makeLamp() {
+  const g = new THREE.Group()
+  const base = cyl(0.1, 0.13, 0.08, mat('#efe2cf'))
+  base.position.y = 0.04
+  const stem = cyl(0.025, 0.025, 0.28, mat('#d9c2a4'))
+  stem.position.y = 0.22
+  const shade = cyl(0.16, 0.2, 0.22, mat('#f6d7a8', { emissive: 0xffc27a, emissiveIntensity: 0.55, roughness: 0.45 }))
+  shade.position.y = 0.46
+  g.add(base, stem, shade)
+  return g
+}
+
+export function makeFloorLamp() {
+  const g = makeLamp()
+  g.scale.set(1.15, 2.1, 1.15)
+  return g
+}
+
+export function makeDesk() {
+  const g = new THREE.Group()
+  const wood = mat('#c9956a')
+  const top = roundedBox(1.9, 0.08, 0.78, 0.04, wood)
+  top.position.y = 0.74
+  const legL = roundedBox(0.08, 0.72, 0.08, 0.02, wood)
+  legL.position.set(-0.84, 0.36, 0.28)
+  const legR = legL.clone()
+  legR.position.x = 0.84
+  const legLb = legL.clone()
+  legLb.position.z = -0.28
+  const legRb = legR.clone()
+  legRb.position.z = -0.28
+  g.add(top, legL, legR, legLb, legRb)
+  return g
+}
+
+export function makeChair() {
+  const g = new THREE.Group()
+  const wood = mat('#b98462')
+  const seat = roundedBox(0.52, 0.08, 0.5, 0.04, wood)
+  seat.position.y = 0.42
+  const back = roundedBox(0.52, 0.5, 0.08, 0.04, wood)
+  back.position.set(0, 0.7, -0.21)
+  for (const [x, z] of [[-0.2, 0.18], [0.2, 0.18], [-0.2, -0.18], [0.2, -0.18]]) {
+    const leg = roundedBox(0.06, 0.4, 0.06, 0.02, wood)
+    leg.position.set(x, 0.2, z)
+    g.add(leg)
+  }
+  g.add(seat, back)
+  return g
+}
+
+export function makeWardrobe() {
+  const g = new THREE.Group()
+  const wood = mat('#c79a72')
+  const body = roundedBox(1.35, 2.35, 0.62, 0.07, wood)
+  body.position.y = 1.18
+  const doorL = roundedBox(0.6, 2.1, 0.05, 0.03, mat('#d8b089'))
+  doorL.position.set(-0.32, 1.18, 0.32)
+  const doorR = doorL.clone()
+  doorR.position.x = 0.32
+  g.add(body, doorL, doorR)
+  return g
+}
+
+export function makeDresser() {
+  const g = new THREE.Group()
+  const wood = mat('#c79a72')
+  const body = roundedBox(1.5, 0.95, 0.58, 0.06, wood)
+  body.position.y = 0.48
+  g.add(body)
+  for (let i = 0; i < 3; i += 1) {
+    const drawer = roundedBox(1.32, 0.22, 0.04, 0.03, mat('#d8b089'))
+    drawer.position.set(0, 0.22 + i * 0.26, 0.3)
+    g.add(drawer)
+  }
+  return g
+}
+
+export function makeBookshelf() {
+  const g = new THREE.Group()
+  const wood = mat('#c08a62')
+  const body = roundedBox(1.15, 2.15, 0.38, 0.05, wood)
+  body.position.y = 1.08
+  g.add(body)
+  const colors = ['#e07a7a', '#7aa2e0', '#e0c36a', '#7ac48a', '#d08ad0']
+  for (let row = 0; row < 4; row += 1) {
+    const shelf = roundedBox(1.05, 0.04, 0.34, 0.01, mat('#a87450'))
+    shelf.position.set(0, 0.28 + row * 0.48, 0.02)
+    g.add(shelf)
+    for (let i = 0; i < 5; i += 1) {
+      const book = roundedBox(0.12, 0.32 + (i % 3) * 0.04, 0.22, 0.02, mat(colors[(row + i) % colors.length]))
+      book.position.set(-0.4 + i * 0.18, 0.46 + row * 0.48, 0.04)
+      g.add(book)
+    }
+  }
+  return g
+}
+
+export function makePlant(tall = false) {
+  const g = new THREE.Group()
+  const pot = cyl(0.16, 0.13, 0.22, mat(tall ? '#d9c4a0' : '#e8b089'))
+  pot.position.y = 0.11
+  g.add(pot)
+  const leaf = mat('#5ea36a')
+  const n = tall ? 7 : 5
+  for (let i = 0; i < n; i += 1) {
+    const blade = sph(tall ? 0.16 : 0.13, leaf)
+    const a = (i / n) * Math.PI * 2
+    blade.position.set(Math.cos(a) * 0.12, (tall ? 0.55 : 0.38) + (i % 2) * 0.08, Math.sin(a) * 0.12)
+    blade.scale.set(1, tall ? 1.4 : 1.1, 0.7)
+    g.add(blade)
+  }
+  return g
+}
+
+export function makeRug() {
+  const rug = shadow(new THREE.Mesh(
+    new THREE.CylinderGeometry(1.15, 1.15, 0.04, 28),
+    mat('#d9a3b0', { roughness: 0.9 }),
+  ))
+  rug.position.y = 0.02
+  const inner = shadow(new THREE.Mesh(
+    new THREE.CylinderGeometry(0.72, 0.72, 0.045, 24),
+    mat('#f0d0c4', { roughness: 0.9 }),
+  ))
+  inner.position.y = 0.025
+  const g = new THREE.Group()
+  g.add(rug, inner)
+  return g
+}
+
+export function makePainting(hue = '#8fb7d9') {
+  const g = new THREE.Group()
+  const frame = roundedBox(0.62, 0.48, 0.05, 0.02, mat('#c9a078'))
+  const art = roundedBox(0.5, 0.36, 0.02, 0.01, mat(hue))
+  art.position.z = 0.03
+  g.add(frame, art)
+  return g
+}
+
+export function makeCabinet() {
+  const g = new THREE.Group()
+  const wood = mat('#d2c0aa')
+  const body = roundedBox(0.95, 1.85, 0.48, 0.05, wood)
+  body.position.y = 0.93
+  const glass = roundedBox(0.78, 1.5, 0.04, 0.02, mat('#c5e4f0', { transparent: true, opacity: 0.28, roughness: 0.12 }))
+  glass.position.set(0, 1.0, 0.24)
+  const cake = cyl(0.16, 0.16, 0.12, mat('#f2c1d0'))
+  cake.position.set(0, 0.55, 0.05)
+  g.add(body, glass, cake)
+  return g
+}
+
+export function makeSofa() {
+  const g = new THREE.Group()
+  const cloth = mat('#c97b86')
+  const seat = roundedBox(1.7, 0.38, 0.78, 0.1, cloth)
+  seat.position.y = 0.32
+  const back = roundedBox(1.7, 0.55, 0.18, 0.08, cloth)
+  back.position.set(0, 0.7, -0.3)
+  g.add(seat, back)
+  return g
+}
+
+export function makeTable() {
+  const g = new THREE.Group()
+  const wood = mat('#c9956a')
+  const top = roundedBox(1.15, 0.08, 0.7, 0.04, wood)
+  top.position.y = 0.42
+  g.add(top)
+  for (const [x, z] of [[-0.46, 0.24], [0.46, 0.24], [-0.46, -0.24], [0.46, -0.24]]) {
+    const leg = roundedBox(0.07, 0.4, 0.07, 0.02, wood)
+    leg.position.set(x, 0.2, z)
+    g.add(leg)
+  }
+  return g
+}
+
+export function makeMirror() {
+  const g = new THREE.Group()
+  const frame = roundedBox(0.55, 1.35, 0.06, 0.04, mat('#c9a078'))
+  frame.position.y = 0.7
+  const glass = roundedBox(0.42, 1.18, 0.02, 0.02, mat('#d5e7ef', { roughness: 0.15, metalness: 0.3 }))
+  glass.position.set(0, 0.7, 0.03)
+  g.add(frame, glass)
+  return g
+}
+
+export function makeChest() {
+  const box = roundedBox(0.7, 0.42, 0.46, 0.05, mat('#b9844f'))
+  box.position.y = 0.21
+  const g = new THREE.Group()
+  g.add(box)
+  return g
+}
+
+export function makeHat(color = '#c9843a') {
+  const g = new THREE.Group()
+  const brim = cyl(0.22, 0.22, 0.03, mat(color), 18)
+  brim.position.y = 0.02
+  const crown = cyl(0.13, 0.15, 0.16, mat(color), 16)
+  crown.position.y = 0.11
+  g.add(brim, crown)
+  return g
+}
+
+export function makeGlasses() {
+  const g = new THREE.Group()
+  const rim = mat('#5a4030')
+  const l = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 8, 16), rim)
+  l.position.x = -0.08
+  const r = l.clone()
+  r.position.x = 0.08
+  g.add(l, r)
+  return g
+}
+
+export function makeDrink(color = '#f3e2c4') {
+  const g = new THREE.Group()
+  const cup = cyl(0.07, 0.06, 0.18, mat(color), 14)
+  cup.position.y = 0.09
+  g.add(cup)
+  return g
+}
+
+export function makeCake() {
+  const g = new THREE.Group()
+  const base = cyl(0.14, 0.14, 0.1, mat('#f0c2a0'), 16)
+  base.position.y = 0.05
+  const frost = cyl(0.145, 0.145, 0.04, mat('#f7d6e0'), 16)
+  frost.position.y = 0.12
+  g.add(base, frost)
+  return g
+}
+
+export function makeProp() {
+  const box = roundedBox(0.16, 0.12, 0.16, 0.03, mat('#e2c08a'))
+  box.position.y = 0.06
+  const g = new THREE.Group()
+  g.add(box)
+  return g
+}
+
+export function makeBackpack() {
+  const body = roundedBox(0.28, 0.36, 0.16, 0.05, mat('#6d8fbf'))
+  body.position.y = 0.18
+  const g = new THREE.Group()
+  g.add(body)
+  return g
+}
+
+export function makeWateringCan() {
+  const g = new THREE.Group()
+  const body = cyl(0.1, 0.12, 0.16, mat('#8fbf9a'))
+  body.position.y = 0.08
+  g.add(body)
+  return g
+}
+
+export function makeBook() {
+  const book = roundedBox(0.22, 0.04, 0.3, 0.01, mat('#d97b6a'))
+  book.position.y = 0.02
+  const g = new THREE.Group()
+  g.add(book)
+  return g
+}
+
+export function makeStandin(label) {
+  const g = new THREE.Group()
+  const box = roundedBox(0.34, 0.34, 0.34, 0.05, mat('#c9b7a4'))
+  box.position.y = 0.17
+  g.add(box)
+  const canvas = globalThis.document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 64
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#2a1c28'
+  ctx.fillRect(0, 0, 256, 64)
+  ctx.fillStyle = '#f6ebd4'
+  ctx.font = '22px sans-serif'
+  ctx.textAlign = 'center'
+  ctx.fillText(String(label || 'Item').slice(0, 18), 128, 40)
+  const tex = new THREE.CanvasTexture(canvas)
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }))
+  sprite.scale.set(0.7, 0.18, 1)
+  sprite.position.y = 0.46
+  g.add(sprite)
+  return g
+}
+
+export function makeStringLights(width = 3.4) {
+  const g = new THREE.Group()
+  const cordMat = mat('#6b4a3a')
+  const pts = []
+  const bulbs = []
+  for (let i = 0; i <= 10; i += 1) {
+    const t = i / 10
+    const x = -width / 2 + t * width
+    const y = Math.sin(t * Math.PI) * 0.18
+    pts.push(new THREE.Vector3(x, y, 0))
+    if (i > 0 && i < 10) {
+      const bulb = sph(0.07, mat('#ffe2a8', { emissive: 0xffc978, emissiveIntensity: 1.1, roughness: 0.3 }))
+      bulb.position.set(x, y - 0.06, 0)
+      bulbs.push(bulb)
+      g.add(bulb)
+    }
+  }
+  const curve = new THREE.CatmullRomCurve3(pts)
+  const tube = shadow(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.012, 6, false), cordMat))
+  g.add(tube)
+  g.userData.bulbs = bulbs
+  return g
+}
+
+export function makeWindow() {
+  const g = new THREE.Group()
+  const frame = roundedBox(1.7, 1.45, 0.1, 0.04, mat('#f3e6d6'))
+  const glass = roundedBox(1.48, 1.22, 0.04, 0.02, mat('#8ebfe0', { emissive: 0x6aa0c8, emissiveIntensity: 0.08, roughness: 0.2 }))
+  glass.position.z = 0.04
+  const curtainL = roundedBox(0.38, 1.5, 0.08, 0.04, mat('#f0b7c4'))
+  curtainL.position.set(-0.78, -0.02, 0.1)
+  const curtainR = curtainL.clone()
+  curtainR.position.x = 0.78
+  g.add(frame, glass, curtainL, curtainR)
+  return g
+}
+
+export function makeAvatarSprite(texture) {
+  const g = new THREE.Group()
+  const matSprite = new THREE.SpriteMaterial({ map: texture, transparent: true })
+  const sprite = new THREE.Sprite(matSprite)
+  sprite.scale.set(0.62, 0.62, 1)
+  sprite.position.y = 0.4
+  const blob = new THREE.Mesh(
+    new THREE.CircleGeometry(0.38, 18),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 }),
+  )
+  blob.rotation.x = -Math.PI / 2
+  blob.position.y = 0.03
+  g.add(blob, sprite)
+  g.userData.sprite = sprite
+  return g
+}
+
+export function makeFallbackAvatar() {
+  const g = new THREE.Group()
+  const body = sph(0.28, mat('#f0c7a0'))
+  body.position.y = 0.55
+  body.scale.set(1, 1.15, 0.9)
+  const head = sph(0.22, mat('#f6d7b8'))
+  head.position.y = 0.98
+  g.add(body, head)
+  return g
+}

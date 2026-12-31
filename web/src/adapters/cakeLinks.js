@@ -127,6 +127,24 @@ export function parseHashRoute(hashStr = '') {
       return { route: 'bot', paramD: rawBot }
     }
   }
+  if (pathPart === 'room' || pathPart.startsWith('room/')) {
+    const queryBot = (params.get('bot') || params.get('bot_id') || '').trim()
+    let pathBot = ''
+    if (pathPart.startsWith('room/')) {
+      const rawBot = raw.slice(0, qIndex >= 0 ? qIndex : raw.length).replace(/^\/+|\/+$/g, '').slice(5)
+      try {
+        pathBot = decodeURIComponent(rawBot)
+      } catch {
+        pathBot = rawBot
+      }
+    }
+    return {
+      route: 'room',
+      paramD: queryBot || pathBot,
+      fixture: params.get('fixture') === '1',
+      view: params.get('view') || '',
+    }
+  }
   return { route: 'bench', paramD: '' }
 }
 

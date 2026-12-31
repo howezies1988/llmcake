@@ -29,6 +29,7 @@ import RegistryPublishControl from './components/RegistryPublishControl.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import PurchaseReceipt from './components/PurchaseReceipt.vue'
 import BotActionReveal from './components/BotActionReveal.vue'
+import Bedroom3DView from './components/Bedroom3DView.vue'
 import { autoPublishClaimIfEnabled } from './adapters/registry.js'
 import { isStaticMode } from './adapters/mode.js'
 import { subscribeToPublicSlices } from './adapters/sliceEvents.js'
@@ -1525,6 +1526,12 @@ provide('app-header-navigation', {
     @open-bench="openBench"
     @open-setup="openSetup"
   />
+  <Bedroom3DView
+    v-else-if="hashRoute.route === 'room'"
+    :bot-id="hashRoute.paramD"
+    :fixture="Boolean(hashRoute.fixture)"
+    :view="hashRoute.view || ''"
+  />
   <CakeLinkClaim
     v-else-if="hashRoute.route === 'claim'"
     :param-d="hashRoute.paramD"
@@ -1739,6 +1746,11 @@ provide('app-header-navigation', {
           data-testid="wardrobe-live-avatar"
           @click="followLiveAvatar"
         >Open live avatar</a>
+        <a
+          class="avatar-library-link"
+          data-testid="open-3d-room"
+          :href="'#/room' + (activeBotId && activeBotId !== 'default' ? ('?bot=' + encodeURIComponent(activeBotId)) : '')"
+        >See 3D room</a>
         <div class="hero-preview-bowl">
           <div class="hero-preview-bowl-head">
             <span>Mixing Bowl · Next Full Cake</span>

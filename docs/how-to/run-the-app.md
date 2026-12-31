@@ -12,6 +12,7 @@ make compose-up
 
 - Front page: http://127.0.0.1:8787/
 - Claim bench: http://127.0.0.1:8787/app/
+- 3D bedroom: http://127.0.0.1:8787/app/#/room
 - Health: http://127.0.0.1:8787/v1/health
 
 The container listens on `127.0.0.1:8787` only. Soteria uses 8766, 8770, and 8780 on this machine. Do not move llmcake onto those ports.

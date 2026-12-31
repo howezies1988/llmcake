@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { decodeCakeLinkPayload, encodeCakeLinkPayload } from './cakeLinks.js'
+import { decodeCakeLinkPayload, encodeCakeLinkPayload, parseHashRoute } from './cakeLinks.js'
 
 function encodeRaw(obj) {
   const json = JSON.stringify(obj)
@@ -38,6 +38,18 @@ test('cake links ignore extra optional fields and keep the v1 payload', () => {
     praise: 'nice work',
     ts: 42,
   })
+})
+
+test('3D room hashes keep the bot, fixture, and camera view', () => {
+  assert.deepEqual(parseHashRoute('#/room'), { route: 'room', paramD: '', fixture: false, view: '' })
+  assert.deepEqual(parseHashRoute('#/room?bot=chatgpt-3kgc1j&view=close'), {
+    route: 'room',
+    paramD: 'chatgpt-3kgc1j',
+    fixture: false,
+    view: 'close',
+  })
+  assert.equal(parseHashRoute('#/room?fixture=1').fixture, true)
+  assert.equal(parseHashRoute('#/room/chatgpt-3kgc1j').paramD, 'chatgpt-3kgc1j')
 })
 
 test('encodeCakeLinkPayload still emits only the v1 claim fields', () => {
