@@ -55,3 +55,35 @@ test('3D bedroom fixture renders a non-blank canvas', async ({ page }) => {
   expect(ink.height).toBeGreaterThan(40)
   expect(ink.lit).toBeGreaterThan(ink.total * 0.08)
 })
+
+test('frozen renderOnce frames match pixel for pixel', async ({ page }) => {
+  test.setTimeout(90000)
+  await page.goto(`${ctx.origin}/app/#/room?fixture=1&freeze=1`)
+  const canvas = page.getByTestId('bedroom-3d-canvas')
+  await expect(canvas).toHaveAttribute('data-ready', '1', { timeout: 20000 })
+  const shot = async () => page.evaluate(() => {
+    const room = globalThis.__llmcakeRoom
+    room.renderOnce({ time: 0.8, paused: true })
+    room.faceCamera()
+    const source = document.querySelector('[data-testid="bedroom-3d-canvas"]')
+    const copy = document.createElement('canvas')
+    copy.width = source.width
+    copy.height = source.height
+    const ctx2d = copy.getContext('2d')
+    ctx2d.drawImage(source, 0, 0)
+    return Array.from(ctx2d.getImageData(0, 0, copy.width, copy.height).data)
+  })
+  const first = await shot()
+  const second = await shot()
+  expect(second.length).toBe(first.length)
+  let changed = 0
+  let maxDelta = 0
+  for (let i = 0; i < first.length; i += 1) {
+    const delta = Math.abs(first[i] - second[i])
+    if (delta) changed += 1
+    if (delta > maxDelta) maxDelta = delta
+  }
+  expect(maxDelta).toBeLessThanOrEqual(1)
+  expect(changed).toBeLessThan(first.length * 0.001)
+  await expect(canvas).toHaveAttribute('data-paused', '1')
+})

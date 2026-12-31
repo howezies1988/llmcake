@@ -29,13 +29,31 @@ export function attachAccessories(root, character, accessoryIds) {
     if (!mesh || !point) continue
     mesh.userData.accessory = id
     applyAttachment(mesh, point)
+    mesh.userData.basePosition = mesh.position.clone()
+    mesh.userData.baseRotation = mesh.rotation.clone()
     host.add(mesh)
+  }
+}
+
+function blinkAmount(t) {
+  const cycle = t % 3.6
+  if (cycle < 3.38) return 1
+  const u = (cycle - 3.38) / 0.22
+  return u < 0.5 ? 1 - u * 1.7 : 0.15 + (u - 0.5) * 1.7
+}
+
+function setBlink(rig, t, names) {
+  const open = Math.max(0.08, blinkAmount(t))
+  for (const name of names) {
+    if (rig[name]) rig[name].scale.y = open
   }
 }
 
 function setPicklePose(rig, anim, t) {
   if (!rig) return
   const swing = Math.sin(t * 8)
+  const breath = Math.sin(t * 2.15)
+  setBlink(rig, t, ['eyeL', 'eyeR', 'shineL', 'shineR'])
   if (anim === 'walk') {
     rig.legL.rotation.x = swing * 0.55
     rig.legR.rotation.x = -swing * 0.55
@@ -52,7 +70,7 @@ function setPicklePose(rig, anim, t) {
     rig.armR.rotation.z = -2.2
     rig.armR.rotation.x = Math.sin(t * 10) * 0.35
     rig.body.position.y = Math.sin(t * 3) * 0.015
-    rig.body.scale.set(1, 1, 1)
+    rig.body.scale.set(1, 1 + breath * 0.02, 1)
     rig.head.rotation.z = 0
   } else {
     rig.legL.rotation.x = 0
@@ -60,8 +78,8 @@ function setPicklePose(rig, anim, t) {
     rig.armL.rotation.x = Math.sin(t * 2) * 0.08
     rig.armR.rotation.x = -Math.sin(t * 2) * 0.08
     rig.armR.rotation.z = 0
-    rig.body.position.y = Math.sin(t * 2.2) * 0.02
-    rig.body.scale.set(1, 1, 1)
+    rig.body.position.y = breath * 0.018
+    rig.body.scale.set(1 + breath * 0.012, 1 + breath * 0.028, 1 + breath * 0.012)
     rig.head.rotation.z = Math.sin(t * 1.6) * 0.04
   }
 }
@@ -69,7 +87,10 @@ function setPicklePose(rig, anim, t) {
 function setAlienPose(rig, anim, t, root) {
   if (!rig) return
   const hover = 0.28 + Math.sin(t * 2.4) * 0.06
+  const breath = Math.sin(t * 2.05)
+  setBlink(rig, t, ['eyeWhiteL', 'eyeWhiteR', 'pupilL', 'pupilR'])
   rig.body.position.y = hover
+  rig.body.scale.set(1 + breath * 0.015, 1 + breath * 0.03, 1 + breath * 0.015)
   if (anim === 'celebrate') {
     root.rotation.y += 0.08
     rig.body.position.y = hover + Math.abs(Math.sin(t * 8)) * 0.08
@@ -77,19 +98,17 @@ function setAlienPose(rig, anim, t, root) {
     rig.glow.material.emissiveIntensity = 0.9 + Math.sin(t * 10) * 0.3
     rig.torso.material.emissiveIntensity = 0.7
   } else if (anim === 'glide') {
-    rig.body.scale.set(1, 1, 1)
     rig.body.rotation.y = Math.sin(t * 1.4) * 0.15
     rig.glow.material.emissiveIntensity = 0.5 + Math.sin(t * 3) * 0.15
     rig.torso.material.emissiveIntensity = 0.4
   } else {
-    rig.body.scale.set(1, 1, 1)
-    rig.body.rotation.y += 0.01
+    rig.body.rotation.y = t * 0.35
     rig.glow.material.emissiveIntensity = 0.45 + Math.sin(t * 2.5) * 0.2
     rig.torso.material.emissiveIntensity = 0.35 + Math.sin(t * 2.5) * 0.1
   }
 }
 
-export function createCharacterActor(characterId, accessories = []) {
+export function createCharacterActor(characterId, accessories = [], rng = Math.random) {
   const character = getCharacter(characterId) || getCharacter('pickle_001')
   const root = makeCharacter(character.builder)
   root.scale.setScalar(character.scale)
@@ -103,18 +122,42 @@ export function createCharacterActor(characterId, accessories = []) {
     root,
     accessories: [...accessories],
     anim: character.rig_type === 'floating' ? 'hover' : 'idle',
-    target: pickWanderTarget(),
-    pauseUntil: 0,
+    target: pickWanderTarget(rng),
+    pauseUntil: 0.25,
     actUntil: 0,
     yaw,
   }
 }
 
-export function setActorLook(actor, characterId, accessories) {
-  const next = createCharacterActor(characterId, accessories)
+function applyAccessoryLag(actor, t) {
+  const host = (actor.root.userData.rig && actor.root.userData.rig.body) || actor.root
+  const moving = actor.anim === 'walk' || actor.anim === 'glide' || actor.anim === 'celebrate'
+  host.traverse((node) => {
+    if (!node.userData || !node.userData.accessory || !node.userData.basePosition) return
+    const lag = Math.sin(t * 2.15 - 0.42)
+    node.position.copy(node.userData.basePosition)
+    node.rotation.copy(node.userData.baseRotation)
+    node.position.y += lag * (moving ? 0.018 : 0.008)
+    node.rotation.z += lag * (moving ? 0.08 : 0.035)
+  })
+}
+
+function scaleContact(actor) {
+  const blob = actor.root.userData.contact
+  if (!blob) return
+  const moving = actor.anim === 'walk' || actor.anim === 'glide'
+  const hover = actor.character.rig_type === 'floating' ? 0.9 : 1
+  blob.scale.setScalar((moving ? 0.92 : 1) * hover)
+}
+
+export function setActorLook(actor, characterId, accessories, rng = Math.random) {
+  const next = createCharacterActor(characterId, accessories, rng)
   next.root.position.copy(actor.root.position)
   next.yaw = actor.yaw
   next.root.rotation.y = actor.yaw
+  next.target = actor.target
+  next.pauseUntil = actor.pauseUntil
+  next.actUntil = actor.actUntil
   return next
 }
 
@@ -147,6 +190,8 @@ export function updateActor(actor, t, dt, rng = Math.random) {
     setPicklePose(actor.root.userData.rig, actor.anim, t)
     actor.root.position.y = 0
   }
+  applyAccessoryLag(actor, t)
+  scaleContact(actor)
 }
 
 export function sendActorTo(actor, x, z) {

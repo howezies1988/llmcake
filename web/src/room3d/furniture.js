@@ -6,8 +6,8 @@ export function mat(color, extras = {}) {
   return makeMaterial(color, extras)
 }
 
-export function wood(color) {
-  return makeMaterial(color, { kind: 'wood' })
+export function wood(color, extras = {}) {
+  return makeMaterial(color, { kind: 'wood', ...extras })
 }
 
 export function fabric(color) {
@@ -43,13 +43,18 @@ export function shadow(mesh) {
   return mesh
 }
 
-export function roundedBox(w, h, d, radius, material) {
+export function roundedBox(w, h, d, radius, material, segments = 3) {
   const r = Math.min(radius, w / 2, h / 2, d / 2)
-  return shadow(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), material))
+  return shadow(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, segments, r), material))
 }
 
 export function cyl(rt, rb, h, material, segs = 16) {
   return shadow(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, segs), material))
+}
+
+export function lathe(points, material, segs = 22) {
+  const profile = points.map(([x, y]) => new THREE.Vector2(x, y))
+  return shadow(new THREE.Mesh(new THREE.LatheGeometry(profile, segs), material))
 }
 
 export function sph(r, material, segs = 16) {
@@ -74,7 +79,7 @@ export function makeBed() {
   p2.position.set(0.46, 0.62, -1.12)
   const head = roundedBox(2.15, 0.95, 0.14, 0.06, woodMat)
   head.position.set(0, 0.78, -1.52)
-  g.add(frame, mattress, cover, p1, p2, head, contactShadow(1.2, 0.2))
+  g.add(frame, mattress, cover, p1, p2, head, contactShadow(1.15, 0.08))
   return g
 }
 
@@ -85,19 +90,38 @@ export function makeNightstand() {
   body.position.y = 0.29
   const knob = sph(0.035, metal('#d8c08a'))
   knob.position.set(0, 0.3, 0.27)
-  g.add(body, knob, contactShadow(0.38, 0.18))
+  g.add(body, knob, contactShadow(0.36, 0.08))
   return g
 }
 
 export function makeLamp() {
   const g = new THREE.Group()
-  const base = cyl(0.1, 0.13, 0.08, ceramic('#efe2cf'))
-  base.position.y = 0.04
-  const stem = cyl(0.025, 0.025, 0.28, metal('#cbb89a'))
+  const base = lathe([
+    [0.0, 0.0],
+    [0.12, 0.0],
+    [0.13, 0.025],
+    [0.08, 0.055],
+    [0.035, 0.08],
+    [0.0, 0.08],
+  ], ceramic('#efe2cf'))
+  const stem = cyl(0.022, 0.022, 0.28, metal('#cbb89a'))
   stem.position.y = 0.22
-  const shade = cyl(0.16, 0.2, 0.22, mat('#f6d7a8', { emissive: 0xffc27a, emissiveIntensity: 0.55, roughness: 0.45 }))
-  shade.position.y = 0.46
-  g.add(base, stem, shade)
+  const shade = lathe([
+    [0.0, 0.0],
+    [0.2, 0.0],
+    [0.185, 0.04],
+    [0.15, 0.18],
+    [0.12, 0.22],
+    [0.0, 0.22],
+  ], mat('#f6d7a8', { emissive: 0xffc27a, emissiveIntensity: 0.55, roughness: 0.45 }))
+  shade.position.y = 0.34
+  const cordCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.02, 0.04, 0.02),
+    new THREE.Vector3(0.08, 0.01, 0.1),
+    new THREE.Vector3(0.16, 0.0, 0.16),
+  ])
+  const cord = shadow(new THREE.Mesh(new THREE.TubeGeometry(cordCurve, 10, 0.008, 6, false), mat('#6b4a3a')))
+  g.add(base, stem, shade, cord)
   return g
 }
 
@@ -120,7 +144,7 @@ export function makeDesk() {
   legLb.position.z = -0.28
   const legRb = legR.clone()
   legRb.position.z = -0.28
-  g.add(top, legL, legR, legLb, legRb, contactShadow(0.85, 0.16))
+  g.add(top, legL, legR, legLb, legRb, contactShadow(0.82, 0.07))
   return g
 }
 
@@ -136,7 +160,7 @@ export function makeChair() {
     leg.position.set(x, 0.2, z)
     g.add(leg)
   }
-  g.add(seat, back, contactShadow(0.32, 0.16))
+  g.add(seat, back, contactShadow(0.3, 0.07))
   return g
 }
 
@@ -149,7 +173,7 @@ export function makeWardrobe() {
   doorL.position.set(-0.32, 1.18, 0.32)
   const doorR = doorL.clone()
   doorR.position.x = 0.32
-  g.add(body, doorL, doorR, contactShadow(0.72, 0.2))
+  g.add(body, doorL, doorR, contactShadow(0.7, 0.08))
   return g
 }
 
@@ -164,7 +188,7 @@ export function makeDresser() {
     drawer.position.set(0, 0.22 + i * 0.26, 0.3)
     g.add(drawer)
   }
-  g.add(contactShadow(0.78, 0.18))
+  g.add(contactShadow(0.74, 0.07))
   return g
 }
 
@@ -185,14 +209,21 @@ export function makeBookshelf() {
       g.add(book)
     }
   }
-  g.add(contactShadow(0.62, 0.18))
+  g.add(contactShadow(0.58, 0.07))
   return g
 }
 
 export function makePlant(tall = false) {
   const g = new THREE.Group()
-  const pot = cyl(0.16, 0.13, 0.22, ceramic(tall ? '#d9c4a0' : '#e8b089'))
-  pot.position.y = 0.11
+  const pot = lathe([
+    [0.0, 0.0],
+    [0.12, 0.0],
+    [0.145, 0.04],
+    [0.16, 0.16],
+    [0.17, 0.22],
+    [0.14, 0.22],
+    [0.0, 0.2],
+  ], ceramic(tall ? '#d9c4a0' : '#e8b089'))
   g.add(pot)
   const leaf = mat('#5ea36a')
   const n = tall ? 7 : 5
@@ -203,7 +234,7 @@ export function makePlant(tall = false) {
     blade.scale.set(1, tall ? 1.4 : 1.1, 0.7)
     g.add(blade)
   }
-  g.add(contactShadow(tall ? 0.28 : 0.24, 0.18))
+  g.add(contactShadow(tall ? 0.26 : 0.22, 0.08))
   return g
 }
 
@@ -219,7 +250,7 @@ export function makeRug() {
   ))
   inner.position.y = 0.025
   const g = new THREE.Group()
-  g.add(rug, inner)
+  g.add(rug, inner, contactShadow(1.05, 0.05))
   return g
 }
 
@@ -261,7 +292,7 @@ export function makeCabinet() {
   g.add(
     post(-0.42, -0.2), post(0.42, -0.2), post(-0.42, 0.2), post(0.42, 0.2),
     top, base, shelf, paneFront, paneBack, paneSide, paneSideL, cake, jar,
-    contactShadow(0.42, 0.2),
+    contactShadow(0.4, 0.07),
   )
   return g
 }
@@ -273,7 +304,7 @@ export function makeSofa() {
   seat.position.y = 0.32
   const back = roundedBox(1.7, 0.55, 0.18, 0.08, cloth)
   back.position.set(0, 0.7, -0.3)
-  g.add(seat, back, contactShadow(0.9, 0.16))
+  g.add(seat, back, contactShadow(0.86, 0.07))
   return g
 }
 
@@ -311,10 +342,22 @@ export function makeChest() {
 
 export function makeHat(color = '#c9843a') {
   const g = new THREE.Group()
-  const brim = cyl(0.22, 0.22, 0.03, mat(color), 18)
-  brim.position.y = 0.02
-  const crown = cyl(0.13, 0.15, 0.16, mat(color), 16)
-  crown.position.y = 0.11
+  const cloth = mat(color, { roughness: 0.84 })
+  const brim = lathe([
+    [0.0, 0.0],
+    [0.22, 0.0],
+    [0.22, 0.018],
+    [0.12, 0.022],
+    [0.0, 0.022],
+  ], cloth, 20)
+  const crown = lathe([
+    [0.0, 0.0],
+    [0.145, 0.0],
+    [0.135, 0.12],
+    [0.11, 0.16],
+    [0.0, 0.17],
+  ], cloth, 20)
+  crown.position.y = 0.02
   g.add(brim, crown)
   return g
 }
@@ -332,8 +375,15 @@ export function makeGlasses() {
 
 export function makeDrink(color = '#f3e2c4') {
   const g = new THREE.Group()
-  const cup = cyl(0.07, 0.06, 0.18, mat(color), 14)
-  cup.position.y = 0.09
+  const cup = lathe([
+    [0.0, 0.0],
+    [0.055, 0.0],
+    [0.062, 0.03],
+    [0.07, 0.16],
+    [0.074, 0.18],
+    [0.06, 0.18],
+    [0.0, 0.16],
+  ], ceramic(color))
   g.add(cup)
   return g
 }
@@ -469,7 +519,7 @@ export function makeWindow() {
 }
 
 export function furnitureContact(radius = 0.45) {
-  return contactShadow(radius, 0.2)
+  return contactShadow(radius, 0.08)
 }
 
 export function makeAvatarSprite(texture) {
