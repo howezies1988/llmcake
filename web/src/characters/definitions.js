@@ -16,6 +16,11 @@ export const ACCESSORIES = {
     name: 'Antenna',
     attach: 'head',
   },
+  utility_vest: {
+    accessory_id: 'utility_vest',
+    name: 'Utility vest',
+    attach: 'chest',
+  },
 }
 
 export const CHARACTERS = {
@@ -27,12 +32,13 @@ export const CHARACTERS = {
     rig_type: 'small_biped',
     animation_profile: 'biped_wander',
     animations: ['idle', 'walk', 'wave'],
-    accessories: ['baseball_cap', 'sunglasses'],
+    accessories: ['baseball_cap', 'sunglasses', 'utility_vest'],
     attachment_points: {
-      head: { position: [0, 0.92, 0.02], rotation: [0, 0, 0], scale: [1.15, 1.15, 1.15] },
-      face: { position: [0, 0.6, 0.22], rotation: [0, 0, 0], scale: [1.2, 1.2, 1.2] },
+      head: { position: [0, 1.44, 0.01], rotation: [0, 0, 0], scale: [1.08, 1.08, 1.08] },
+      face: { position: [0, 1.2, 0.205], rotation: [0, 0, 0], scale: [1.12, 1.12, 1.12] },
+      chest: { position: [0, 0.9, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
     },
-    scale: 1.45,
+    scale: 1.08,
     hover: 0,
   },
   alien_001: {
@@ -45,11 +51,11 @@ export const CHARACTERS = {
     animations: ['hover', 'rotate', 'glow', 'celebrate'],
     accessories: ['sunglasses', 'alien_antenna'],
     attachment_points: {
-      head: { position: [0, 0.52, 0], rotation: [0, 0, 0], scale: [1.15, 1.15, 1.15] },
-      face: { position: [0, 0.34, 0.28], rotation: [0, 0, 0], scale: [1.25, 1.25, 1.25] },
+      head: { position: [0, 0.98, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+      face: { position: [0, 0.77, 0.19], rotation: [0, 0, 0], scale: [1.05, 1.05, 1.05] },
     },
-    scale: 1.4,
-    hover: 0.28,
+    scale: 1.15,
+    hover: 0.34,
   },
 }
 

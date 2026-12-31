@@ -528,7 +528,9 @@ function disposeObject(root) {
     if (!material) return
     const list = Array.isArray(material) ? material : [material]
     for (const item of list) {
-      if (item.map && item.map.userData && item.map.userData.local) item.map.dispose()
+      for (const map of [item.map, item.bumpMap, item.normalMap]) {
+        if (map && map.userData && map.userData.local && !map.userData.shared) map.dispose()
+      }
       item.dispose()
     }
   })

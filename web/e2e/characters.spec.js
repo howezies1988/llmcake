@@ -101,6 +101,41 @@ test('pickle can wear the cap and sunglasses on a phone-sized room', async ({ pa
   await page.getByTestId('customize-toggle').click()
   await page.getByTestId('accessory-baseball_cap').click()
   await page.getByTestId('accessory-sunglasses').click()
+  await page.getByTestId('accessory-utility_vest').click()
   await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-character-id', 'pickle_001')
-  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-accessories', 'baseball_cap,sunglasses')
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-accessories', 'baseball_cap,sunglasses,utility_vest')
+})
+
+test('pickle sneakers stay on the floor while the alien keeps hovering', async ({ page }) => {
+  test.setTimeout(60000)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto(`${ctx.origin}/app/#/room?fixture=1&freeze=1`)
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-ready', '1', { timeout: 20000 })
+  const feet = await page.evaluate(() => {
+    const room = globalThis.__llmcakeRoom
+    room.renderOnce({ time: 0.8, paused: true })
+    const root = room.scene.getObjectByName('pickle_001')
+    root.updateMatrixWorld(true)
+    let minY = Infinity
+    root.traverse((node) => {
+      if (!node.isMesh || !node.geometry || node.userData.contact) return
+      node.geometry.computeBoundingBox()
+      const box = node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld)
+      minY = Math.min(minY, box.min.y)
+    })
+    return minY
+  })
+  expect(feet).toBeGreaterThan(-0.03)
+  expect(feet).toBeLessThan(0.06)
+
+  await page.getByTestId('character-alien_001').click()
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-character-id', 'alien_001')
+  const hover = await page.evaluate(() => {
+    const room = globalThis.__llmcakeRoom
+    room.renderOnce({ time: 0.8, paused: true })
+    const root = room.scene.getObjectByName('alien_001')
+    const body = root.userData.rig.body
+    return body.position.y
+  })
+  expect(hover).toBeGreaterThan(0.2)
 })

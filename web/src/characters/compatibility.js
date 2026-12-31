@@ -8,6 +8,7 @@ export function compatibilityMessage(characterId, accessoryId) {
   if (!character.accessories.includes(accessoryId)) {
     if (accessoryId === 'baseball_cap') return 'The baseball cap fits Pickle, not Alien.'
     if (accessoryId === 'alien_antenna') return 'The antenna fits Alien, not Pickle.'
+    if (accessoryId === 'utility_vest') return 'The utility vest fits Pickle, not Alien.'
     return `${accessory.name} does not fit ${character.name}.`
   }
   const point = character.attachment_points[accessory.attach]

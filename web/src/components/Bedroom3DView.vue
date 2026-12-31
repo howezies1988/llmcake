@@ -465,7 +465,8 @@ onBeforeUnmount(disposeScene)
 
 .room3d-stage {
   position: relative;
-  min-height: 46dvh;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
   border-radius: 1rem;
   overflow: hidden;
   background: #1a1224;
@@ -483,7 +484,8 @@ onBeforeUnmount(disposeScene)
 .room3d-canvas {
   display: block;
   width: 100%;
-  height: 46dvh;
+  height: 100%;
+  aspect-ratio: 4 / 3;
   touch-action: none;
 }
 
@@ -502,6 +504,7 @@ onBeforeUnmount(disposeScene)
   .room3d-canvas {
     min-height: calc(100dvh - 9rem);
     height: calc(100dvh - 9rem);
+    aspect-ratio: auto;
   }
 }
 </style>

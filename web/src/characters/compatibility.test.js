@@ -15,6 +15,7 @@ test('character definitions stay data-driven and distinct', () => {
   assert.ok(alien.animations.includes('celebrate'))
   assert.equal(listCharacters().length, 2)
   assert.ok(pickle.attachment_points.head)
+  assert.ok(pickle.attachment_points.chest)
   assert.ok(alien.attachment_points.face)
   assert.notEqual(CHARACTERS.pickle_001.builder, CHARACTERS.alien_001.builder)
 })
@@ -22,7 +23,9 @@ test('character definitions stay data-driven and distinct', () => {
 test('compatibility rejects the wrong accessory without changing the look', () => {
   assert.equal(canEquip('pickle_001', 'baseball_cap'), true)
   assert.equal(canEquip('pickle_001', 'sunglasses'), true)
+  assert.equal(canEquip('pickle_001', 'utility_vest'), true)
   assert.equal(canEquip('alien_001', 'alien_antenna'), true)
+  assert.equal(canEquip('alien_001', 'utility_vest'), false)
   assert.equal(canEquip('alien_001', 'sunglasses'), true)
   assert.equal(canEquip('pickle_001', 'alien_antenna'), false)
   assert.equal(canEquip('alien_001', 'baseball_cap'), false)
