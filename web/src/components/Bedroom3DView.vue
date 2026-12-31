@@ -2,9 +2,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppHeader from './AppHeader.vue'
 import SiteFooter from './SiteFooter.vue'
-import { createBedroomScene, loadAvatarTexture } from '../room3d/buildBedroom.js'
+import { createBedroomScene } from '../room3d/buildBedroom.js'
 import { avatarPortraitUrl, loadRoomBot } from '../room3d/loadBot.js'
 import { modelForItem } from '../room3d/catalogMap.js'
+import { listAccessories, listCharacters } from '../characters/definitions.js'
+import { canEquip, compatibilityMessage, equipAccessory, unequipAccessory } from '../characters/compatibility.js'
+import { readLook, saveLook } from '../characters/persistence.js'
 
 const props = defineProps({
   botId: { type: String, default: '' },
@@ -18,8 +21,16 @@ const errorMsg = ref('')
 const bot = ref(null)
 const source = ref('default')
 const cameraView = ref(props.view || '')
+const look = ref(readLook(props.botId))
+const customizeOpen = ref(false)
+const lookNotice = ref('')
+const savedNote = ref('')
 let room = null
 let resizeObs = null
+
+const characters = listCharacters()
+const accessories = listAccessories()
+const lookKey = computed(() => props.botId || (bot.value && bot.value.bot_id) || 'guest')
 
 const title = computed(() => {
   if (!bot.value) return '3D bedroom'
@@ -57,6 +68,7 @@ async function boot() {
     bot.value = null
     errorMsg.value = err && err.message ? err.message : 'The bot room did not load. Try again.'
   }
+  look.value = readLook(lookKey.value)
   loading.value = false
   await nextTick()
   await mountScene()
@@ -65,14 +77,15 @@ async function boot() {
 async function mountScene() {
   disposeScene()
   if (!canvas.value || errorMsg.value) return
-  const texture = bot.value ? await loadAvatarTexture(avatarPortraitUrl(bot.value.avatar)) : null
   room = createBedroomScene({
     canvas: canvas.value,
     view: cameraView.value,
-    avatarTexture: texture,
+    look: look.value,
+    botId: lookKey.value,
   })
   if (bot.value) room.placeOwnedItems(bot.value.owned_items)
   canvas.value.dataset.ready = '1'
+  globalThis.__llmcakeRoom = room
   if (typeof globalThis.ResizeObserver === 'function') {
     resizeObs = new globalThis.ResizeObserver(() => room && room.resize())
     resizeObs.observe(canvas.value)
@@ -89,12 +102,45 @@ function disposeScene() {
     room.dispose()
     room = null
   }
+  if (globalThis.__llmcakeRoom) globalThis.__llmcakeRoom = null
 }
 
 function setView(view) {
   cameraView.value = view
   if (room) room.setView(view)
   if (globalThis.location) globalThis.location.hash = hashFor({ view })
+}
+
+function applyLook(next) {
+  look.value = next
+  lookNotice.value = ''
+  savedNote.value = ''
+  if (room) room.setLook(next)
+}
+
+function chooseCharacter(characterId) {
+  const accessories = (look.value.accessories || []).filter((id) => canEquip(characterId, id))
+  applyLook({ character_id: characterId, accessories })
+}
+
+function toggleAccessory(accessoryId) {
+  const current = look.value.accessories || []
+  if (current.includes(accessoryId)) {
+    applyLook({ ...look.value, accessories: unequipAccessory(current, accessoryId) })
+    return
+  }
+  const result = equipAccessory(look.value.character_id, current, accessoryId)
+  if (!result.ok) {
+    lookNotice.value = result.message || compatibilityMessage(look.value.character_id, accessoryId)
+    return
+  }
+  applyLook({ ...look.value, accessories: result.equipped })
+}
+
+function saveCurrentLook() {
+  look.value = saveLook(lookKey.value, look.value)
+  savedNote.value = 'Look saved.'
+  lookNotice.value = ''
 }
 
 onMounted(boot)
@@ -114,6 +160,79 @@ onBeforeUnmount(disposeScene)
     <AppHeader />
     <section class="room3d-shell">
       <div class="room3d-copy">
+        <div
+          class="room3d-characters"
+          data-testid="character-select"
+        >
+          <p class="room3d-lead">
+            Who lives here
+          </p>
+          <div class="room3d-actions">
+            <button
+              v-for="character in characters"
+              :key="character.character_id"
+              class="room3d-btn"
+              :class="{ 'is-on': look.character_id === character.character_id }"
+              :data-testid="'character-' + character.character_id"
+              type="button"
+              @click="chooseCharacter(character.character_id)"
+            >
+              {{ character.name }}
+            </button>
+            <button
+              class="room3d-btn"
+              data-testid="customize-toggle"
+              type="button"
+              @click="customizeOpen = !customizeOpen"
+            >
+              {{ customizeOpen ? 'Close customize' : 'Customize' }}
+            </button>
+          </div>
+        </div>
+        <div
+          v-if="customizeOpen"
+          class="room3d-customize"
+          data-testid="customize-panel"
+        >
+          <p class="room3d-lead">
+            Try on a test accessory. These are not shop items.
+          </p>
+          <div class="room3d-actions">
+            <button
+              v-for="accessory in accessories"
+              :key="accessory.accessory_id"
+              class="room3d-btn"
+              :class="{ 'is-on': look.accessories.includes(accessory.accessory_id) }"
+              :data-testid="'accessory-' + accessory.accessory_id"
+              type="button"
+              @click="toggleAccessory(accessory.accessory_id)"
+            >
+              {{ accessory.name }}
+            </button>
+            <button
+              class="room3d-btn"
+              data-testid="save-look"
+              type="button"
+              @click="saveCurrentLook"
+            >
+              Save look
+            </button>
+          </div>
+          <p
+            v-if="lookNotice"
+            class="room3d-status room3d-error"
+            data-testid="accessory-reject"
+          >
+            {{ lookNotice }}
+          </p>
+          <p
+            v-if="savedNote"
+            class="room3d-status"
+            data-testid="look-saved"
+          >
+            {{ savedNote }}
+          </p>
+        </div>
         <p class="room3d-kicker">
           Agent home
         </p>
@@ -329,8 +448,17 @@ onBeforeUnmount(disposeScene)
   outline-offset: 2px;
 }
 
+.room3d-btn.is-on {
+  border-color: #ffd24a;
+}
+
+.room3d-characters,
+.room3d-customize {
+  margin: 0.75rem 0;
+}
+
 .room3d-stage {
-  min-height: 58dvh;
+  min-height: 46dvh;
   border-radius: 1rem;
   overflow: hidden;
   background: #1a1224;
@@ -340,7 +468,7 @@ onBeforeUnmount(disposeScene)
 .room3d-canvas {
   display: block;
   width: 100%;
-  height: 58dvh;
+  height: 46dvh;
   touch-action: none;
 }
 

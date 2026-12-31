@@ -2,7 +2,14 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { bedroomFits, modelForItem } from './catalogMap.js'
 import {
-  makeAvatarSprite,
+  createCharacterActor,
+  floorPointFromPointer,
+  sendActorTo,
+  setActorLook,
+  updateActor,
+} from '../characters/runtime.js'
+import { readLook } from '../characters/persistence.js'
+import {
   makeBackpack,
   makeBed,
   makeBook,
@@ -14,7 +21,6 @@ import {
   makeDesk,
   makeDrink,
   makeDresser,
-  makeFallbackAvatar,
   makeFloorLamp,
   makeGlasses,
   makeHat,
@@ -250,17 +256,17 @@ export function placeOwnedItems(scene, items) {
 function cameraFor(view, aspect) {
   const camera = new THREE.PerspectiveCamera(36, aspect, 0.1, 60)
   if (view === 'close') {
-    camera.position.set(3.8, 2.8, 4.2)
+    camera.position.set(3.4, 2.6, 4.0)
   } else if (view === 'side') {
     camera.position.set(7.6, 5.0, 2.6)
   } else {
-    camera.position.set(9.0, 7.4, 9.2)
+    camera.position.set(8.4, 6.8, 8.6)
   }
-  camera.lookAt(0, 1.15, 0)
+  camera.lookAt(0.15, 0.85, 0.9)
   return camera
 }
 
-export function createBedroomScene({ canvas, view = '', avatarTexture = null }) {
+export function createBedroomScene({ canvas, view = '', look = null, botId = '' }) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -283,9 +289,9 @@ export function createBedroomScene({ canvas, view = '', avatarTexture = null }) 
   addLights(scene)
   const lights = starterRoom(scene)
 
-  const avatar = avatarTexture ? makeAvatarSprite(avatarTexture) : makeFallbackAvatar()
-  avatar.position.set(1.15, 0, 0.95)
-  scene.add(avatar)
+  const saved = look || readLook(botId)
+  let actor = createCharacterActor(saved.character_id, saved.accessories)
+  scene.add(actor.root)
 
   const camera = cameraFor(view, 1)
   const controls = new OrbitControls(camera, canvas)
@@ -298,13 +304,38 @@ export function createBedroomScene({ canvas, view = '', avatarTexture = null }) 
   controls.maxPolarAngle = 1.18
   controls.minAzimuthAngle = -0.35
   controls.maxAzimuthAngle = 1.15
-  controls.target.set(0, 1.15, 0)
-  if (view === 'close') controls.target.set(0.1, 1.0, -0.4)
+  controls.target.set(0.15, 0.85, 0.9)
+  if (view === 'close') controls.target.set(0.2, 0.75, 1.4)
   controls.update()
 
   const clock = new THREE.Clock()
   let frame = 0
   let running = true
+  let pointerDown = null
+
+  function publishDebug() {
+    canvas.dataset.characterId = actor.character.character_id
+    canvas.dataset.characterX = actor.root.position.x.toFixed(3)
+    canvas.dataset.characterZ = actor.root.position.z.toFixed(3)
+    canvas.dataset.anim = actor.anim
+    canvas.dataset.accessories = actor.accessories.join(',')
+  }
+
+  function onPointerDown(event) {
+    pointerDown = { x: event.clientX, y: event.clientY }
+  }
+
+  function onPointerUp(event) {
+    if (!pointerDown) return
+    const moved = Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y)
+    pointerDown = null
+    if (moved > 8) return
+    const hit = floorPointFromPointer(event, canvas, camera)
+    if (hit) sendActorTo(actor, hit.x, hit.z)
+  }
+
+  canvas.addEventListener('pointerdown', onPointerDown)
+  canvas.addEventListener('pointerup', onPointerUp)
 
   function resize() {
     const width = canvas.clientWidth || 1
@@ -318,8 +349,10 @@ export function createBedroomScene({ canvas, view = '', avatarTexture = null }) 
   function tick() {
     if (!running) return
     frame = globalThis.requestAnimationFrame(tick)
-    const t = clock.getElapsedTime()
-    avatar.position.y = Math.sin(t * 1.6) * 0.03
+    const dt = Math.min(clock.getDelta(), 0.05)
+    const t = clock.elapsedTime
+    updateActor(actor, t, dt)
+    publishDebug()
     if (lights.userData.bulbs) {
       lights.userData.bulbs.forEach((bulb, i) => {
         bulb.scale.setScalar(1 + Math.sin(t * 2 + i) * 0.06)
@@ -339,15 +372,44 @@ export function createBedroomScene({ canvas, view = '', avatarTexture = null }) 
     controls,
     resize,
     placeOwnedItems: (items) => placeOwnedItems(scene, items),
+    setLook(next) {
+      const replacement = setActorLook(actor, next.character_id, next.accessories)
+      scene.remove(actor.root)
+      actor = replacement
+      scene.add(actor.root)
+      publishDebug()
+    },
+    playAction(kind) {
+      actor.actUntil = clock.elapsedTime + 2.2
+      actor.pauseUntil = actor.actUntil
+      actor.anim = kind || (actor.character.rig_type === 'floating' ? 'celebrate' : 'wave')
+    },
+    faceCamera() {
+      actor.yaw = Math.PI * 0.28
+      actor.root.rotation.y = actor.yaw
+      actor.pauseUntil = clock.elapsedTime + 3
+      actor.actUntil = 0
+    },
+    getActorState() {
+      return {
+        character_id: actor.character.character_id,
+        accessories: [...actor.accessories],
+        x: actor.root.position.x,
+        z: actor.root.position.z,
+        anim: actor.anim,
+      }
+    },
     setView(next) {
       const pos = cameraFor(next, camera.aspect).position
       camera.position.copy(pos)
-      controls.target.set(next === 'close' ? 0.1 : 0, next === 'close' ? 1.0 : 1.15, next === 'close' ? -0.4 : 0)
+      controls.target.set(next === 'close' ? 0.2 : 0.15, next === 'close' ? 0.75 : 0.85, next === 'close' ? 1.4 : 0.9)
       controls.update()
     },
     dispose() {
       running = false
       globalThis.cancelAnimationFrame(frame)
+      canvas.removeEventListener('pointerdown', onPointerDown)
+      canvas.removeEventListener('pointerup', onPointerUp)
       controls.dispose()
       renderer.dispose()
     },
