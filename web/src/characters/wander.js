@@ -12,8 +12,10 @@ export const FURNITURE_BOXES = [
   { minX: -1.6, maxX: -0.9, minZ: 1.2, maxZ: 1.95 }, // chair
   { minX: 1.75, maxX: 3.3, minZ: -2.75, maxZ: -1.95 }, // dresser
   { minX: 2.55, maxX: 3.4, minZ: -0.85, maxZ: 0.2 }, // cabinet
-  { minX: 2.2, maxX: 2.95, minZ: 2.05, maxZ: 2.7 },
-  { minX: -2.95, maxX: -2.15, minZ: 2.1, maxZ: 2.8 },
+  { minX: 2.15, maxX: 2.9, minZ: 2.5, maxZ: 3.2 },
+  { minX: -3.25, maxX: -2.45, minZ: 2.5, maxZ: 3.25 },
+  { minX: 1.35, maxX: 3.15, minZ: 0.85, maxZ: 2.45 }, // reading corner
+  { minX: -1.35, maxX: 1.35, minZ: -3.35, maxZ: -2.95 }, // string-light posts behind the bed
 ]
 
 export function inBounds(x, z, bounds = ROOM_BOUNDS) {

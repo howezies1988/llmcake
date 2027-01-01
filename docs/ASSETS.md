@@ -66,3 +66,62 @@ The elf keeps the procedural wander, tap-to-move, and stride `speed * dt * 9.2`.
 Screenshots and the wander clip for this pass are in `docs/screenshots/elf/`.
 
 Screenshots for this pass are `docs/screenshots/cc0/v3-desktop.png`, `v3-phone.png`, `v3-bed.png`, and `v3-tv.png`.
+
+## Grab3D furniture
+
+The `cozy-furniture` branch replaces the remaining procedural starter furniture with CC0 models from [Grab3D furniture](https://grab3d.com/models/furniture/). Each page lists **CC0 1.0**. The download URL pattern is `https://grab3d.com/dl/<slug>/<slug>.glb`. Compressed copies live in `web/public/models/cc0/`.
+
+Compression was a one-off `npx @gltf-transform/cli` pass: weld, resize to 512px or 1024px, WebP, then meshopt. Runtime loading still uses Three.js `GLTFLoader` and `MeshoptDecoder`. These files are lazy-loaded with the other CC0 props. Frozen captures wait until they are in the scene.
+
+| Name | Page | Source file | License | Original | Compressed |
+| --- | --- | --- | --- | --- | --- |
+| Old Wardrobe, light | https://grab3d.com/models/furniture/old-wardrobe-light/ | https://grab3d.com/dl/old-wardrobe-light/old-wardrobe-light.glb | CC0 1.0 | 977,824 bytes | 316,804 bytes |
+| Bookshelf | https://grab3d.com/models/furniture/bookshelf/ | https://grab3d.com/dl/bookshelf/bookshelf.glb | CC0 1.0 | 2,897,208 bytes | 426,120 bytes |
+| Dresser | https://grab3d.com/models/furniture/dresser/ | https://grab3d.com/dl/dresser/dresser.glb | CC0 1.0 | 903,224 bytes | 99,036 bytes |
+| Nightstand | https://grab3d.com/models/furniture/nightstand/ | https://grab3d.com/dl/nightstand/nightstand.glb | CC0 1.0 | 720,720 bytes | 61,596 bytes |
+| Desk Lamp | https://grab3d.com/models/furniture/desk-lamp/ | https://grab3d.com/dl/desk-lamp/desk-lamp.glb | CC0 1.0 | 722,976 bytes | 138,480 bytes |
+| Office Desk | https://grab3d.com/models/furniture/office-desk/ | https://grab3d.com/dl/office-desk/office-desk.glb | CC0 1.0 | 967,176 bytes | 111,252 bytes |
+| Dining Chair | https://grab3d.com/models/furniture/dining-chair/ | https://grab3d.com/dl/dining-chair/dining-chair.glb | CC0 1.0 | 613,796 bytes | 88,712 bytes |
+| Rug | https://grab3d.com/models/furniture/rug/ | https://grab3d.com/dl/rug/rug.glb | CC0 1.0 | 857,032 bytes | 165,628 bytes |
+| Curtains | https://grab3d.com/models/furniture/curtains/ | https://grab3d.com/dl/curtains/curtains.glb | CC0 1.0 | 1,250,164 bytes | 218,168 bytes |
+| String Lights | https://grab3d.com/models/furniture/string-lights/ | https://grab3d.com/dl/string-lights/string-lights.glb | CC0 1.0 | 992,596 bytes | 166,996 bytes |
+| Wall Art | https://grab3d.com/models/furniture/wall-art/ | https://grab3d.com/dl/wall-art/wall-art.glb | CC0 1.0 | 945,284 bytes | 162,284 bytes |
+| Wall Clock | https://grab3d.com/models/furniture/wall-clock/ | https://grab3d.com/dl/wall-clock/wall-clock.glb | CC0 1.0 | 1,230,160 bytes | 109,420 bytes |
+| Wingback Chair | https://grab3d.com/models/furniture/wingback-chair/ | https://grab3d.com/dl/wingback-chair/wingback-chair.glb | CC0 1.0 | 693,252 bytes | 110,464 bytes |
+| Side Table | https://grab3d.com/models/furniture/side-table/ | https://grab3d.com/dl/side-table/side-table.glb | CC0 1.0 | 550,272 bytes | 82,340 bytes |
+| Pouf | https://grab3d.com/models/furniture/pouf/ | https://grab3d.com/dl/pouf/pouf.glb | CC0 1.0 | 713,752 bytes | 123,928 bytes |
+| Floor Lamp | https://grab3d.com/models/furniture/floor-lamp/ | https://grab3d.com/dl/floor-lamp/floor-lamp.glb | CC0 1.0 | 711,096 bytes | 111,384 bytes |
+| Coat Rack | https://grab3d.com/models/furniture/coat-rack/ | https://grab3d.com/dl/coat-rack/coat-rack.glb | CC0 1.0 | 1,011,116 bytes | 160,664 bytes |
+| Blanket | https://grab3d.com/models/furniture/blanket/ | https://grab3d.com/dl/blanket/blanket.glb | CC0 1.0 | 1,176,536 bytes | 156,648 bytes |
+| Cushion | https://grab3d.com/models/furniture/cushion/ | https://grab3d.com/dl/cushion/cushion.glb | CC0 1.0 | 836,384 bytes | 136,632 bytes |
+| Houseplant Set | https://grab3d.com/models/furniture/houseplant-set/ | https://grab3d.com/dl/houseplant-set/houseplant-set.glb | CC0 1.0 | 1,337,696 bytes | 240,960 bytes |
+
+The 20 furniture files total **3,187,516 bytes**. With the earlier bedroom props and the Old Iron Bed, room GLBs other than the elf total **6,658,968 bytes**. Every small piece is under 400 KB. The wardrobe and bookshelf are under 600 KB.
+
+Catalog ids stay the same. `wardrobe`, `dresser`, `nightstand-left`, `nightstand-right`, `lamp-left`, `lamp-right`, `bookshelf`, `rug-center`, `string-lights`, `houseplant`, and `bed` still map to those ids. A catalog piece placed later uses the matching Grab3D model when it has loaded, and the procedural mesh only if the GLB is missing. The API and D1 schema are unchanged.
+
+### What replaced what
+
+- Procedural wardrobe → Old Wardrobe, light. The cobweb node stays hidden.
+- Procedural bookshelf → Bookshelf. The ladder shelf was left out because the closed bookcase holds the desk corner more calmly.
+- Procedural dresser → Dresser. Retro TV, cake, and vase stay on top.
+- Both procedural nightstands → Nightstand. The filmstrip projector stays on the left, and the alarm clock stays on the right.
+- Both procedural night lamps → Desk Lamp.
+- Procedural desk and chair → Office Desk and Dining Chair. Desk Lamp Arm 01, the cassette player, and the camera stay on the desk. The ukulele stays on the floor in front of it.
+- Procedural rug → Rug, kept open for wandering.
+- Procedural window curtains → Curtains, warmed from sage to linen. The window frame stays.
+- Procedural string lights → String Lights, stood behind the bed so the posts stay out of the walking path.
+- Procedural houseplant → Houseplant Set, moved to the front-right corner.
+- Procedural paintings → Wall Art on the back wall, with the Wall Clock beside it.
+- Reading corner, new: Wingback Chair, Side Table, Pouf, and Floor Lamp.
+- Coat Rack stands in the back-left corner by the wardrobe.
+
+The Old Iron Bed stays. The Grab3D blanket model is a drying rack plus a folded stack. Only the folded stack goes on the mattress, tinted rose. The cushion pile sits at the headboard. The rack itself is left out so it does not stand in the walkway beside the bed.
+
+Kept CC0 props: retro TV, alarm clock, headphones, ukulele, cake, vase, potted plant, and lounge chair. The lounge chair stays on the front floor, clear of the rug. The wooden crate, boombox, binoculars, camera, cassette player, desk lamp arm, and filmstrip projector also stay. Nothing from that liked set was dropped.
+
+Left unused from the downloaded set: armchair, bean-bag chair, and papasan chair, because the wingback already makes the reading corner; ladder shelf, because the bookcase fits the wall better; curtains-light, because the regular curtains were warmed instead; old-wardrobe, because the light wardrobe matches the pink dressers.
+
+Material tweaks: the wingback fabric is shifted from blue to dusty rose, and the wood legs stay wood. Curtain cloth is shifted to linen. The folded blankets are shifted to rose. Wood pieces keep their own finish, with the same warm roughness lift used for the earlier props.
+
+Screenshots for this pass are in `docs/screenshots/cozy/`.

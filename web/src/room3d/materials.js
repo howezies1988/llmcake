@@ -285,15 +285,24 @@ export function makeMaterial(color, extras = {}) {
     })
     applyMaps(material, maps, { ...extras, bumpScale: 0.028, normalScale: 0.55 })
   } else {
-    const profile = {
-      wood: { roughness: 0.62, metalness: 0.04, maps: woodMaps(color, { floor: Boolean(extras.floor) }) },
-      plaster: { roughness: VISUAL.plasterRoughness, metalness: 0.0, maps: plasterMaps(color) },
-      ceramic: { roughness: 0.34, metalness: 0.06 },
-      metal: { roughness: 0.28, metalness: 0.78 },
-      organic: { roughness: 0.7, metalness: 0.02 },
-      snow: { roughness: 0.95, metalness: 0 },
-      plain: { roughness: extras.roughness ?? 0.72, metalness: extras.metalness ?? 0.04 },
-    }[kind] || { roughness: 0.72, metalness: 0.04 }
+    // Build maps only for the requested kind. A plain lookup table would still
+    // evaluate woodMaps and plasterMaps for every new color.
+    let profile
+    if (kind === 'wood') {
+      profile = { roughness: 0.62, metalness: 0.04, maps: woodMaps(color, { floor: Boolean(extras.floor) }) }
+    } else if (kind === 'plaster') {
+      profile = { roughness: VISUAL.plasterRoughness, metalness: 0.0, maps: plasterMaps(color) }
+    } else if (kind === 'ceramic') {
+      profile = { roughness: 0.34, metalness: 0.06 }
+    } else if (kind === 'metal') {
+      profile = { roughness: 0.28, metalness: 0.78 }
+    } else if (kind === 'organic') {
+      profile = { roughness: 0.7, metalness: 0.02 }
+    } else if (kind === 'snow') {
+      profile = { roughness: 0.95, metalness: 0 }
+    } else {
+      profile = { roughness: extras.roughness ?? 0.72, metalness: extras.metalness ?? 0.04 }
+    }
 
     material = new THREE.MeshStandardMaterial({
       color: (extras.map || profile.maps) ? '#ffffff' : color,

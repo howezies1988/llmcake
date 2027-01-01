@@ -51,7 +51,7 @@ import {
   mulberry32,
   setTextureAnisotropy,
 } from './materials.js'
-import { CC0_PROPS, cloneIronBed, loadCc0Assets } from './cc0Props.js'
+import { CC0_PROPS, cloneFurniture, cloneIronBed, loadCc0Assets } from './cc0Props.js'
 
 export { VISUAL }
 
@@ -255,31 +255,36 @@ function place(scene, object, x, y, z, rotY = 0) {
 function starterRoom(scene) {
   const starterBed = place(scene, makeBed(), 0.15, 0, -1.55)
   starterBed.name = 'bed'
-  place(scene, makeNightstand(), -1.45, 0, -2.55)
-  place(scene, makeNightstand(), 1.75, 0, -2.55)
-  place(scene, makeLamp(), -1.45, 0.58, -2.62)
+  place(scene, makeNightstand(), -1.45, 0, -2.55).name = 'nightstand-left'
+  place(scene, makeNightstand(), 1.75, 0, -2.55).name = 'nightstand-right'
+  place(scene, makeLamp(), -1.45, 0.58, -2.62).name = 'lamp-left'
   // The right lamp sits back so the alarm clock can read on the front of the nightstand.
-  place(scene, makeLamp(), 1.75, 0.58, -2.7)
-  place(scene, makeRug(), 0.2, 0, 0.85)
-  place(scene, makeDesk(), -2.15, 0, 1.55, Math.PI / 2)
-  place(scene, makeChair(), -1.25, 0, 1.55, Math.PI / 2)
-  place(scene, makeWardrobe(), -2.85, 0, -1.7, Math.PI / 2)
-  place(scene, makeBookshelf(), -2.85, 0, 0.55, Math.PI / 2)
-  place(scene, makeDresser(), 2.55, 0, -2.35)
+  place(scene, makeLamp(), 1.75, 0.58, -2.7).name = 'lamp-right'
+  place(scene, makeRug(), 0.2, 0, 0.85).name = 'rug-center'
+  place(scene, makeDesk(), -2.15, 0, 1.55, Math.PI / 2).name = 'desk'
+  place(scene, makeChair(), -1.25, 0, 1.55, Math.PI / 2).name = 'desk-chair'
+  place(scene, makeWardrobe(), -2.85, 0, -1.7, Math.PI / 2).name = 'wardrobe'
+  place(scene, makeBookshelf(), -2.85, 0, 0.55, Math.PI / 2).name = 'bookshelf'
+  place(scene, makeDresser(), 2.55, 0, -2.35).name = 'dresser'
   place(scene, makeCabinet(), 3.05, 0, -0.35, -Math.PI / 2)
-  place(scene, makePlant(), 2.55, 0, 2.35)
-  place(scene, makePlant(true), -2.55, 0, 2.45)
+  place(scene, makePlant(), 2.55, 0, 2.35).name = 'plant-right'
+  place(scene, makePlant(true), -2.55, 0, 2.45).name = 'houseplant'
   const window = makeWindow()
+  window.name = 'window'
   window.position.set(1.55, 2.05, -ROOM / 2 + 0.12)
   scene.add(window)
   const lights = makeStringLights(4.4)
+  lights.name = 'string-lights'
   lights.position.set(0.1, 3.15, -ROOM / 2 + 0.28)
   scene.add(lights)
   const artA = makePainting('#8fb7d9')
+  artA.name = 'painting-a'
   artA.position.set(-1.15, 2.25, -ROOM / 2 + 0.12)
   const artB = makePainting('#e7b07a')
+  artB.name = 'painting-b'
   artB.position.set(-2.15, 2.15, -ROOM / 2 + 0.12)
   const artC = makePainting('#d98aa0')
+  artC.name = 'painting-c'
   artC.position.set(-ROOM / 2 + 0.12, 2.2, -1.4)
   artC.rotation.y = Math.PI / 2
   scene.add(artA, artB, artC)
@@ -316,18 +321,19 @@ function extraSlots() {
 function objectForModel(model, item) {
   const name = (item && (item.name || item.item_id || item.id)) || 'Item'
   if (model === 'bed') return cloneIronBed() || makeBed()
-  if (model === 'wardrobe') return makeWardrobe()
-  if (model === 'dresser') return makeDresser()
-  if (model === 'nightstand') return makeNightstand()
-  if (model === 'lamp') return makeLamp()
-  if (model === 'floorLamp') return makeFloorLamp()
-  if (model === 'stringLights') return makeStringLights(2.4)
-  if (model === 'rug') return makeRug()
-  if (model === 'bookshelf') return makeBookshelf()
-  if (model === 'plant') return makePlant()
-  if (model === 'tallPlant') return makePlant(true)
-  if (model === 'painting') return makePainting()
-  if (model === 'window' || model === 'curtains') return makeWindow()
+  if (model === 'wardrobe') return cloneFurniture('old_wardrobe') || makeWardrobe()
+  if (model === 'dresser') return cloneFurniture('dresser') || makeDresser()
+  if (model === 'nightstand') return cloneFurniture('nightstand') || makeNightstand()
+  if (model === 'lamp') return cloneFurniture('desk_lamp') || makeLamp()
+  if (model === 'floorLamp') return cloneFurniture('floor_lamp') || makeFloorLamp()
+  if (model === 'stringLights') return cloneFurniture('string_lights') || makeStringLights(2.4)
+  if (model === 'rug') return cloneFurniture('rug') || makeRug()
+  if (model === 'bookshelf') return cloneFurniture('bookshelf') || makeBookshelf()
+  if (model === 'plant') return cloneFurniture('houseplant_set') || makePlant()
+  if (model === 'tallPlant') return cloneFurniture('houseplant_set') || makePlant(true)
+  if (model === 'painting') return cloneFurniture('wall_art') || makePainting()
+  if (model === 'window' || model === 'curtains') return cloneFurniture('curtains') || makeWindow()
+  if (model === 'chair') return cloneFurniture('dining_chair') || makeChair()
   if (model === 'table') return makeTable()
   if (model === 'sofa') return makeSofa()
   if (model === 'mirror') return makeMirror()

@@ -511,8 +511,10 @@ export function makeWindow() {
   const mullionH = roundedBox(1.46, 0.04, 0.03, 0.01, wood('#f3e6d6'))
   mullionH.position.z = 0.078
   const curtainL = roundedBox(0.38, 1.5, 0.08, 0.04, fabric('#f0b7c4'))
+  curtainL.name = 'curtainL'
   curtainL.position.set(-0.78, -0.02, 0.1)
   const curtainR = curtainL.clone()
+  curtainR.name = 'curtainR'
   curtainR.position.x = 0.78
   g.add(frame, sky, hill, drift, pane, mullionV, mullionH, curtainL, curtainR)
   return g
