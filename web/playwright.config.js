@@ -8,6 +8,9 @@ process.env.LLMCAKE_E2E_RUN ||= randomUUID()
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  // Two SwiftShader rooms on a small runner stall each other's frames and
+  // context setup. One worker keeps the Chromium suite deterministic.
+  workers: 1,
   forbidOnly: true,
   retries: 0,
   reporter: 'list',

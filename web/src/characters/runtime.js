@@ -18,6 +18,16 @@ function clearAccessories(root) {
   })
   for (const node of doomed) {
     if (node.parent) node.parent.remove(node)
+    node.traverse((child) => {
+      if (child.geometry && !(child.geometry.userData && child.geometry.userData.shared)) child.geometry.dispose()
+      const material = child.material
+      if (!material) return
+      const list = Array.isArray(material) ? material : [material]
+      for (const item of list) {
+        if (!item || (item.userData && item.userData.shared)) continue
+        item.dispose()
+      }
+    })
   }
 }
 
@@ -197,8 +207,29 @@ function scaleContact(actor) {
   blob.scale.setScalar(moving ? 0.92 : 1)
 }
 
+export function restartCharacterActor(actor, rng = Math.random) {
+  const start = nearestWalkable(0.2, 1.55)
+  actor.root.position.set(start.x, 0, start.z)
+  actor.yaw = Math.PI * 0.28
+  actor.root.rotation.y = actor.yaw
+  actor.anim = 'idle'
+  actor.target = pickWanderTarget(rng)
+  actor.pauseUntil = 0.25
+  actor.actUntil = 0
+  actor.stride = 0
+  return actor
+}
+
 export function setActorLook(actor, characterId, accessories, rng = Math.random) {
-  const next = createCharacterActor(characterId, accessories, rng)
+  const nextId = characterId || actor.character.character_id
+  // Keep the skinned elf in place when only the accessories change. Rebuilding
+  // that mesh makes the next SwiftShader frame take tens of seconds.
+  if (actor.character.character_id === nextId) {
+    actor.accessories = [...(accessories || [])]
+    attachAccessories(actor.root, actor.character, actor.accessories)
+    return actor
+  }
+  const next = createCharacterActor(nextId, accessories, rng)
   next.root.position.copy(actor.root.position)
   next.yaw = actor.yaw
   next.root.rotation.y = actor.yaw

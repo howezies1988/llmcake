@@ -6,6 +6,7 @@ import { bedroomFits, modelForItem } from './catalogMap.js'
 import {
   createCharacterActor,
   floorPointFromPointer,
+  restartCharacterActor,
   sendActorTo,
   setActorLook,
   updateActor,
@@ -174,14 +175,23 @@ function fitKeyShadow(light) {
   camera.updateProjectionMatrix()
 }
 
-function addLights(scene, mobile) {
+function softwareRasterizer(renderer) {
+  const gl = renderer.getContext()
+  const info = gl && gl.getExtension && gl.getExtension('WEBGL_debug_renderer_info')
+  const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || '') : ''
+  return /swiftshader|llvmpipe|softpipe|software/i.test(name)
+}
+
+function addLights(scene, mobile, software) {
   scene.add(new THREE.HemisphereLight(0xd7e6f4, 0x6a4638, 0.42))
   scene.add(new THREE.AmbientLight(0xffd8c0, 0.1))
 
   const sun = new THREE.DirectionalLight(0xffe0bc, 1.05)
   sun.position.set(4.5, 7.5, 5.2)
   sun.castShadow = true
-  const map = mobile ? VISUAL.shadowMapMobile : VISUAL.shadowMapDesktop
+  // A 2048 map is fine on a GPU. SwiftShader, which Playwright uses, spends
+  // seconds on each shadow rebuild at that size and starves the other tests.
+  const map = mobile || software ? VISUAL.shadowMapMobile : VISUAL.shadowMapDesktop
   sun.shadow.mapSize.set(map, map)
   sun.shadow.radius = mobile ? VISUAL.shadowRadiusMobile : VISUAL.shadowRadiusDesktop
   sun.shadow.bias = VISUAL.shadowBias
@@ -577,7 +587,7 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
   addFloor(scene)
   addWalls(scene)
   if (mobile) addCornerDarkening(scene)
-  addLights(scene, mobile)
+  addLights(scene, mobile, softwareRasterizer(renderer))
   const lights = starterRoom(scene)
   applyEnvIntensity(scene, VISUAL.envIntensity)
 
@@ -677,9 +687,19 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     fitPoints = collectDioramaPoints(scene, actor.root)
   }
 
+  function sameLook(next) {
+    if (!actor || actor.character.character_id !== next.character_id) return false
+    const current = actor.accessories || []
+    const wanted = next.accessories || []
+    return current.length === wanted.length && current.every((id, index) => id === wanted[index])
+  }
+
   function seek(time) {
     rng = mulberry32(VISUAL.wanderSeed)
-    replaceActor(currentLook, rng)
+    // Rebuilding the skinned elf on every frozen frame makes SwiftShader redraw
+    // for tens of seconds. The same look can restart from the wander seed.
+    if (sameLook(currentLook)) restartCharacterActor(actor, rng)
+    else replaceActor(currentLook, rng)
     simTime = 0
     const step = 1 / 30
     while (simTime + 1e-6 < time) {
@@ -822,12 +842,14 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
       currentLook = next
       const previous = actor
       const replacement = setActorLook(actor, next.character_id, next.accessories, rng)
-      scene.remove(previous.root)
-      disposeObject(previous.root)
-      actor = replacement
-      scene.add(actor.root)
-      applyEnvIntensity(actor.root, VISUAL.envIntensity)
-      fitPoints = collectDioramaPoints(scene, actor.root)
+      if (replacement !== previous) {
+        scene.remove(previous.root)
+        disposeObject(previous.root)
+        actor = replacement
+        scene.add(actor.root)
+        applyEnvIntensity(actor.root, VISUAL.envIntensity)
+        fitPoints = collectDioramaPoints(scene, actor.root)
+      }
       markSceneDirty()
       publishDebug()
       if (paused) draw()

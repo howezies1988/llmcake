@@ -149,13 +149,26 @@ function saveCurrentLook() {
   lookNotice.value = ''
 }
 
-onMounted(boot)
+function onPageHide(event) {
+  // A cached page can come back. A real unload should release the WebGL context
+  // so the next room does not wait on SwiftShader teardown.
+  if (event.persisted) return
+  disposeScene()
+}
+
+onMounted(() => {
+  globalThis.addEventListener('pagehide', onPageHide)
+  boot()
+})
 watch(() => [props.botId, props.fixture], boot)
 watch(() => props.view, (view) => {
   cameraView.value = view || ''
   if (room) room.setView(cameraView.value)
 })
-onBeforeUnmount(disposeScene)
+onBeforeUnmount(() => {
+  globalThis.removeEventListener('pagehide', onPageHide)
+  disposeScene()
+})
 </script>
 
 <template>

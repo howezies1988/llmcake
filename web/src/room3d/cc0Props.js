@@ -115,6 +115,8 @@ function prepareClone(source, tint) {
     node.material = Array.isArray(node.material)
       ? node.material.map((material) => material.clone())
       : node.material.clone()
+    const list = Array.isArray(node.material) ? node.material : [node.material]
+    for (const material of list) material.userData.shared = false
   })
   tuneMaterials(root, tint)
   return root
@@ -346,28 +348,50 @@ function loadGltf(file) {
   })
 }
 
+// Clones share the cached geometry. A look change disposes the previous actor,
+// and that must not release buffers the next clone still draws.
+function markShared(root) {
+  root.traverse((node) => {
+    if (node.geometry) node.geometry.userData.shared = true
+    const material = node.material
+    if (!material) return
+    const list = Array.isArray(material) ? material : [material]
+    for (const item of list) {
+      if (!item) continue
+      item.userData.shared = true
+      for (const map of [item.map, item.normalMap, item.roughnessMap, item.metalnessMap, item.aoMap, item.emissiveMap]) {
+        if (map) map.userData.shared = true
+      }
+    }
+  })
+}
+
 function ensureSources() {
   if (loadPromise) return loadPromise
   loadPromise = Promise.all([
     ...CC0_PROPS.map(async (prop) => {
       const gltf = await loadGltf(prop.file)
+      markShared(gltf.scene)
       sources.set(prop.id, gltf.scene)
     }),
     loadGltf('headphones.glb').then((gltf) => {
       headphonesSource = gltf.scene
       headphonesSource.name = 'headphonesSource'
+      markShared(headphonesSource)
     }).catch(() => {
       headphonesSource = null
     }),
     loadGltf('old_iron_bed.glb').then((gltf) => {
       bedSource = gltf.scene
       bedSource.name = 'oldIronBedSource'
+      markShared(bedSource)
     }),
     loadElfModel(),
     ...[...new Set(COZY_FURNITURE.map((item) => item.source || item.id))].map(async (id) => {
       const item = COZY_FURNITURE.find((entry) => (entry.source || entry.id) === id)
       try {
         const gltf = await loadGltf(item.file)
+        markShared(gltf.scene)
         furnitureSources.set(id, gltf.scene)
       } catch {
         furnitureSources.delete(id)
@@ -385,7 +409,10 @@ export function cloneHeadphones() {
     if (!node.isMesh) return
     node.castShadow = false
     node.receiveShadow = true
-    if (node.material) node.material = node.material.clone()
+    if (node.material) {
+      node.material = node.material.clone()
+      node.material.userData.shared = false
+    }
   })
   tuneMaterials(clone)
   clone.traverse((node) => {
