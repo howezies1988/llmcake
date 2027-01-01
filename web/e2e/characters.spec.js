@@ -56,7 +56,7 @@ test('characters switch, dress, reject bad accessories, persist, and wander', as
   await page.getByTestId('customize-toggle').click()
   await expect(page.getByTestId('customize-panel')).toBeVisible()
   await page.getByTestId('accessory-baseball_cap').click()
-  await expect(page.getByTestId('accessory-reject')).toContainText('hat')
+  await expect(page.getByTestId('accessory-reject')).toContainText('cap')
   await expect(canvas).not.toHaveAttribute('data-accessories', /baseball_cap/)
   await page.getByTestId('accessory-utility_vest').click()
   await expect(page.getByTestId('accessory-reject')).toContainText('vest')

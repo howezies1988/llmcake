@@ -67,7 +67,9 @@ The slime has no legs, so the baked clips are the motion. An `AnimationMixer` pl
 
 The blob stays about 1.0 m tall, with the bottom planted at y = 0. Air, Depth, and Syrup stay blended with depth writes off. There is no transmission. Roughness is lifted a little so the cozy lights do not blow out the jelly. The opaque jelly and film meshes cast the shadow.
 
-`socket_head` sits on top of the blob and `socket_face` sits on the front. Headphones and sunglasses fit those sockets. The baseball cap, antenna, and utility vest are refused, because the slime has no brim, no antenna socket, and no chest.
+`socket_head` sits on top of the blob and follows the animated crown. `socket_face` follows the glass eye. Headphones and sunglasses fit those sockets. The baseball cap, antenna, and utility vest are refused, because the slime has no brim, no antenna socket, and no chest.
+
+Screenshots and the wander clip for this pass are in `docs/screenshots/slime/`.
 
 ## Elf character
 

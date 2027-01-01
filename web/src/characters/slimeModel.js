@@ -154,8 +154,8 @@ export function cloneSlime() {
     hopTime: 0,
   }
   // Top of the blob and the front face, in the model's own metres after planting.
-  addSocket(root, 'socket_head', [0, 0.98, 0])
-  addSocket(root, 'socket_face', [0, 0.62, 0.42])
+  addSocket(root, 'socket_head', [0, 0.94, 0])
+  addSocket(root, 'socket_face', [0, 0.62, 0.58])
   playSlimeClip(root, 'idle', 0)
   mixer.update(0)
   return root
@@ -227,6 +227,48 @@ export function slimeAirborne(root) {
   return phase >= HOP_AIR_START && phase <= HOP_AIR_END
 }
 
+function followSlimeSockets(root) {
+  const head = root.getObjectByName('socket_head')
+  const face = root.getObjectByName('socket_face')
+  if (!head || !face) return
+  root.updateMatrixWorld(true)
+  const box = new THREE.Box3()
+  let started = false
+  root.traverse((node) => {
+    if (!node.isSkinnedMesh) return
+    node.skeleton.update()
+    node.computeBoundingBox()
+    const meshBox = node.boundingBox.clone().applyMatrix4(node.matrixWorld)
+    if (!started) {
+      box.copy(meshBox)
+      started = true
+    } else box.union(meshBox)
+  })
+  if (!started) return
+  const center = root.worldToLocal(box.getCenter(new THREE.Vector3()))
+  const top = root.worldToLocal(new THREE.Vector3(
+    (box.min.x + box.max.x) * 0.5,
+    box.max.y,
+    (box.min.z + box.max.z) * 0.5,
+  ))
+  head.position.set(center.x, top.y - 0.04, center.z)
+  const eye = root.getObjectByName('mesh_0_3')
+  if (eye) {
+    eye.skeleton.update()
+    eye.computeBoundingBox()
+    const eyeBox = eye.boundingBox.clone().applyMatrix4(eye.matrixWorld)
+    const eyeCenter = root.worldToLocal(eyeBox.getCenter(new THREE.Vector3()))
+    const outward = eyeCenter.clone().sub(center)
+    outward.y = 0
+    if (outward.lengthSq() < 1e-6) outward.set(0, 0, 1)
+    outward.normalize()
+    face.position.copy(eyeCenter).addScaledVector(outward, 0.05)
+    face.rotation.y = Math.atan2(outward.x, outward.z)
+  } else {
+    face.position.set(center.x, center.y + 0.2, center.z)
+  }
+}
+
 export function setSlimePose(root, anim, dt) {
   const rig = root && root.userData.rig
   if (!rig) return
@@ -242,6 +284,7 @@ export function setSlimePose(root, anim, dt) {
   }
   if (clip === 'flinch') rig.actions.flinch.timeScale = 1
   rig.mixer.update(dt)
+  followSlimeSockets(root)
   // A happy hop gets a small extra squash on the model, without moving the planted root.
   if (anim === 'celebrate') {
     const squash = 1 + Math.sin(rig.hopTime * 9) * 0.04

@@ -198,16 +198,21 @@ onBeforeUnmount(() => {
             >
               {{ character.name }}
             </button>
-            <button
-              class="room3d-btn"
-              data-testid="customize-toggle"
-              type="button"
-              @click="customizeOpen = !customizeOpen"
-            >
-              {{ customizeOpen ? 'Close customize' : 'Customize' }}
-            </button>
+          <button
+            class="room3d-btn"
+            data-testid="customize-toggle"
+            type="button"
+            @click="customizeOpen = !customizeOpen"
+          >
+            {{ customizeOpen ? 'Close customize' : 'Customize' }}
+          </button>
           </div>
-        </div>
+        <p
+          class="room3d-credit"
+          data-testid="bedroom-3d-credit"
+        >
+          Slime model by Irkhin Games, from the Monsters Pack.
+        </p>
         <div
           v-if="customizeOpen"
           class="room3d-customize"
@@ -251,6 +256,7 @@ onBeforeUnmount(() => {
           >
             {{ savedNote }}
           </p>
+        </div>
         </div>
         <p class="room3d-kicker">
           Agent home
@@ -310,12 +316,6 @@ onBeforeUnmount(() => {
             <span>{{ modelForItem(item).mapped ? 'in the room' : 'stand-in' }}</span>
           </li>
         </ul>
-        <p
-          class="room3d-credit"
-          data-testid="bedroom-3d-credit"
-        >
-          Slime model by Irkhin Games, from the Monsters Pack.
-        </p>
         <div class="room3d-actions">
           <a
             class="room3d-btn"

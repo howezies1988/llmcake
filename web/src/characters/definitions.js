@@ -41,12 +41,13 @@ export const CHARACTERS = {
     animations: ['idle', 'hop', 'flinch', 'wave', 'celebrate'],
     accessories: ['sunglasses', 'headphones'],
     attachment_points: {
-      head: { position: [0, 0.98, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
-      face: { position: [0, 0.62, 0.42], rotation: [0, 0, 0], scale: [1, 1, 1] },
+      head: { position: [0, 0.94, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+      face: { position: [0, 0.62, 0.58], rotation: [0, 0, 0], scale: [1, 1, 1] },
     },
     accessory_fits: {
-      headphones: { position: [0, 0.98, 0.0], rotation: [0, 0, 0], scale: [2.15, 2.15, 2.15] },
-      sunglasses: { position: [0, 0.64, 0.46], rotation: [0, 0, 0], scale: [1.35, 1.35, 1.35] },
+      // Sockets already sit on the crown and the face. These are local offsets from those sockets.
+      headphones: { position: [0, 0.02, 0.0], rotation: [0, 0, 0], scale: [2.55, 2.55, 2.55] },
+      sunglasses: { position: [0, 0.0, 0.02], rotation: [0, 0, 0], scale: [2.15, 2.15, 2.15] },
     },
     scale: 1,
     hover: 0,
