@@ -24,7 +24,9 @@ function assetUrl() {
 }
 
 function shadowBlob() {
-  const blob = contactShadow(0.42, 0.16)
+  const blob = contactShadow(1.02, 0.66)
+  // The CC0 rug top sits just under 0.03, so the blob has to clear that surface.
+  blob.position.y = 0.046
   blob.userData.contact = true
   return blob
 }

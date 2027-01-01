@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { VISUAL } from './visual.js'
-import { boostPracticals, createLightingManager, groundFurniture } from './lightingManager.js'
+import { boostPracticals, createLightingManager, groundFurniture, prepareRoomLighting } from './lightingManager.js'
 import { DEFAULT_LIGHTING_PRESET, resolveLightingPreset } from './lightingPresets.js'
 import { bedroomFits, modelForItem } from './catalogMap.js'
 import {
@@ -107,26 +107,34 @@ function addWalls(scene) {
   const wall = plaster('#f3e6d4')
   const trim = wood('#f0d2c4')
   const back = roundedBox(ROOM, WALL_H, 0.16, 0.04, wall, 5)
+  back.name = 'wall-back'
   back.position.set(0, WALL_H / 2, -ROOM / 2)
   const left = roundedBox(0.16, WALL_H, ROOM, 0.04, wall, 5)
+  left.name = 'wall-left'
   left.position.set(-ROOM / 2, WALL_H / 2, 0)
   scene.add(back, left)
 
   const backTrim = roundedBox(ROOM, 0.12, 0.2, 0.03, trim, 4)
+  backTrim.name = 'wall-trim-back'
   backTrim.position.set(0, 0.08, -ROOM / 2 + 0.02)
   const leftTrim = roundedBox(0.2, 0.12, ROOM, 0.03, trim, 4)
+  leftTrim.name = 'wall-trim-left'
   leftTrim.position.set(-ROOM / 2 + 0.02, 0.08, 0)
   const backCap = roundedBox(ROOM + 0.04, 0.08, 0.22, 0.03, trim, 4)
+  backCap.name = 'wall-cap-back'
   backCap.position.set(0, WALL_H + 0.02, -ROOM / 2)
   const leftCap = roundedBox(0.22, 0.08, ROOM + 0.04, 0.03, trim, 4)
+  leftCap.name = 'wall-cap-left'
   leftCap.position.set(-ROOM / 2, WALL_H + 0.02, 0)
   scene.add(backTrim, leftTrim, backCap, leftCap)
 
   const roofMat = makeMaterial('#eef3f8', { kind: 'snow' })
   const roofBack = roundedBox(ROOM + 0.9, 0.42, 1.45, 0.16, roofMat, 5)
+  roofBack.name = 'roof-back'
   roofBack.position.set(0, WALL_H + 0.22, -ROOM / 2 + 0.18)
   roofBack.rotation.x = -0.32
   const roofLeft = roundedBox(1.45, 0.42, ROOM + 0.9, 0.16, roofMat, 5)
+  roofLeft.name = 'roof-left'
   roofLeft.position.set(-ROOM / 2 + 0.18, WALL_H + 0.22, 0)
   roofLeft.rotation.z = 0.32
   scene.add(roofBack, roofLeft)
@@ -471,6 +479,7 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
   applyEnvIntensity(scene, VISUAL.envIntensity)
   lightingManager.normalize(scene)
   boostPracticals(scene)
+  prepareRoomLighting(scene)
   groundFurniture(scene)
 
   let currentLook = look || readLook(botId)
@@ -683,6 +692,7 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     applyEnvIntensity(scene, VISUAL.envIntensity)
     lightingManager.normalize(scene)
     boostPracticals(scene)
+    prepareRoomLighting(scene)
     groundFurniture(scene)
     canvas.dataset.cc0Ready = '1'
     canvas.dataset.cc0Props = CC0_PROPS.map((prop) => prop.id).join(',')

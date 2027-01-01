@@ -385,7 +385,7 @@ export function contactShadow(radius = 0.4, opacity = 0.16) {
     }),
   )
   mesh.rotation.x = -Math.PI / 2
-  mesh.position.y = 0.018
+  mesh.position.y = 0.028
   mesh.renderOrder = 1
   mesh.userData.contact = true
   mesh.castShadow = false
