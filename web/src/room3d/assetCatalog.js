@@ -6,7 +6,15 @@ export const ASSET_CATALOG = [
     license: 'original to this repository',
     dimensions: '128x128 prop maps and 256x256 floor maps with roughness, bump, and normal',
     material_profile: 'wood, roughness 0.62, metalness 0.04, plank seams on the floor',
-    compatibility: 'floors, furniture frames, shelves, cabinet posts',
+    compatibility: 'furniture frames, shelves, cabinet posts',
+  },
+  {
+    id: 'woodfloor064',
+    source: 'https://ambientcg.com/view?id=WoodFloor064',
+    license: 'CC0 1.0',
+    dimensions: '1024px WebP color plus a normal map with roughness packed in alpha, 385748 bytes total',
+    material_profile: 'MeshStandardMaterial, sRGB color, linear normal and roughness, repeat 2, roughness 0.94',
+    compatibility: 'bedroom floor surface, with the procedural slab and base trim kept',
   },
   {
     id: 'proc-plaster',

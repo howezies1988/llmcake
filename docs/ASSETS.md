@@ -71,6 +71,24 @@ The blob stays about 1.0 m tall, with the bottom planted at y = 0. Air, Depth, a
 
 Screenshots and the wander clip for this pass are in `docs/screenshots/slime/`.
 
+## WoodFloor064
+
+The bedroom floor uses ambientCG **WoodFloor064**: [https://ambientcg.com/view?id=WoodFloor064](https://ambientcg.com/view?id=WoodFloor064). License: **CC0 1.0**. Credit: ambientCG.
+
+The 1K JPG color, NormalGL, and roughness maps were resized only as needed (they were already 1024) and converted to WebP. Roughness is packed into the normal map alpha, then unpacked at load into a roughness map. Shipped files:
+
+| File | Bytes |
+| --- | --- |
+| `web/public/textures/woodfloor064/color.webp` | 66,846 |
+| `web/public/textures/woodfloor064/normal-rough.webp` | 326,554 |
+| Total | 393,400 |
+
+The color map is sRGB. The normal and roughness maps stay linear. The tile repeats twice across the 7.2 m room, so the planks read about 12 cm wide. Anisotropy uses the renderer's maximum so the isometric view stays crisp. The slab and the darker base trim stay. The old procedural plank strips are gone, because the photo texture now carries the boards.
+
+The source color map is dark, so the shipped WebP is brightened and slightly desaturated before tinting with `#f3e6d6`. Roughness stays high (`0.94`) so the floor stays matte and less orange under the cozy lights. Frozen captures wait for these textures with the other room assets, then the shadow map is marked dirty.
+
+Before and after floor shots are `docs/screenshots/slime/floor-before.png` and `floor-after.png`.
+
 ## Elf character
 
 The earlier elf pass used the selector label **Elf**. That character is replaced by the Jelly Slime above. The notes below are from that pass.

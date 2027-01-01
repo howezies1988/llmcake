@@ -53,6 +53,7 @@ import {
   setTextureAnisotropy,
 } from './materials.js'
 import { CC0_PROPS, cloneFurniture, cloneIronBed, loadCc0Assets } from './cc0Props.js'
+import { applyWoodFloor, loadWoodFloor } from './woodFloor.js'
 
 export { VISUAL }
 
@@ -64,14 +65,6 @@ function addFloor(scene) {
   floor.position.y = -0.09
   floor.receiveShadow = true
   scene.add(floor)
-
-  const plankColors = ['#b56f48', '#ae6844', '#bc7650', '#a86440']
-  for (let i = 0; i < 12; i += 1) {
-    const plank = roundedBox(ROOM, 0.02, 0.52, 0.008, wood(plankColors[i % plankColors.length], { floor: true }), 2)
-    plank.position.set(0, 0.012, -ROOM / 2 + 0.35 + i * 0.58)
-    plank.receiveShadow = true
-    scene.add(plank)
-  }
 
   const base = roundedBox(ROOM + 0.55, 0.22, ROOM + 0.55, 0.07, wood('#8d5a3c'), 4)
   base.position.y = -0.22
@@ -792,11 +785,13 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     fitPoints = collectDioramaPoints(scene, actor.root)
   }
 
-  const assetsReady = loadCc0Assets(scene).then(() => {
+  const assetsReady = Promise.all([loadCc0Assets(scene), loadWoodFloor()]).then(([, floorMaps]) => {
     if (disposed) return
+    applyWoodFloor(scene, floorMaps, renderer.capabilities.getMaxAnisotropy())
     refreshLookAfterAssets()
     canvas.dataset.cc0Ready = '1'
     canvas.dataset.cc0Props = CC0_PROPS.map((prop) => prop.id).join(',')
+    canvas.dataset.floorReady = floorMaps ? '1' : 'fallback'
     markSceneDirty()
     if (paused) draw()
     publishDebug()
