@@ -88,8 +88,45 @@ test('frozen renderOnce frames match pixel for pixel', async ({ page }) => {
   await expect(canvas).toHaveAttribute('data-paused', '1')
 })
 
-test('mobile viewport does not fetch the desktop AO chunk', async ({ page }) => {
-  test.setTimeout(60000)
+test('lighting presets switch without growing renderer resources', async ({ page }) => {
+  test.setTimeout(90000)
+  await page.goto(`${ctx.origin}/app/#/room?fixture=1&freeze=1&lighting=neutral_interior`)
+  const canvas = page.getByTestId('bedroom-3d-canvas')
+  await expect(canvas).toHaveAttribute('data-ready', '1', { timeout: 30000 })
+  await expect(canvas).toHaveAttribute('data-lighting', 'neutral_interior')
+  const switched = await page.evaluate(() => {
+    const room = globalThis.__llmcakeRoom
+    room.renderOnce({ time: 0.8, paused: true })
+    const before = room.rendererInfo()
+    for (let i = 0; i < 4; i += 1) {
+      room.setLightingPreset(i % 2 === 0 ? 'cozy_bedroom' : 'neutral_interior')
+      room.renderOnce({ time: 0.8, paused: true })
+    }
+    room.setLightingPreset('cozy_bedroom')
+    room.renderOnce({ time: 0.8, paused: true })
+    const after = room.rendererInfo()
+    const lights = []
+    room.scene.traverse((node) => {
+      if (node.isLight) lights.push(node.type)
+    })
+    return {
+      before,
+      after,
+      preset: room.scene.getObjectByName('lighting-sun') ? 'ready' : 'missing',
+      lights,
+      shadowCasters: lights.filter((type) => type === 'DirectionalLight').length,
+    }
+  })
+  expect(switched.preset).toBe('ready')
+  expect(switched.lights.filter((type) => type === 'PointLight').length).toBe(2)
+  expect(switched.shadowCasters).toBe(1)
+  expect(switched.after.programs).toBe(switched.before.programs)
+  expect(switched.after.geometries).toBe(switched.before.geometries)
+  expect(switched.after.textures).toBe(switched.before.textures)
+  await expect(canvas).toHaveAttribute('data-lighting', 'cozy_bedroom')
+})
+
+test('mobile viewport does not fetch the desktop AO chunk', { timeout: 60000 }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const urls = []
   page.on('request', (request) => {

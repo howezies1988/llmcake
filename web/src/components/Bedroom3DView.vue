@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppHeader from './AppHeader.vue'
 import SiteFooter from './SiteFooter.vue'
 import { createBedroomScene } from '../room3d/buildBedroom.js'
+import { lightingPresetFromSearch } from '../room3d/lightingPresets.js'
 import { avatarPortraitUrl, loadRoomBot } from '../room3d/loadBot.js'
 import { modelForItem } from '../room3d/catalogMap.js'
 import { listAccessories, listCharacters } from '../characters/definitions.js'
@@ -27,6 +28,12 @@ const lookNotice = ref('')
 const savedNote = ref('')
 let room = null
 let resizeObs = null
+
+function lightingPresetFromLocation() {
+  const location = globalThis.location
+  if (!location) return ''
+  return lightingPresetFromSearch(location.search || '', location.hash || '')
+}
 
 const characters = listCharacters()
 const accessories = listAccessories()
@@ -78,12 +85,14 @@ async function mountScene() {
   disposeScene()
   if (!canvas.value || errorMsg.value) return
   const freeze = Boolean(globalThis.location && /(?:\?|&)freeze=1(?:&|$)/.test(globalThis.location.hash.split('?')[1] || ''))
+  const lighting = lightingPresetFromLocation()
   const nextRoom = createBedroomScene({
     canvas: canvas.value,
     view: cameraView.value,
     look: look.value,
     botId: lookKey.value,
     freeze,
+    lighting,
   })
   room = nextRoom
   if (nextRoom.ready) await nextRoom.ready

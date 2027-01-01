@@ -82,10 +82,11 @@ export function applyWoodFloor(scene, maps, anisotropy = 1) {
     normalMap: maps.normalMap,
     normalScale: new THREE.Vector2(0.55, 0.55),
     roughnessMap: maps.roughnessMap,
-    roughness: 0.94,
+    roughness: 0.78,
     metalness: 0.02,
-    envMapIntensity: 0.22,
+    envMapIntensity: 0.24,
   })
+  material.userData.surface = 'wood'
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM, ROOM), material)
   floor.name = 'woodFloor064'
   floor.rotation.x = -Math.PI / 2

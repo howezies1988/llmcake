@@ -289,7 +289,7 @@ export function makeMaterial(color, extras = {}) {
     // evaluate woodMaps and plasterMaps for every new color.
     let profile
     if (kind === 'wood') {
-      profile = { roughness: 0.62, metalness: 0.04, maps: woodMaps(color, { floor: Boolean(extras.floor) }) }
+      profile = { roughness: 0.72, metalness: 0.04, maps: woodMaps(color, { floor: Boolean(extras.floor) }) }
     } else if (kind === 'plaster') {
       profile = { roughness: VISUAL.plasterRoughness, metalness: 0.0, maps: plasterMaps(color) }
     } else if (kind === 'ceramic') {
@@ -324,6 +324,7 @@ export function makeMaterial(color, extras = {}) {
       })
     }
   }
+  material.userData.surface = kind === 'plain' ? 'plain' : kind
   materialCache.set(key, material)
   return material
 }
@@ -360,9 +361,10 @@ function contactTextureMap() {
   const canvas = makeCanvas(256)
   const ctx = canvas.getContext('2d')
   const gradient = ctx.createRadialGradient(128, 128, 18, 128, 128, 124)
-  gradient.addColorStop(0, 'rgba(40, 22, 16, 1)')
-  gradient.addColorStop(0.55, 'rgba(40, 22, 16, 0.38)')
-  gradient.addColorStop(1, 'rgba(40, 22, 16, 0)')
+  gradient.addColorStop(0, 'rgba(28, 14, 10, 1)')
+  gradient.addColorStop(0.62, 'rgba(28, 14, 10, 0.72)')
+  gradient.addColorStop(0.86, 'rgba(28, 14, 10, 0.22)')
+  gradient.addColorStop(1, 'rgba(28, 14, 10, 0)')
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, 256, 256)
   contactTexture = new THREE.CanvasTexture(canvas)
@@ -372,7 +374,7 @@ function contactTextureMap() {
   return contactTexture
 }
 
-export function contactShadow(radius = 0.4, opacity = 0.12) {
+export function contactShadow(radius = 0.4, opacity = 0.16) {
   const mesh = new THREE.Mesh(
     new THREE.CircleGeometry(radius, 48),
     new THREE.MeshBasicMaterial({

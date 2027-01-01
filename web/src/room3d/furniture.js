@@ -464,7 +464,7 @@ export function makeStringLights(width = 3.4) {
     const y = Math.sin(t * Math.PI) * 0.18
     pts.push(new THREE.Vector3(x, y, 0))
     if (i > 0 && i < 10) {
-      const bulb = sph(0.07, mat('#ffe2a8', { emissive: 0xffc978, emissiveIntensity: 1.1, roughness: 0.3 }))
+      const bulb = sph(0.07, mat('#ffe2a8', { emissive: 0xffc978, emissiveIntensity: 1.45, roughness: 0.34 }))
       bulb.position.set(x, y - 0.06, 0)
       bulbs.push(bulb)
       g.add(bulb)

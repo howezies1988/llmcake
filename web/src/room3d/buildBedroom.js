@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { PMREMGenerator } from 'three'
 import { VISUAL } from './visual.js'
+import { boostPracticals, createLightingManager, groundFurniture } from './lightingManager.js'
+import { DEFAULT_LIGHTING_PRESET, resolveLightingPreset } from './lightingPresets.js'
 import { bedroomFits, modelForItem } from './catalogMap.js'
 import {
   createCharacterActor,
@@ -79,7 +80,7 @@ function addCornerDarkening(scene) {
     canvas.height = 64
     const ctx = canvas.getContext('2d')
     const gradient = ctx.createLinearGradient(0, 0, 0, 64)
-    gradient.addColorStop(0, 'rgba(42, 24, 18, 0.16)')
+    gradient.addColorStop(0, 'rgba(42, 24, 18, 0.22)')
     gradient.addColorStop(1, 'rgba(42, 24, 18, 0)')
     ctx.fillStyle = gradient
     ctx.fillRect(0, 0, 64, 64)
@@ -131,124 +132,11 @@ function addWalls(scene) {
   scene.add(roofBack, roofLeft)
 }
 
-function fitKeyShadow(light) {
-  light.target.position.set(0, 0.7, 0)
-  light.target.updateMatrixWorld()
-  light.updateMatrixWorld()
-  light.shadow.updateMatrices(light)
-  const camera = light.shadow.camera
-  const inverse = camera.matrixWorldInverse
-  const corners = []
-  for (const x of [-4.2, 4.2]) {
-    for (const y of [-0.45, 4.6]) {
-      for (const z of [-4.2, 4.2]) {
-        corners.push(new THREE.Vector3(x, y, z).applyMatrix4(inverse))
-      }
-    }
-  }
-  let minX = Infinity
-  let maxX = -Infinity
-  let minY = Infinity
-  let maxY = -Infinity
-  let minDepth = Infinity
-  let maxDepth = -Infinity
-  for (const point of corners) {
-    minX = Math.min(minX, point.x)
-    maxX = Math.max(maxX, point.x)
-    minY = Math.min(minY, point.y)
-    maxY = Math.max(maxY, point.y)
-    const depth = -point.z
-    minDepth = Math.min(minDepth, depth)
-    maxDepth = Math.max(maxDepth, depth)
-  }
-  const pad = 0.28
-  camera.left = minX - pad
-  camera.right = maxX + pad
-  camera.bottom = minY - pad
-  camera.top = maxY + pad
-  camera.near = Math.max(0.4, minDepth - pad)
-  camera.far = maxDepth + pad
-  camera.updateProjectionMatrix()
-}
-
 function softwareRasterizer(renderer) {
   const gl = renderer.getContext()
   const info = gl && gl.getExtension && gl.getExtension('WEBGL_debug_renderer_info')
   const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || '') : ''
   return /swiftshader|llvmpipe|softpipe|software/i.test(name)
-}
-
-function addLights(scene, mobile, software) {
-  scene.add(new THREE.HemisphereLight(0xd7e6f4, 0x6a4638, 0.42))
-  scene.add(new THREE.AmbientLight(0xffd8c0, 0.1))
-
-  const sun = new THREE.DirectionalLight(0xffe0bc, 1.05)
-  sun.position.set(4.5, 7.5, 5.2)
-  sun.castShadow = true
-  // A 2048 map is fine on a GPU. SwiftShader, which Playwright uses, spends
-  // seconds on each shadow rebuild at that size and starves the other tests.
-  const map = mobile || software ? VISUAL.shadowMapMobile : VISUAL.shadowMapDesktop
-  sun.shadow.mapSize.set(map, map)
-  sun.shadow.radius = mobile ? VISUAL.shadowRadiusMobile : VISUAL.shadowRadiusDesktop
-  sun.shadow.bias = VISUAL.shadowBias
-  sun.shadow.normalBias = VISUAL.shadowNormalBias
-  scene.add(sun)
-  scene.add(sun.target)
-  fitKeyShadow(sun)
-
-  const fill = new THREE.DirectionalLight(0xc5ddf2, 0.38)
-  fill.position.set(1.8, 3.4, -4.6)
-  fill.castShadow = false
-  scene.add(fill)
-
-  const rim = new THREE.DirectionalLight(0xffe7d2, 0.28)
-  rim.position.set(-3.6, 3.2, 2.4)
-  rim.castShadow = false
-  scene.add(rim)
-
-  const lampA = new THREE.PointLight(0xffc98a, 1.05, 5.5, 2)
-  lampA.position.set(1.55, 1.35, -1.55)
-  lampA.castShadow = false
-  const lampB = new THREE.PointLight(0xffc98a, 0.95, 5.5, 2)
-  lampB.position.set(-1.55, 1.35, -1.55)
-  lampB.castShadow = false
-  const windowGlow = new THREE.PointLight(0xc5ddf2, 0.22, 5, 2)
-  windowGlow.position.set(1.7, 2.1, -3.1)
-  const stringGlow = new THREE.PointLight(0xffd7a0, 0.48, 5, 2)
-  stringGlow.position.set(0.1, 2.95, -3.15)
-  scene.add(lampA, lampB, windowGlow, stringGlow)
-}
-
-function makeRoomEnvironment(renderer) {
-  const canvas = globalThis.document.createElement('canvas')
-  canvas.width = 256
-  canvas.height = 128
-  const ctx = canvas.getContext('2d')
-  const sky = ctx.createLinearGradient(0, 0, 0, 128)
-  sky.addColorStop(0, '#f0d2b4')
-  sky.addColorStop(0.42, '#e7c2a4')
-  sky.addColorStop(0.72, '#8d6a58')
-  sky.addColorStop(1, '#3a2a24')
-  ctx.fillStyle = sky
-  ctx.fillRect(0, 0, 256, 128)
-  const windowFill = ctx.createRadialGradient(188, 58, 4, 188, 58, 46)
-  windowFill.addColorStop(0, 'rgba(186, 214, 236, 0.85)')
-  windowFill.addColorStop(1, 'rgba(186, 214, 236, 0)')
-  ctx.fillStyle = windowFill
-  ctx.fillRect(0, 0, 256, 128)
-  const ceiling = ctx.createRadialGradient(128, 8, 4, 128, 8, 70)
-  ceiling.addColorStop(0, 'rgba(255, 214, 170, 0.7)')
-  ceiling.addColorStop(1, 'rgba(255, 214, 170, 0)')
-  ctx.fillStyle = ceiling
-  ctx.fillRect(0, 0, 256, 128)
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.mapping = THREE.EquirectangularReflectionMapping
-  texture.colorSpace = THREE.SRGBColorSpace
-  const pmrem = new PMREMGenerator(renderer)
-  const env = pmrem.fromEquirectangular(texture)
-  texture.dispose()
-  pmrem.dispose()
-  return env
 }
 
 function place(scene, object, x, y, z, rotY = 0) {
@@ -553,7 +441,7 @@ function disposeObject(root) {
   })
 }
 
-export function createBedroomScene({ canvas, view = '', look = null, botId = '', freeze = false }) {
+export function createBedroomScene({ canvas, view = '', look = null, botId = '', freeze = false, lighting = DEFAULT_LIGHTING_PRESET }) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -562,30 +450,28 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
   })
   const mobile = isMobileViewport(canvas)
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, VISUAL.dprCap))
-  renderer.shadowMap.enabled = true
-  // Three r182 remaps PCFSoftShadowMap to PCFShadowMap. This PCF path uses shadow.radius.
-  renderer.shadowMap.type = THREE.PCFShadowMap
-  renderer.shadowMap.autoUpdate = false
-  renderer.shadowMap.needsUpdate = true
-  renderer.outputColorSpace = THREE.SRGBColorSpace
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = VISUAL.exposure
   setTextureAnisotropy(renderer)
 
   const scene = new THREE.Scene()
   scene.background = new THREE.Color('#1a1224')
   scene.fog = new THREE.Fog('#1a1224', 16, 28)
 
-  const env = makeRoomEnvironment(renderer)
-  scene.environment = env.texture
-  scene.environmentIntensity = VISUAL.envIntensity
+  const lightingManager = createLightingManager({
+    renderer,
+    scene,
+    mobile,
+    software: softwareRasterizer(renderer),
+  })
+  lightingManager.applyPreset(resolveLightingPreset(lighting))
 
   addFloor(scene)
   addWalls(scene)
-  if (mobile) addCornerDarkening(scene)
-  addLights(scene, mobile, softwareRasterizer(renderer))
+  addCornerDarkening(scene)
   const lights = starterRoom(scene)
   applyEnvIntensity(scene, VISUAL.envIntensity)
+  lightingManager.normalize(scene)
+  boostPracticals(scene)
+  groundFurniture(scene)
 
   let currentLook = look || readLook(botId)
   let rng = mulberry32(VISUAL.wanderSeed)
@@ -609,16 +495,16 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
   controls.target.copy(camera.userData.target)
   controls.update()
 
-  let composerApi = null
-  let renderPath = 'direct-webgl'
+  const renderPath = 'direct-webgl'
   let disposed = false
   canvas.dataset.renderPath = renderPath
   canvas.dataset.shadowsFrozen = '1'
   canvas.dataset.shadowEpoch = '0'
   canvas.dataset.cc0Ready = '0'
+  canvas.dataset.lighting = lightingManager.preset
 
   function markSceneDirty() {
-    renderer.shadowMap.needsUpdate = true
+    lightingManager.markDirty()
     canvas.dataset.shadowEpoch = String((Number(canvas.dataset.shadowEpoch) || 0) + 1)
   }
 
@@ -669,8 +555,7 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
   }
 
   function draw() {
-    if (composerApi) composerApi.composer.render()
-    else renderer.render(scene, camera)
+    renderer.render(scene, camera)
   }
 
   function replaceActor(nextLook, nextRng) {
@@ -746,9 +631,10 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     renderer.setSize(width, height, false)
     camera.aspect = width / height
     applyFraming()
-    if (composerApi) composerApi.resize(width, height)
     markShadowsDirty()
-    if (paused) draw()
+    // Resizing clears the drawing buffer. Redraw immediately so a live room
+    // does not sit blank until the next animation frame.
+    draw()
   }
 
   function onViewportChange() {
@@ -794,6 +680,10 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     applyWoodFloor(scene, floorMaps, anisotropy)
     applyConcreteWall(scene, wallMaps, anisotropy)
     refreshLookAfterAssets()
+    applyEnvIntensity(scene, VISUAL.envIntensity)
+    lightingManager.normalize(scene)
+    boostPracticals(scene)
+    groundFurniture(scene)
     canvas.dataset.cc0Ready = '1'
     canvas.dataset.cc0Props = CC0_PROPS.map((prop) => prop.id).join(',')
     canvas.dataset.floorReady = floorMaps ? '1' : 'fallback'
@@ -806,19 +696,6 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
   })
 
   const ready = (async () => {
-    if (!mobile) {
-      try {
-        const mod = await import('./desktopComposer.js')
-        if (disposed) return
-        composerApi = mod.createDesktopComposer({ renderer, scene, camera, visual: VISUAL })
-        renderPath = composerApi.renderPath
-        canvas.dataset.renderPath = renderPath
-      } catch {
-        composerApi = null
-        renderPath = 'direct-webgl'
-        canvas.dataset.renderPath = renderPath
-      }
-    }
     if (disposed) return
     resize()
     // Live rooms stay interactive while props stream in. Frozen captures wait
@@ -899,6 +776,17 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
         renderPath,
       }
     },
+    setLightingPreset(name) {
+      const id = lightingManager.applyPreset(name)
+      canvas.dataset.lighting = id
+      markSceneDirty()
+      if (paused) draw()
+      publishDebug()
+      return id
+    },
+    rendererInfo() {
+      return lightingManager.rendererInfo()
+    },
     setView,
     renderOnce(options = {}) {
       const time = options.time ?? VISUAL.freezeTime
@@ -925,9 +813,8 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
       globalThis.removeEventListener('resize', onViewportChange)
       globalThis.removeEventListener('orientationchange', onViewportChange)
       controls.dispose()
-      if (composerApi) composerApi.dispose()
+      lightingManager.dispose()
       disposeObject(scene)
-      env.dispose()
       disposeMaterialCaches()
       renderer.dispose()
     },

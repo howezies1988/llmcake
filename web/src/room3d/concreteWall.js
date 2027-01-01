@@ -66,7 +66,7 @@ function wallMaterial(maps, width, height, anisotropy) {
   const map = configure(new THREE.Texture(maps.colorImage), { color: true, repeatX, repeatY, anisotropy })
   const normalMap = configure(new THREE.Texture(maps.normalImage), { repeatX, repeatY, anisotropy })
   const packed = configure(new THREE.Texture(maps.packedImage), { repeatX, repeatY, anisotropy })
-  return new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshStandardMaterial({
     // Keep the texture's own pale cream. A warm white multiply lets the room
     // lights warm it without turning the plaster pink or grey.
     color: '#fff8f0',
@@ -74,12 +74,14 @@ function wallMaterial(maps, width, height, anisotropy) {
     normalMap,
     normalScale: new THREE.Vector2(0.32, 0.32),
     roughnessMap: packed,
-    roughness: 1,
+    roughness: 0.92,
     aoMap: packed,
     aoMapIntensity: 0.55,
     metalness: 0,
-    envMapIntensity: 0.18,
+    envMapIntensity: 0.16,
   })
+  material.userData.surface = 'plaster'
+  return material
 }
 
 export function applyConcreteWall(scene, maps, anisotropy = 1) {
