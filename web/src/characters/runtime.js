@@ -33,6 +33,9 @@ export function attachAccessories(root, character, accessoryIds) {
     mesh.userData.baseRotation = mesh.rotation.clone()
     host.add(mesh)
   }
+  // The antenna accessory replaces the built-in aerial instead of stacking on it.
+  const builtin = root.getObjectByName('builtinAntenna')
+  if (builtin) builtin.visible = !(accessoryIds || []).includes('alien_antenna')
 }
 
 function blinkAmount(t) {
@@ -57,6 +60,10 @@ function rememberEyeScale(rig, names) {
   }
 }
 
+function restArmZ(arm) {
+  return (arm && arm.userData && arm.userData.restZ) || 0
+}
+
 function setPicklePose(rig, anim, t, stride) {
   if (!rig) return
   const swing = Math.sin(stride)
@@ -71,11 +78,13 @@ function setPicklePose(rig, anim, t, stride) {
     rig.body.position.y = Math.abs(swing) * 0.012
     rig.body.scale.set(1, 1, 1)
     rig.head.rotation.z = swing * 0.03
-    rig.armR.rotation.z = 0
+    rig.armL.rotation.z = restArmZ(rig.armL)
+    rig.armR.rotation.z = restArmZ(rig.armR)
   } else if (anim === 'wave') {
     rig.legL.rotation.x = 0
     rig.legR.rotation.x = 0
     rig.armL.rotation.x = 0.08
+    rig.armL.rotation.z = restArmZ(rig.armL)
     rig.armR.rotation.z = -2.05
     rig.armR.rotation.x = Math.sin(t * 10) * 0.28
     rig.body.position.y = Math.sin(t * 3) * 0.008
@@ -86,35 +95,48 @@ function setPicklePose(rig, anim, t, stride) {
     rig.legR.rotation.x = 0
     rig.armL.rotation.x = Math.sin(t * 2) * 0.05
     rig.armR.rotation.x = -Math.sin(t * 2) * 0.05
-    rig.armR.rotation.z = 0
+    rig.armL.rotation.z = restArmZ(rig.armL)
+    rig.armR.rotation.z = restArmZ(rig.armR)
     rig.body.position.y = breath * 0.01
     rig.body.scale.set(1 + breath * 0.008, 1 + breath * 0.016, 1 + breath * 0.008)
     rig.head.rotation.z = Math.sin(t * 1.6) * 0.02
   }
 }
 
-function setAlienPose(rig, anim, t, root, hoverBase) {
+function setAlienPose(rig, anim, t, stride) {
   if (!rig) return
-  const hover = hoverBase + Math.sin(t * 2.4) * 0.045
+  const swing = Math.sin(stride)
   const breath = Math.sin(t * 2.05)
-  rememberEyeScale(rig, ['eyeL', 'eyeR'])
-  setBlink(rig, t, ['eyeL', 'eyeR'])
-  rig.body.position.y = hover
-  rig.body.scale.set(1 + breath * 0.01, 1 + breath * 0.018, 1 + breath * 0.01)
-  if (rig.visor) {
-    rig.visor.material.emissiveIntensity = 0.7 + Math.sin(t * 2.2) * 0.12
+  if (rig.slit) {
+    rig.slit.material.emissiveIntensity = 0.95 + Math.sin(t * 2.2) * 0.18
   }
-  if (anim === 'celebrate') {
-    root.rotation.y += 0.08
-    rig.body.position.y = hover + Math.abs(Math.sin(t * 8)) * 0.06
-    rig.body.scale.set(1.03, 0.96, 1.03)
-    rig.glow.material.emissiveIntensity = 1.05 + Math.sin(t * 10) * 0.25
-  } else if (anim === 'glide') {
-    rig.body.rotation.y = Math.sin(t * 1.4) * 0.12
-    rig.glow.material.emissiveIntensity = 0.62 + Math.sin(t * 3) * 0.12
+  if (anim === 'walk') {
+    rig.legL.rotation.x = swing * 0.4
+    rig.legR.rotation.x = -swing * 0.4
+    rig.armL.rotation.x = -swing * 0.28
+    rig.armR.rotation.x = swing * 0.28
+    rig.body.position.y = Math.abs(swing) * 0.01
+    rig.body.scale.set(1, 1, 1)
+    rig.head.rotation.z = swing * 0.025
+    rig.armR.rotation.z = 0
+  } else if (anim === 'wave') {
+    rig.legL.rotation.x = 0
+    rig.legR.rotation.x = 0
+    rig.armL.rotation.x = 0.06
+    rig.armR.rotation.z = -1.7
+    rig.armR.rotation.x = Math.sin(t * 10) * 0.24
+    rig.body.position.y = Math.sin(t * 3) * 0.006
+    rig.body.scale.set(1, 1 + breath * 0.01, 1)
+    rig.head.rotation.z = 0
   } else {
-    rig.body.rotation.y = t * 0.28
-    rig.glow.material.emissiveIntensity = 0.55 + Math.sin(t * 2.5) * 0.1
+    rig.legL.rotation.x = 0
+    rig.legR.rotation.x = 0
+    rig.armL.rotation.x = Math.sin(t * 2) * 0.04
+    rig.armR.rotation.x = -Math.sin(t * 2) * 0.04
+    rig.armR.rotation.z = 0
+    rig.body.position.y = breath * 0.008
+    rig.body.scale.set(1 + breath * 0.006, 1 + breath * 0.012, 1 + breath * 0.006)
+    rig.head.rotation.z = Math.sin(t * 1.5) * 0.015
   }
 }
 
@@ -131,7 +153,7 @@ export function createCharacterActor(characterId, accessories = [], rng = Math.r
     character,
     root,
     accessories: [...accessories],
-    anim: character.rig_type === 'floating' ? 'hover' : 'idle',
+    anim: 'idle',
     target: pickWanderTarget(rng),
     pauseUntil: 0.25,
     actUntil: 0,
@@ -142,7 +164,7 @@ export function createCharacterActor(characterId, accessories = [], rng = Math.r
 
 function applyAccessoryLag(actor, t) {
   const host = (actor.root.userData.rig && actor.root.userData.rig.body) || actor.root
-  const moving = actor.anim === 'walk' || actor.anim === 'glide' || actor.anim === 'celebrate'
+  const moving = actor.anim === 'walk' || actor.anim === 'wave'
   host.traverse((node) => {
     if (!node.userData || !node.userData.accessory || !node.userData.basePosition) return
     const lag = Math.sin(t * 2.15 - 0.42)
@@ -156,9 +178,8 @@ function applyAccessoryLag(actor, t) {
 function scaleContact(actor) {
   const blob = actor.root.userData.contact
   if (!blob) return
-  const moving = actor.anim === 'walk' || actor.anim === 'glide'
-  const hover = actor.character.rig_type === 'floating' ? 0.9 : 1
-  blob.scale.setScalar((moving ? 0.92 : 1) * hover)
+  const moving = actor.anim === 'walk'
+  blob.scale.setScalar(moving ? 0.92 : 1)
 }
 
 export function setActorLook(actor, characterId, accessories, rng = Math.random) {
@@ -175,36 +196,33 @@ export function setActorLook(actor, characterId, accessories, rng = Math.random)
 export function updateActor(actor, t, dt, rng = Math.random) {
   const pos = { x: actor.root.position.x, z: actor.root.position.z, yaw: actor.yaw }
   if (t < actor.actUntil) {
-    actor.anim = actor.character.rig_type === 'floating' ? 'celebrate' : 'wave'
+    actor.anim = 'wave'
   } else if (t < actor.pauseUntil) {
-    actor.anim = actor.character.rig_type === 'floating' ? 'hover' : 'idle'
+    actor.anim = 'idle'
   } else {
-    const speed = actor.character.rig_type === 'floating' ? 0.72 : 0.62
+    const speed = actor.character.builder === 'alien' ? 0.66 : 0.62
     const step = stepToward(pos, actor.target, speed, dt)
-    if (actor.character.rig_type !== 'floating') {
-      // Cadence tracks ground speed so the longer legs do not skate.
-      actor.stride = (actor.stride || 0) + speed * dt * 9.2
-    }
+    // Cadence tracks ground speed so planted feet do not skate.
+    actor.stride = (actor.stride || 0) + speed * dt * 9.2
     actor.root.position.x = step.x
     actor.root.position.z = step.z
     actor.yaw = step.yaw
     actor.root.rotation.y = actor.yaw
-    actor.anim = actor.character.rig_type === 'floating' ? 'glide' : 'walk'
+    actor.anim = 'walk'
     if (step.arrived) {
       actor.pauseUntil = t + 1.1 + rng() * 1.4
       if (rng() < 0.45) actor.actUntil = actor.pauseUntil
       actor.target = pickWanderTarget(rng)
-      actor.anim = actor.character.rig_type === 'floating' ? 'hover' : 'idle'
+      actor.anim = 'idle'
     }
   }
 
-  if (actor.character.rig_type === 'floating') {
-    setAlienPose(actor.root.userData.rig, actor.anim, t, actor.root, actor.character.hover || 0.34)
-    actor.root.position.y = 0
+  if (actor.character.builder === 'alien') {
+    setAlienPose(actor.root.userData.rig, actor.anim, t, actor.stride || 0)
   } else {
     setPicklePose(actor.root.userData.rig, actor.anim, t, actor.stride || 0)
-    actor.root.position.y = 0
   }
+  actor.root.position.y = 0
   applyAccessoryLag(actor, t)
   scaleContact(actor)
 }

@@ -64,12 +64,27 @@ test('characters switch, dress, reject bad accessories, persist, and wander', as
   await expect(page.getByTestId('accessory-reject')).toContainText('antenna')
   await expect(canvas).not.toHaveAttribute('data-accessories', /alien_antenna/)
 
+  const shadowEpoch = await canvas.getAttribute('data-shadow-epoch')
   await page.getByTestId('character-alien_001').click()
   await expect(canvas).toHaveAttribute('data-character-id', 'alien_001')
+  await expect(canvas).not.toHaveAttribute('data-shadow-epoch', shadowEpoch || '')
+  const shadowsFrozen = await page.evaluate(() => {
+    const room = globalThis.__llmcakeRoom
+    return room.renderer.shadowMap.autoUpdate === false
+  })
+  expect(shadowsFrozen).toBe(true)
   await expect(canvas).toHaveAttribute('data-accessories', /sunglasses/)
+  const alienEpoch = await canvas.getAttribute('data-shadow-epoch')
   await page.getByTestId('accessory-alien_antenna').click()
   await expect(canvas).toHaveAttribute('data-accessories', /alien_antenna/)
   await expect(canvas).toHaveAttribute('data-accessories', /sunglasses/)
+  await expect(canvas).not.toHaveAttribute('data-shadow-epoch', alienEpoch || '')
+  const builtinHidden = await page.evaluate(() => {
+    const root = globalThis.__llmcakeRoom.scene.getObjectByName('alien_001')
+    const builtin = root && root.getObjectByName('builtinAntenna')
+    return Boolean(builtin) && builtin.visible === false
+  })
+  expect(builtinHidden).toBe(true)
   await page.getByTestId('accessory-baseball_cap').click()
   await expect(page.getByTestId('accessory-reject')).toContainText('cap')
 
@@ -106,15 +121,11 @@ test('pickle can wear the cap and sunglasses on a phone-sized room', async ({ pa
   await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-accessories', 'baseball_cap,sunglasses,utility_vest')
 })
 
-test('pickle sneakers stay on the floor while the alien keeps hovering', async ({ page }) => {
-  test.setTimeout(60000)
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto(`${ctx.origin}/app/#/room?fixture=1&freeze=1`)
-  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-ready', '1', { timeout: 20000 })
-  const feet = await page.evaluate(() => {
+async function lowestMeshY(page, objectName) {
+  return page.evaluate((name) => {
     const room = globalThis.__llmcakeRoom
     room.renderOnce({ time: 0.8, paused: true })
-    const root = room.scene.getObjectByName('pickle_001')
+    const root = room.scene.getObjectByName(name)
     root.updateMatrixWorld(true)
     let minY = Infinity
     root.traverse((node) => {
@@ -124,18 +135,21 @@ test('pickle sneakers stay on the floor while the alien keeps hovering', async (
       minY = Math.min(minY, box.min.y)
     })
     return minY
-  })
-  expect(feet).toBeGreaterThan(-0.03)
-  expect(feet).toBeLessThan(0.06)
+  }, objectName)
+}
+
+test('pickle sneakers and alien boots stay on the floor', async ({ page }) => {
+  test.setTimeout(60000)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto(`${ctx.origin}/app/#/room?fixture=1&freeze=1`)
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-ready', '1', { timeout: 20000 })
+  const pickleFeet = await lowestMeshY(page, 'pickle_001')
+  expect(pickleFeet).toBeGreaterThan(-0.03)
+  expect(pickleFeet).toBeLessThan(0.06)
 
   await page.getByTestId('character-alien_001').click()
   await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-character-id', 'alien_001')
-  const hover = await page.evaluate(() => {
-    const room = globalThis.__llmcakeRoom
-    room.renderOnce({ time: 0.8, paused: true })
-    const root = room.scene.getObjectByName('alien_001')
-    const body = root.userData.rig.body
-    return body.position.y
-  })
-  expect(hover).toBeGreaterThan(0.2)
+  const alienFeet = await lowestMeshY(page, 'alien_001')
+  expect(alienFeet).toBeGreaterThan(-0.03)
+  expect(alienFeet).toBeLessThan(0.06)
 })

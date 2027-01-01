@@ -597,9 +597,15 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
   let disposed = false
   canvas.dataset.renderPath = renderPath
   canvas.dataset.shadowsFrozen = '1'
+  canvas.dataset.shadowEpoch = '0'
+
+  function markSceneDirty() {
+    renderer.shadowMap.needsUpdate = true
+    canvas.dataset.shadowEpoch = String((Number(canvas.dataset.shadowEpoch) || 0) + 1)
+  }
 
   function markShadowsDirty() {
-    renderer.shadowMap.needsUpdate = true
+    markSceneDirty()
   }
 
   function applyFraming() {
@@ -781,21 +787,21 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
       scene.add(actor.root)
       applyEnvIntensity(actor.root, VISUAL.envIntensity)
       fitPoints = collectDioramaPoints(scene, actor.root)
-      markShadowsDirty()
+      markSceneDirty()
       publishDebug()
       if (paused) draw()
     },
     playAction(kind) {
       actor.actUntil = simTime + 2.2
       actor.pauseUntil = actor.actUntil
-      actor.anim = kind || (actor.character.rig_type === 'floating' ? 'celebrate' : 'wave')
+      actor.anim = kind || 'wave'
     },
     faceCamera() {
       actor.yaw = Math.PI * 0.28
       actor.root.rotation.y = actor.yaw
       actor.pauseUntil = simTime + 3
       actor.actUntil = 0
-      actor.anim = actor.character.rig_type === 'floating' ? 'hover' : 'idle'
+      actor.anim = 'idle'
       updateActor(actor, simTime, 0, rng)
       if (paused) draw()
       publishDebug()

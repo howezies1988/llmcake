@@ -46,16 +46,16 @@ export const CHARACTERS = {
     name: 'Alien',
     family: 'visitor',
     builder: 'alien',
-    rig_type: 'floating',
-    animation_profile: 'float_wander',
-    animations: ['hover', 'rotate', 'glow', 'celebrate'],
+    rig_type: 'small_biped',
+    animation_profile: 'biped_wander',
+    animations: ['idle', 'walk', 'wave'],
     accessories: ['sunglasses', 'alien_antenna'],
     attachment_points: {
-      head: { position: [0, 0.98, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
-      face: { position: [0, 0.77, 0.19], rotation: [0, 0, 0], scale: [1.05, 1.05, 1.05] },
+      head: { position: [0, 1.295, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+      face: { position: [0, 1.108, 0.215], rotation: [0, 0, 0], scale: [1.05, 1.05, 1.05] },
     },
-    scale: 1.15,
-    hover: 0.34,
+    scale: 1.16,
+    hover: 0,
   },
 }
 

@@ -8,10 +8,14 @@ const VEST = '#8a7a58'
 const SOLE = '#3a342c'
 const SNEAKER = '#cfc6b6'
 const CAP = '#6a4336'
-const PLUM = '#5c4d66'
-const SLATE = '#6d7380'
-const GUNMETAL = '#4a4e58'
-const AMBER = '#d7a15c'
+const PLUM = '#6d6278'
+const SLATE = '#7c7886'
+const CHARCOAL = '#2c2e34'
+const AMBER = '#e0b15a'
+const ARMOR = { roughness: 0.72, metalness: 0.08 }
+const JOINT = { roughness: 0.75, metalness: 0.12 }
+const VISOR = { roughness: 0.14, metalness: 0.42, envMapIntensity: 0.7 }
+const ANTENNA = { roughness: 0.25, metalness: 0.85 }
 
 function mesh(geo, color, extras = {}) {
   const material = new THREE.MeshStandardMaterial({
@@ -106,18 +110,23 @@ function pickleBumpMap() {
 function sneaker(side = 1) {
   const g = new THREE.Group()
   g.name = side < 0 ? 'sneakerL' : 'sneakerR'
-  const sole = box(0.16, 0.04, 0.28, SOLE, 0.014, { roughness: 0.82 })
-  sole.position.set(0, 0.02, 0.035)
-  const upper = box(0.145, 0.08, 0.21, SNEAKER, 0.022, { roughness: 0.7 })
-  upper.position.set(0, 0.068, 0.012)
-  const toe = box(0.14, 0.05, 0.08, '#ddd4c6', 0.018, { roughness: 0.62 })
-  toe.position.set(0, 0.062, 0.115)
-  const heel = box(0.135, 0.055, 0.055, '#b7ad9e', 0.014, { roughness: 0.74 })
-  heel.position.set(0, 0.062, -0.08)
+  // Thin sole sits on y = 0 so the planted foot stays flush with the rug.
+  const sole = box(0.15, 0.016, 0.29, SOLE, 0.008, { roughness: 0.86 })
+  sole.position.set(0, 0.008, 0.035)
+  // Ellipsoid upper and toe keep the sneaker round from the front camera.
+  const upper = ball(0.068, SNEAKER, { roughness: 0.66 })
+  upper.scale.set(1.08, 0.58, 1.55)
+  upper.position.set(0, 0.046, 0.0)
+  const toe = ball(0.058, '#e4dccf', { roughness: 0.58 })
+  toe.scale.set(1.12, 0.5, 1.22)
+  toe.position.set(0, 0.04, 0.125)
+  const heel = ball(0.05, '#b7ad9e', { roughness: 0.74 })
+  heel.scale.set(1.02, 0.62, 0.95)
+  heel.position.set(0, 0.044, -0.078)
   g.add(sole, upper, toe, heel)
   for (let i = 0; i < 3; i += 1) {
-    const lace = box(0.085, 0.01, 0.014, '#efe8dc', 0.003, { roughness: 0.55 })
-    lace.position.set(0, 0.105, 0.02 + i * 0.03)
+    const lace = box(0.07, 0.007, 0.011, '#efe8dc', 0.003, { roughness: 0.55 })
+    lace.position.set(0, 0.078, 0.0 + i * 0.026)
     g.add(lace)
   }
   g.userData.sole = sole
@@ -183,15 +192,22 @@ export function makePickle() {
   function arm(side) {
     const group = new THREE.Group()
     group.name = side < 0 ? 'armL' : 'armR'
-    group.position.set(side * 0.23, 1.08, 0)
-    const upper = cyl(0.032, 0.036, 0.28, SKIN, skin)
+    group.position.set(side * 0.285, 1.08, 0)
+    // Shoulder pivot and a slight elbow bend keep the arms off the vest sides.
+    group.rotation.z = side * 0.14
+    group.userData.restZ = side * 0.14
+    const upper = cyl(0.03, 0.034, 0.28, SKIN, skin)
     upper.position.y = -0.14
-    const fore = cyl(0.028, 0.032, 0.26, SKIN_DARK, skin)
-    fore.position.y = -0.4
+    const elbow = new THREE.Group()
+    elbow.position.y = -0.28
+    elbow.rotation.x = 0.16
+    const fore = cyl(0.026, 0.03, 0.26, SKIN_DARK, skin)
+    fore.position.y = -0.13
     const hand = ball(0.044, SKIN, skin)
     hand.scale.set(0.7, 1.15, 0.55)
-    hand.position.y = -0.56
-    group.add(upper, fore, hand)
+    hand.position.y = -0.28
+    elbow.add(fore, hand)
+    group.add(upper, elbow)
     return group
   }
   const armL = arm(-1)
@@ -200,13 +216,13 @@ export function makePickle() {
   function leg(side) {
     const group = new THREE.Group()
     group.name = side < 0 ? 'legL' : 'legR'
-    group.position.set(side * 0.07, 0.5, 0)
+    group.position.set(side * 0.052, 0.5, 0)
     const thigh = cyl(0.032, 0.036, 0.24, SKIN_DARK, skin)
     thigh.position.y = -0.12
     const shin = cyl(0.026, 0.03, 0.22, SKIN, skin)
     shin.position.y = -0.34
     const shoe = sneaker(side)
-    shoe.position.set(0, -0.492, 0.02)
+    shoe.position.set(0, -0.5, 0.02)
     group.add(thigh, shin, shoe)
     return group
   }
@@ -221,103 +237,142 @@ export function makePickle() {
   return root
 }
 
+function alienBoot() {
+  const g = new THREE.Group()
+  const sole = box(0.124, 0.014, 0.22, CHARCOAL, 0.007, JOINT)
+  sole.position.set(0, 0.007, 0.02)
+  const upper = ball(0.058, SLATE, ARMOR)
+  upper.scale.set(1.05, 0.52, 1.45)
+  upper.position.set(0, 0.038, 0.01)
+  const toe = ball(0.048, PLUM, ARMOR)
+  toe.scale.set(1.08, 0.46, 1.15)
+  toe.position.set(0, 0.034, 0.1)
+  g.add(sole, upper, toe)
+  return g
+}
+
+function alienAntennaMesh() {
+  const g = new THREE.Group()
+  const stem = mesh(new THREE.CylinderGeometry(0.006, 0.008, 0.22, 10), '#b7b3bc', ANTENNA)
+  stem.position.y = 0.11
+  const tip = mesh(new THREE.SphereGeometry(0.016, 12, 10), '#cfcad4', ANTENNA)
+  tip.position.y = 0.23
+  g.add(stem, tip)
+  return g
+}
+
 export function makeAlien() {
   const root = new THREE.Group()
   root.name = 'alien_001'
+  const legs = new THREE.Group()
+  legs.name = 'legs'
   const body = new THREE.Group()
   body.name = 'body'
-  body.position.y = 0.34
+
+  const pelvis = mesh(new THREE.SphereGeometry(0.11, 20, 14), SLATE, ARMOR)
+  pelvis.scale.set(1.15, 0.72, 0.95)
+  pelvis.position.y = 0.52
+
+  const waist = mesh(new THREE.CylinderGeometry(0.078, 0.086, 0.07, 20), CHARCOAL, JOINT)
+  waist.position.y = 0.60
 
   const torso = mesh(new THREE.LatheGeometry([
     new THREE.Vector2(0.0, 0.0),
-    new THREE.Vector2(0.1, 0.02),
-    new THREE.Vector2(0.145, 0.14),
-    new THREE.Vector2(0.138, 0.38),
-    new THREE.Vector2(0.1, 0.54),
-    new THREE.Vector2(0.0, 0.58),
-  ], 18), PLUM, { roughness: 0.48, metalness: 0.18 })
-  torso.position.y = 0.2
+    new THREE.Vector2(0.09, 0.02),
+    new THREE.Vector2(0.125, 0.1),
+    new THREE.Vector2(0.132, 0.24),
+    new THREE.Vector2(0.11, 0.36),
+    new THREE.Vector2(0.0, 0.4),
+  ], 24), PLUM, ARMOR)
+  torso.position.y = 0.63
   torso.name = 'torso'
 
-  const chest = mesh(new THREE.CylinderGeometry(0.132, 0.142, 0.18, 6), SLATE, {
-    roughness: 0.38,
-    metalness: 0.42,
-    flatShading: true,
-  })
-  chest.position.y = 0.46
+  const head = new THREE.Group()
+  head.name = 'head'
+  head.position.y = 1.12
 
-  const helmet = mesh(new THREE.IcosahedronGeometry(0.2, 0), '#5c616c', {
-    roughness: 0.34,
-    metalness: 0.48,
-    flatShading: true,
+  const helmet = mesh(new THREE.SphereGeometry(0.195, 36, 28), SLATE, {
+    roughness: 0.68,
+    metalness: 0.1,
+    flatShading: false,
   })
-  helmet.scale.set(1.06, 1.02, 1.0)
-  helmet.position.y = 0.78
+  helmet.scale.set(1.02, 0.96, 1.0)
+  helmet.name = 'helmet'
 
-  const visor = box(0.28, 0.05, 0.042, '#2a241c', 0.012, {
-    roughness: 0.16,
-    metalness: 0.32,
-    emissive: AMBER,
-    emissiveIntensity: 1.05,
-  })
+  // Curved visor sits in the helmet face, with a thin amber slit inside it.
+  const visor = mesh(
+    new THREE.SphereGeometry(0.188, 28, 16, Math.PI * 0.18, Math.PI * 0.64, Math.PI * 0.4, Math.PI * 0.22),
+    '#121318',
+    VISOR,
+  )
   visor.name = 'visor'
-  visor.position.set(0, 0.77, 0.165)
+  visor.position.set(0, 0.0, 0.012)
 
-  const eyeL = ball(0.016, '#1a140e', { roughness: 0.3 })
-  eyeL.name = 'eyeL'
-  eyeL.scale.set(1.35, 0.55, 0.7)
-  eyeL.position.set(-0.048, 0.77, 0.182)
-  const eyeR = eyeL.clone()
-  eyeR.name = 'eyeR'
-  eyeR.position.x = 0.048
-
-  const ear = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.028, 12), SLATE, {
-    roughness: 0.32,
-    metalness: 0.5,
+  const slit = box(0.145, 0.02, 0.018, AMBER, 0.008, {
+    roughness: 0.18,
+    metalness: 0.15,
+    emissive: AMBER,
+    emissiveIntensity: 1.55,
   })
-  ear.rotation.z = Math.PI / 2
-  ear.position.set(0.19, 0.76, 0)
+  slit.name = 'slit'
+  slit.position.set(0, -0.006, 0.205)
 
-  function limb(side) {
-    const group = new THREE.Group()
-    group.position.set(side * 0.17, 0.48, 0)
-    const upper = mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.2, 6), GUNMETAL, {
-      roughness: 0.36,
-      metalness: 0.5,
-      flatShading: true,
-    })
-    upper.position.y = -0.09
-    const joint = ball(0.028, SLATE, { roughness: 0.34, metalness: 0.45 })
-    joint.position.y = -0.2
-    const fore = mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.18, 6), PLUM, {
-      roughness: 0.4,
-      metalness: 0.28,
-      flatShading: true,
-    })
-    fore.position.y = -0.31
-    group.add(upper, joint, fore)
-    return group
+  function ear(side) {
+    const disc = mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.022, 18), CHARCOAL, JOINT)
+    disc.rotation.z = Math.PI / 2
+    disc.position.set(side * 0.195, 0.0, 0)
+    return disc
   }
 
-  const thruster = mesh(new THREE.CylinderGeometry(0.062, 0.1, 0.07, 12), GUNMETAL, {
-    roughness: 0.3,
-    metalness: 0.55,
-  })
-  thruster.position.y = 0.14
-  const glow = mesh(new THREE.SphereGeometry(0.085, 12, 8), '#c9844a', {
-    emissive: 0xc9844a,
-    emissiveIntensity: 0.7,
-    transparent: true,
-    opacity: 0.45,
-    roughness: 0.4,
-  })
-  glow.position.y = 0.05
-  glow.scale.set(1, 0.45, 1)
-  glow.castShadow = false
+  const builtinAntenna = alienAntennaMesh()
+  builtinAntenna.name = 'builtinAntenna'
+  builtinAntenna.position.y = 0.175
 
-  body.add(torso, chest, helmet, visor, eyeL, eyeR, ear, limb(-1), limb(1), thruster, glow)
-  root.add(shadowBlob(0.24), body)
-  root.userData.rig = { body, glow, torso, visor, eyeL, eyeR, helmet }
+  head.add(helmet, visor, slit, ear(-1), ear(1), builtinAntenna)
+
+  function arm(side) {
+    const group = new THREE.Group()
+    group.name = side < 0 ? 'armL' : 'armR'
+    group.position.set(side * 0.16, 0.96, 0)
+    const shoulder = mesh(new THREE.SphereGeometry(0.038, 16, 12), CHARCOAL, JOINT)
+    const upper = mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.2, 16), PLUM, ARMOR)
+    upper.position.y = -0.12
+    const elbow = mesh(new THREE.SphereGeometry(0.028, 14, 10), CHARCOAL, JOINT)
+    elbow.position.y = -0.23
+    const fore = mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.18, 16), SLATE, ARMOR)
+    fore.position.y = -0.33
+    const hand = mesh(new THREE.SphereGeometry(0.03, 14, 10), CHARCOAL, JOINT)
+    hand.scale.set(0.85, 1.05, 0.7)
+    hand.position.y = -0.44
+    group.add(shoulder, upper, elbow, fore, hand)
+    return group
+  }
+  const armL = arm(-1)
+  const armR = arm(1)
+
+  function leg(side) {
+    const group = new THREE.Group()
+    group.name = side < 0 ? 'legL' : 'legR'
+    group.position.set(side * 0.07, 0.5, 0)
+    const hip = mesh(new THREE.SphereGeometry(0.04, 16, 12), CHARCOAL, JOINT)
+    const thigh = mesh(new THREE.CylinderGeometry(0.034, 0.038, 0.2, 16), PLUM, ARMOR)
+    thigh.position.y = -0.12
+    const knee = mesh(new THREE.SphereGeometry(0.03, 14, 10), CHARCOAL, JOINT)
+    knee.position.y = -0.23
+    const shin = mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.18, 16), SLATE, ARMOR)
+    shin.position.y = -0.33
+    const boot = alienBoot()
+    boot.position.set(0, -0.5, 0.01)
+    group.add(hip, thigh, knee, shin, boot)
+    return group
+  }
+  const legL = leg(-1)
+  const legR = leg(1)
+
+  body.add(pelvis, waist, torso, head, armL, armR)
+  legs.add(legL, legR)
+  root.add(shadowBlob(0.26), legs, body)
+  root.userData.rig = { body, legs, head, armL, armR, legL, legR, torso, visor, slit, helmet, builtinAntenna }
   root.userData.contact = root.children.find((child) => child.userData.contact)
   return root
 }
@@ -345,7 +400,19 @@ export function makeBaseballCap() {
   brim.scale.set(1, 1, 1.15)
   const button = ball(0.018, '#8a6a45', { roughness: 0.55 })
   button.position.y = 0.14
-  g.add(crown, brim, button)
+  // Dark lip under the brim so the cap reads as seated on the head.
+  const seat = mesh(new THREE.TorusGeometry(0.158, 0.014, 8, 28), '#140e0c', {
+    roughness: 0.96,
+    metalness: 0.02,
+  })
+  seat.rotation.x = Math.PI / 2
+  seat.position.y = 0.0
+  const lip = mesh(new THREE.CylinderGeometry(0.162, 0.168, 0.016, 24), '#1a1210', {
+    roughness: 0.95,
+    metalness: 0.02,
+  })
+  lip.position.y = -0.006
+  g.add(crown, brim, button, seat, lip)
   return g
 }
 
@@ -385,22 +452,8 @@ export function makeUtilityVest() {
 }
 
 export function makeAntenna() {
-  const g = new THREE.Group()
+  const g = alienAntennaMesh()
   g.name = 'alien_antenna'
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(0.004, 0.1, 0.004),
-    new THREE.Vector3(-0.004, 0.2, 0),
-    new THREE.Vector3(0, 0.28, 0),
-  ])
-  const stem = mesh(
-    new THREE.TubeGeometry(curve, 12, 0.008, 6, false),
-    SLATE,
-    { roughness: 0.28, metalness: 0.72 },
-  )
-  const tip = ball(0.028, AMBER, { emissive: 0xc9844a, emissiveIntensity: 0.7, roughness: 0.3, metalness: 0.25 })
-  tip.position.y = 0.3
-  g.add(stem, tip)
   return g
 }
 
