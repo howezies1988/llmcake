@@ -319,6 +319,7 @@ export function makeAlien() {
 
   function ear(side) {
     const disc = mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.022, 18), CHARCOAL, JOINT)
+    disc.name = side < 0 ? 'earL' : 'earR'
     disc.rotation.z = Math.PI / 2
     disc.position.set(side * 0.195, 0.0, 0)
     return disc
@@ -457,11 +458,18 @@ export function makeAntenna() {
   return g
 }
 
+export function makeHeadphones() {
+  const g = new THREE.Group()
+  g.name = 'headphones'
+  return g
+}
+
 export function makeAccessory(accessoryId) {
   if (accessoryId === 'baseball_cap') return makeBaseballCap()
   if (accessoryId === 'sunglasses') return makeSunglasses()
   if (accessoryId === 'alien_antenna') return makeAntenna()
   if (accessoryId === 'utility_vest') return makeUtilityVest()
+  if (accessoryId === 'headphones') return makeHeadphones()
   return null
 }
 

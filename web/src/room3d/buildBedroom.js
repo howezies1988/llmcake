@@ -51,6 +51,7 @@ import {
   mulberry32,
   setTextureAnisotropy,
 } from './materials.js'
+import { CC0_PROPS, loadCc0Assets } from './cc0Props.js'
 
 export { VISUAL }
 
@@ -598,6 +599,7 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
   canvas.dataset.renderPath = renderPath
   canvas.dataset.shadowsFrozen = '1'
   canvas.dataset.shadowEpoch = '0'
+  canvas.dataset.cc0Ready = '0'
 
   function markSceneDirty() {
     renderer.shadowMap.needsUpdate = true
@@ -730,6 +732,31 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     if (paused) draw()
   }
 
+  function refreshLookAfterAssets() {
+    const previous = actor
+    scene.remove(previous.root)
+    disposeObject(previous.root)
+    actor = createCharacterActor(currentLook.character_id, currentLook.accessories, rng)
+    actor.root.position.copy(previous.root.position)
+    actor.yaw = previous.yaw
+    actor.root.rotation.y = previous.yaw
+    scene.add(actor.root)
+    applyEnvIntensity(actor.root, VISUAL.envIntensity)
+    fitPoints = collectDioramaPoints(scene, actor.root)
+  }
+
+  const assetsReady = loadCc0Assets(scene).then(() => {
+    if (disposed) return
+    refreshLookAfterAssets()
+    canvas.dataset.cc0Ready = '1'
+    canvas.dataset.cc0Props = CC0_PROPS.map((prop) => prop.id).join(',')
+    markSceneDirty()
+    if (paused) draw()
+    publishDebug()
+  }).catch(() => {
+    canvas.dataset.cc0Ready = 'error'
+  })
+
   const ready = (async () => {
     if (!mobile) {
       try {
@@ -746,6 +773,10 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     }
     if (disposed) return
     resize()
+    // Live rooms stay interactive while props stream in. Frozen captures wait
+    // so Playwright frames include the loaded models.
+    if (freeze) await assetsReady
+    if (disposed) return
     if (freeze) {
       seek(VISUAL.freezeTime)
       paused = true

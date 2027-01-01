@@ -138,6 +138,113 @@ async function lowestMeshY(page, objectName) {
   }, objectName)
 }
 
+async function headphoneFit(page, objectName) {
+  return page.evaluate((name) => {
+    const room = globalThis.__llmcakeRoom
+    room.renderOnce({ time: 0.8, paused: true })
+    const root = room.scene.getObjectByName(name)
+    const phones = root && root.getObjectByName('headphones')
+    if (!root || !phones) return null
+    root.updateMatrixWorld(true)
+    const head = root.getObjectByName('head')
+    const box = { minY: Infinity, maxY: -Infinity, minX: Infinity, maxX: -Infinity }
+    phones.updateMatrixWorld(true)
+    phones.traverse((node) => {
+      if (!node.isMesh || !node.geometry) return
+      node.geometry.computeBoundingBox()
+      const world = node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld)
+      box.minY = Math.min(box.minY, world.min.y)
+      box.maxY = Math.max(box.maxY, world.max.y)
+      box.minX = Math.min(box.minX, world.min.x)
+      box.maxX = Math.max(box.maxX, world.max.x)
+    })
+    const headPos = head.getWorldPosition(root.position.clone())
+    return {
+      phoneMinY: box.minY,
+      phoneMaxY: box.maxY,
+      headY: headPos.y,
+      width: box.maxX - box.minX,
+      earHidden: name !== 'alien_001' || ['earL', 'earR'].every((earName) => {
+        const ear = root.getObjectByName(earName)
+        return ear && ear.visible === false
+      }),
+      antennaVisible: name !== 'alien_001' || Boolean(root.getObjectByName('builtinAntenna')?.visible),
+    }
+  }, objectName)
+}
+
+test('headphones sit on Pickle and Alien without floating', async ({ page }) => {
+  test.setTimeout(90000)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto(`${ctx.origin}/app/#/room?fixture=1&freeze=1&view=close`)
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-ready', '1', { timeout: 30000 })
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-cc0-ready', '1')
+  await page.getByTestId('customize-toggle').click()
+  await page.getByTestId('accessory-headphones').click()
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-accessories', /headphones/)
+  const pickle = await headphoneFit(page, 'pickle_001')
+  expect(pickle).toBeTruthy()
+  expect(pickle.width).toBeGreaterThan(0.25)
+  expect(pickle.phoneMinY).toBeGreaterThan(pickle.headY - 0.28)
+  expect(pickle.phoneMaxY).toBeLessThan(pickle.headY + 0.42)
+  expect(pickle.phoneMaxY).toBeGreaterThan(pickle.headY)
+
+  await page.getByTestId('character-alien_001').click()
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-character-id', 'alien_001')
+  const alienAccessories = await page.getByTestId('bedroom-3d-canvas').getAttribute('data-accessories')
+  if (!/headphones/.test(alienAccessories || '')) await page.getByTestId('accessory-headphones').click()
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-accessories', /headphones/)
+  const alien = await headphoneFit(page, 'alien_001')
+  expect(alien).toBeTruthy()
+  expect(alien.width).toBeGreaterThan(0.28)
+  expect(alien.phoneMinY).toBeGreaterThan(alien.headY - 0.32)
+  expect(alien.phoneMaxY).toBeLessThan(alien.headY + 0.4)
+  expect(alien.earHidden).toBe(true)
+  expect(alien.antennaVisible).toBe(true)
+
+  await page.getByTestId('save-look').click()
+  await expect(page.getByTestId('look-saved')).toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-ready', '1', { timeout: 30000 })
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-character-id', 'alien_001')
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-accessories', /headphones/)
+})
+
+test('frozen bedroom loads the CC0 props', async ({ page }) => {
+  test.setTimeout(60000)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto(`${ctx.origin}/app/#/room?fixture=1&freeze=1`)
+  const canvas = page.getByTestId('bedroom-3d-canvas')
+  await expect(canvas).toHaveAttribute('data-ready', '1', { timeout: 30000 })
+  await expect(canvas).toHaveAttribute('data-cc0-ready', '1')
+  const loaded = await page.evaluate(() => {
+    const room = globalThis.__llmcakeRoom
+    const names = []
+    room.scene.traverse((node) => {
+      if (node.userData && node.userData.cc0Prop) names.push(node.userData.cc0Prop)
+    })
+    return {
+      names,
+      autoUpdate: room.renderer.shadowMap.autoUpdate,
+      shadowsFrozen: document.querySelector('[data-testid="bedroom-3d-canvas"]').dataset.shadowsFrozen,
+    }
+  })
+  expect(loaded.autoUpdate).toBe(false)
+  expect(loaded.shadowsFrozen).toBe('1')
+  for (const id of [
+    'alarm_clock_01',
+    'desk_lamp_arm_01',
+    'camera_01',
+    'strawberry_chocolate_cake',
+    'antique_ceramic_vase_01',
+    'binoculars',
+    'ukulele_01',
+    'potted_plant_02',
+  ]) {
+    expect(loaded.names).toContain(id)
+  }
+})
+
 test('pickle sneakers and alien boots stay on the floor', async ({ page }) => {
   test.setTimeout(60000)
   await page.setViewportSize({ width: 1280, height: 800 })

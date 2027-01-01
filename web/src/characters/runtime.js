@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { getAccessory, getCharacter } from './definitions.js'
 import { makeAccessory, makeCharacter } from './models.js'
+import { cloneHeadphones } from '../room3d/cc0Props.js'
 import { nearestWalkable, pickWanderTarget, stepToward } from './wander.js'
 
 function applyAttachment(object, point) {
@@ -27,8 +28,13 @@ export function attachAccessories(root, character, accessoryIds) {
     const point = accessory && character.attachment_points[accessory.attach]
     const mesh = accessory && makeAccessory(id)
     if (!mesh || !point) continue
+    if (id === 'headphones') {
+      const model = cloneHeadphones()
+      if (model) mesh.add(model)
+    }
     mesh.userData.accessory = id
-    applyAttachment(mesh, point)
+    const fit = character.accessory_fits && character.accessory_fits[id]
+    applyAttachment(mesh, fit || point)
     mesh.userData.basePosition = mesh.position.clone()
     mesh.userData.baseRotation = mesh.rotation.clone()
     host.add(mesh)
@@ -36,6 +42,13 @@ export function attachAccessories(root, character, accessoryIds) {
   // The antenna accessory replaces the built-in aerial instead of stacking on it.
   const builtin = root.getObjectByName('builtinAntenna')
   if (builtin) builtin.visible = !(accessoryIds || []).includes('alien_antenna')
+  // Ear discs sit where the headphone cups land, so they hide while headphones are worn.
+  // The antenna stays: it rises above the headband and does not share that space.
+  const wearingHeadphones = (accessoryIds || []).includes('headphones')
+  for (const name of ['earL', 'earR']) {
+    const ear = root.getObjectByName(name)
+    if (ear) ear.visible = !wearingHeadphones
+  }
 }
 
 function blinkAmount(t) {

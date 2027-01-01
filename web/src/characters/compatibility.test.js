@@ -24,6 +24,8 @@ test('compatibility rejects the wrong accessory without changing the look', () =
   assert.equal(canEquip('pickle_001', 'baseball_cap'), true)
   assert.equal(canEquip('pickle_001', 'sunglasses'), true)
   assert.equal(canEquip('pickle_001', 'utility_vest'), true)
+  assert.equal(canEquip('pickle_001', 'headphones'), true)
+  assert.equal(canEquip('alien_001', 'headphones'), true)
   assert.equal(canEquip('alien_001', 'alien_antenna'), true)
   assert.equal(canEquip('alien_001', 'utility_vest'), false)
   assert.equal(canEquip('alien_001', 'sunglasses'), true)
@@ -34,6 +36,7 @@ test('compatibility rejects the wrong accessory without changing the look', () =
   assert.equal(rejected.ok, false)
   assert.deepEqual(rejected.equipped, ['sunglasses'])
   assert.deepEqual(sanitizeLook('pickle_001', ['baseball_cap', 'alien_antenna']).accessories, ['baseball_cap'])
+  assert.deepEqual(sanitizeLook('alien_001', ['headphones', 'baseball_cap']).accessories, ['headphones'])
 })
 
 test('saved looks round-trip through local storage', () => {
@@ -51,6 +54,12 @@ test('saved looks round-trip through local storage', () => {
   const loaded = readLook('chatgpt-3kgc1j', store)
   assert.deepEqual(loaded, saved)
   assert.equal(readLook('other-bot', store).character_id, 'pickle_001')
+  const picklePhones = saveLook('pickle-phones', {
+    character_id: 'pickle_001',
+    accessories: ['headphones', 'sunglasses'],
+  }, store)
+  assert.deepEqual(picklePhones.accessories, ['headphones', 'sunglasses'])
+  assert.deepEqual(readLook('pickle-phones', store), picklePhones)
 })
 
 test('wander stays on open floor and moves toward a target', () => {
