@@ -17,6 +17,14 @@ export const ASSET_CATALOG = [
     compatibility: 'bedroom floor surface, with the procedural slab and base trim kept',
   },
   {
+    id: 'concrete-wall-01',
+    source: 'https://freestylized.com/material/concrete_wall_01/',
+    license: 'Free Stylized, royalty free for commercial and non-commercial use',
+    dimensions: '1024px WebP color, NormalGL, and packed roughness plus AO, 55236 bytes total',
+    material_profile: 'MeshStandardMaterial, cream color, subtle normal 0.32, tile about 2.4 m',
+    compatibility: 'interior faces of the bedroom walls',
+  },
+  {
     id: 'proc-plaster',
     source: 'llmcake procedural canvas',
     license: 'original to this repository',

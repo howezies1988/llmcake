@@ -54,6 +54,7 @@ import {
 } from './materials.js'
 import { CC0_PROPS, cloneFurniture, cloneIronBed, loadCc0Assets } from './cc0Props.js'
 import { applyWoodFloor, loadWoodFloor } from './woodFloor.js'
+import { applyConcreteWall, loadConcreteWall } from './concreteWall.js'
 
 export { VISUAL }
 
@@ -100,7 +101,9 @@ function addCornerDarkening(scene) {
 }
 
 function addWalls(scene) {
-  const wall = plaster('#e7a090')
+  // Cream base under the textured interior faces, so the wall edges stay warm
+  // if the concrete maps have not arrived yet.
+  const wall = plaster('#f3e6d4')
   const trim = wood('#f0d2c4')
   const back = roundedBox(ROOM, WALL_H, 0.16, 0.04, wall, 5)
   back.position.set(0, WALL_H / 2, -ROOM / 2)
@@ -785,13 +788,16 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     fitPoints = collectDioramaPoints(scene, actor.root)
   }
 
-  const assetsReady = Promise.all([loadCc0Assets(scene), loadWoodFloor()]).then(([, floorMaps]) => {
+  const assetsReady = Promise.all([loadCc0Assets(scene), loadWoodFloor(), loadConcreteWall()]).then(([, floorMaps, wallMaps]) => {
     if (disposed) return
-    applyWoodFloor(scene, floorMaps, renderer.capabilities.getMaxAnisotropy())
+    const anisotropy = renderer.capabilities.getMaxAnisotropy()
+    applyWoodFloor(scene, floorMaps, anisotropy)
+    applyConcreteWall(scene, wallMaps, anisotropy)
     refreshLookAfterAssets()
     canvas.dataset.cc0Ready = '1'
     canvas.dataset.cc0Props = CC0_PROPS.map((prop) => prop.id).join(',')
     canvas.dataset.floorReady = floorMaps ? '1' : 'fallback'
+    canvas.dataset.wallReady = wallMaps ? '1' : 'fallback'
     markSceneDirty()
     if (paused) draw()
     publishDebug()

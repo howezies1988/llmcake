@@ -89,6 +89,25 @@ The source color map is dark, so the shipped WebP is brightened and slightly des
 
 Before and after floor shots are `docs/screenshots/slime/floor-before.png` and `floor-after.png`.
 
+## Concrete Wall 01
+
+The interior wall faces use Free Stylized **Concrete Wall 01**: [https://freestylized.com/material/concrete_wall_01/](https://freestylized.com/material/concrete_wall_01/). The license is royalty free for commercial and non-commercial use. Credit: Free Stylized.
+
+The 1K PNG color, NormalGL, roughness, and ambient occlusion maps were kept at 1024 and converted to WebP. Height and NormalDX are unused. Roughness and AO share one texture: AO in red, roughness in green. Shipped files:
+
+| File | Bytes |
+| --- | --- |
+| `web/public/textures/concrete_wall_01/color.webp` | 14,682 |
+| `web/public/textures/concrete_wall_01/normal.webp` | 20,758 |
+| `web/public/textures/concrete_wall_01/rough-ao.webp` | 19,796 |
+| Total | 55,236 |
+
+The color map is sRGB. Normal, roughness, and AO stay linear. Each tile covers about 2.4 m, and the normal strength stays low (`0.32`). The wall boxes, caps, trim, window, and wall art stay. The boxes themselves use a warm cream plaster so the edges match.
+
+The walls keep the texture's own pale cream. The material multiply is `#fff8f0`, a warm white, so the plaster stays cream rather than pink or grey. Frozen captures wait for these maps with the floor, then the shadow map is marked dirty.
+
+Before and after wall shots are `docs/screenshots/slime/wall-before.png` and `wall-after.png`.
+
 ## Elf character
 
 The earlier elf pass used the selector label **Elf**. That character is replaced by the Jelly Slime above. The notes below are from that pass.
