@@ -10,12 +10,9 @@ Compression was a one-off `npx @gltf-transform/cli` pass: meshopt, WebP textures
 | Alarm Clock 01 | https://cc0-models.com/m/ph-alarm_clock_01/ | Poly Haven GLB linked from that page | CC0 1.0 | 1,654,600 bytes | 132,856 bytes |
 | Desk Lamp Arm 01 | https://cc0-models.com/m/ph-desk_lamp_arm_01/ | Poly Haven GLB linked from that page | CC0 1.0 | 2,874,984 bytes | 240,424 bytes |
 | Camera 01 | https://cc0-models.com/m/ph-Camera_01/ | Poly Haven GLB linked from that page | CC0 1.0 | 2,437,688 bytes | 398,208 bytes |
-| Strawberry Chocolate Cake | https://cc0-models.com/m/ph-strawberry_chocolate_cake/ | Poly Haven GLB linked from that page | CC0 1.0 | 3,330,912 bytes | 336,860 bytes |
 | Antique Ceramic Vase 01 | https://cc0-models.com/m/ph-antique_ceramic_vase_01/ | Poly Haven GLB linked from that page | CC0 1.0 | 525,336 bytes | 82,440 bytes |
 | Binoculars | https://cc0-models.com/m/ph-binoculars/ | Poly Haven GLB linked from that page | CC0 1.0 | 1,947,600 bytes | 182,136 bytes |
-| Ukulele 01 | https://cc0-models.com/m/ph-Ukulele_01/ | Poly Haven GLB linked from that page | CC0 1.0 | 806,704 bytes | 140,256 bytes |
 | Potted Plant 02 | https://cc0-models.com/m/ph-potted_plant_02/ | Poly Haven GLB linked from that page | CC0 1.0 | 2,633,128 bytes | 365,856 bytes |
-| Mid Century Lounge Chair | https://cc0-models.com/m/ph-mid_century_lounge_chair/ | Poly Haven GLB linked from that page | CC0 1.0 | 2,086,320 bytes | 107,000 bytes |
 | Old Iron Bed | https://cc0-models.com/m/gr-old-iron-bed/ | Grab3D GLB supplied for this spike | CC0 1.0 | 1,370,636 bytes | 271,856 bytes |
 | Retro TV | https://cc0-models.com/m/gr-retro-tv/ | Grab3D GLB supplied for this spike | CC0 1.0 | 820,096 bytes | 118,628 bytes |
 | Boombox | https://cc0-models.com/m/ph-boombox/ | Poly Haven GLB linked from that page | CC0 1.0 | 3,067,184 bytes | 242,528 bytes |
@@ -24,7 +21,7 @@ Compression was a one-off `npx @gltf-transform/cli` pass: meshopt, WebP textures
 | Filmstrip Projector 8mm | https://cc0-models.com/m/ph-filmstrip_projector_8mm/ | Poly Haven GLB linked from that page | CC0 1.0 | 3,113,288 bytes | 379,284 bytes |
 | Christmas Elf, rigged | https://cc0-models.com/m/gr-christmas-elf/ | Grab3D GLB supplied for the elf branch, `christmas-elf-rigged.glb` | CC0 1.0 | 14,815,128 bytes | 712,976 bytes |
 
-The 16 bedroom files total **3,471,452 bytes**, under the earlier 4.5 MB budget. Every small model is under 400 KB. The bed is under 600 KB. The elf is a separate character asset, under the 1.5 MB target.
+The 13 bedroom files total **2,887,336 bytes**, under the earlier 4.5 MB budget. The lounge chair, ukulele, and cake were removed later and their GLBs are no longer in the repository. Every small model is under 400 KB. The bed is under 600 KB. The elf is a separate character asset, under the 1.5 MB target.
 
 The elf was welded, simplified to 27,000 triangles and 24,163 vertices, resized to 1024px WebP textures, and meshopt-compressed. Skin weights and the 24-joint skeleton stayed intact. The baked `walk` and `run` clips are still in the file, but the room does not play them.
 
@@ -36,12 +33,12 @@ With the Elf about 1.70 m and the wardrobe 2.35 m:
 
 - Old Iron Bed replaces the procedural starter bed at `[0.15, 0, -1.55]`. Width and length are fitted to a double bed, about 1.37 m by 1.91 m. The authored iron height stays about 1.38 m. The source headboard faces the back wall. The catalog `Bed` item uses this same model, and falls back to the procedural bed only if the GLB has not loaded.
 - Alarm Clock 01 sits on the right nightstand at `[1.68, 0.58, -2.44]`, turned so the bells and dial face the room camera. The right lamp was moved back to leave the clock a clear spot.
-- Retro TV stands on the dresser at `[2.55, 0.95, -2.35]`, about 0.62 m across, with the cake and vase still on the same top.
+- Retro TV stands on the dresser at `[2.55, 0.95, -2.35]`, about 0.62 m across, with the vase still on the same top.
 - Boombox sits on the tall cabinet at `[3.05, 1.84, -0.18]`, beside the binoculars.
 - Cassette Player stands on the desk at `[-2.00, 0.78, 1.40]`, between the desk lamp and the camera.
 - Filmstrip Projector 8mm sits on the left nightstand at `[-1.45, 0.58, -2.55]`.
-- Wooden Crate 01 sits on the open floor at `[1.85, 0, 2.15]`, in front of the plant and clear of the lounge chair.
-- Desk lamp and camera stay on the desk. The ukulele stays on the floor in front of the desk. The potted plant stays on the right floor. The lounge chair stays on the open front floor.
+- Wooden Crate 01 sits on the open floor at `[1.85, 0, 2.15]`, in front of the plant.
+- Desk lamp and camera stay on the desk. The potted plant stays on the right floor.
 
 Tabletop pieces are a little larger than life so they still read from the room camera.
 
@@ -51,7 +48,7 @@ The iron bed's bedding atlas is cream with pink stripes. A rose multiply on the 
 
 The alarm clock reads clearly from the default room camera: bells, dial, and feet are visible on the nightstand. The cassette player is a small dark box from that same view; the speaker grille is easier to see up close. The boombox reads as a dark radio on the cabinet, and its speaker face is clearer from a closer angle.
 
-Modern Arm Chair 01 was left out. The lounge chair already occupies the open front floor, and a second chair would crowd the walking space. Desk Lamp was also left out because the desk already has Desk Lamp Arm 01.
+Modern Arm Chair 01 was left out. Desk Lamp was also left out because the desk already has Desk Lamp Arm 01.
 
 On Alien, headphones hide the ear discs and leave the built-in antenna visible, because the discs sit where the cups land and the antenna rises above the band.
 
@@ -157,10 +154,10 @@ Catalog ids stay the same. `wardrobe`, `dresser`, `nightstand-left`, `nightstand
 
 - Procedural wardrobe → Old Wardrobe, light. The cobweb node stays hidden.
 - Procedural bookshelf → Bookshelf. The ladder shelf was left out because the closed bookcase holds the desk corner more calmly.
-- Procedural dresser → Dresser. Retro TV, cake, and vase stay on top.
+- Procedural dresser → Dresser. Retro TV and vase stay on top.
 - Both procedural nightstands → Nightstand. The filmstrip projector stays on the left, and the alarm clock stays on the right.
 - Both procedural night lamps → Desk Lamp.
-- Procedural desk and chair → Office Desk and Dining Chair. Desk Lamp Arm 01, the cassette player, and the camera stay on the desk. The ukulele stays on the floor in front of it.
+- Procedural desk and chair → Office Desk and Dining Chair. Desk Lamp Arm 01, the cassette player, and the camera stay on the desk.
 - Procedural rug → Rug, kept open for wandering.
 - Procedural window curtains → Curtains, warmed from sage to linen. The window frame stays.
 - Procedural string lights → String Lights, stood behind the bed so the posts stay out of the walking path.
@@ -171,7 +168,7 @@ Catalog ids stay the same. `wardrobe`, `dresser`, `nightstand-left`, `nightstand
 
 The Old Iron Bed stays. The Grab3D blanket model is a drying rack plus a folded stack. Only the folded stack goes on the mattress, tinted rose. The cushion pile sits at the headboard. The rack itself is left out so it does not stand in the walkway beside the bed.
 
-Kept CC0 props: retro TV, alarm clock, headphones, ukulele, cake, vase, potted plant, and lounge chair. The lounge chair stays on the front floor, clear of the rug. The wooden crate, boombox, binoculars, camera, cassette player, desk lamp arm, and filmstrip projector also stay. Nothing from that liked set was dropped.
+Kept CC0 props: retro TV, alarm clock, headphones, vase, and potted plant. The wooden crate, boombox, binoculars, camera, cassette player, desk lamp arm, and filmstrip projector also stay. The lounge chair, ukulele, and cake were removed later.
 
 Left unused from the downloaded set: armchair, bean-bag chair, and papasan chair, because the wingback already makes the reading corner; ladder shelf, because the bookcase fits the wall better; curtains-light, because the regular curtains were warmed instead; old-wardrobe, because the light wardrobe matches the pink dressers.
 

@@ -12,15 +12,12 @@ export const CC0_PROPS = [
   { id: 'camera_01', file: 'camera_01.glb', fitSize: 0.32, position: [-2.08, 0.74, 1.92], rotation: [0, -0.55, 0] },
   // The cassette player is authored standing on its end. Leave it upright and turn the speaker toward the room.
   { id: 'cassette_player', file: 'cassette_player.glb', fitSize: 0.34, position: [-2.00, 0.74, 1.40], rotation: [0, 0.2, 0] },
-  { id: 'strawberry_chocolate_cake', file: 'strawberry_chocolate_cake.glb', fitSize: 0.28, position: [2.15, 0.92, -2.28], rotation: [0, 0.3, 0] },
   { id: 'antique_ceramic_vase_01', file: 'antique_ceramic_vase_01.glb', fitSize: 0.38, position: [2.95, 0.92, -2.32], rotation: [0, 0, 0] },
   { id: 'binoculars', file: 'binoculars.glb', fitSize: 0.26, position: [3.05, 1.84, -0.68], rotation: [0, 0.4, 0] },
   { id: 'retro_tv', file: 'retro_tv.glb', fitSize: 0.52, fitAxis: 'width', position: [2.55, 0.92, -2.38], rotation: [0, 0.12, 0] },
   { id: 'boombox', file: 'boombox.glb', fitSize: 0.5, position: [3.05, 1.84, -0.18], rotation: [0, -0.85, 0] },
   { id: 'filmstrip_projector_8mm', file: 'filmstrip_projector_8mm.glb', fitSize: 0.32, position: [-1.45, 0.56, -2.52], rotation: [0, 0.55, 0] },
-  { id: 'ukulele_01', file: 'ukulele_01.glb', fitSize: 0.86, position: [-1.78, 0, 0.32], rotation: [0.08, 0.55, 0.12] },
   { id: 'potted_plant_02', file: 'potted_plant_02.glb', fitSize: 1.05, position: [-2.95, 0, 2.95], rotation: [0, -0.4, 0] },
-  { id: 'mid_century_lounge_chair', file: 'mid_century_lounge_chair.glb', fitSize: 0.96, position: [-0.72, 0, 2.62], rotation: [0, 0.2, 0] },
   { id: 'wooden_crate_01', file: 'wooden_crate_01.glb', fitSize: 0.52, position: [0.95, 0, 2.45], rotation: [0, 0.2, 0] },
 ]
 

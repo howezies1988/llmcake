@@ -181,13 +181,11 @@ const FLOOR_CONTACT = [
   ['houseplant', 0.34, 0.26],
   ['wooden_crate_01', 0.3, 0.26],
   ['potted_plant_02', 0.28, 0.24],
-  ['mid_century_lounge_chair', 0.58, 0.28],
   ['wingback_chair', 0.55, 0.28],
   ['side_table', 0.32, 0.26],
   ['pouf', 0.3, 0.26],
   ['floor_lamp', 0.26, 0.24],
   ['coat_rack', 0.3, 0.24],
-  ['ukulele_01', 0.24, 0.22],
   ['rug', 1.05, 0.08],
   ['rug-center', 1.05, 0.08],
 ]
