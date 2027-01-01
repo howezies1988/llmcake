@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { contactShadow, mulberry32 } from '../room3d/materials.js'
-import { cloneElf, elfLoadFailed, makeElfPlaceholder } from './elfModel.js'
+import { cloneSlime, makeSlimePlaceholder, slimeLoadFailed } from './slimeModel.js'
 
 const SKIN = '#6d824c'
 const SKIN_DARK = '#586c3c'
@@ -476,6 +476,6 @@ export function makeAccessory(accessoryId) {
 
 export function makeCharacter(builder) {
   if (builder === 'alien') return makeAlien()
-  if (builder === 'elf') return cloneElf() || (elfLoadFailed() ? makePickle() : makeElfPlaceholder())
+  if (builder === 'slime') return cloneSlime() || (slimeLoadFailed() ? makePickle() : makeSlimePlaceholder())
   return makePickle()
 }

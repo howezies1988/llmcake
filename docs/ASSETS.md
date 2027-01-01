@@ -55,9 +55,23 @@ Modern Arm Chair 01 was left out. The lounge chair already occupies the open fro
 
 On Alien, headphones hide the ear discs and leave the built-in antenna visible, because the discs sit where the cups land and the antenna rises above the band.
 
+## Jelly Slime
+
+The selector label is **Slime**. The saved id stays `pickle_001`, so older bedroom looks still load the character who lives here. Alien is unchanged. If the slime file has not loaded, the room falls back to the old Pickle mesh.
+
+The model is the Jelly Slime from Irkhin Games' Monsters Pack: [https://roman-irhin.itch.io/monsters-enemies-bosses-pack](https://roman-irhin.itch.io/monsters-enemies-bosses-pack). Credit: Irkhin Games. The Irkhin Games Free Asset License v1.0 allows use and modification in a finished project, including embedding the files there. The files may not be redistributed as standalone assets. The original pack and the other models are not in this repository.
+
+The source file is 1,337,636 bytes. A dev-time `gltf-transform meshopt` pass keeps the skin and the `idle`, `hop`, and `flinch` clips and writes `web/public/models/cc0/jelly_slime.glb` at 314,976 bytes. Runtime loading uses Three.js `GLTFLoader` and `MeshoptDecoder`. Frozen captures wait until the slime is in the scene.
+
+The slime has no legs, so the baked clips are the motion. An `AnimationMixer` plays `idle` while standing and `hop` while moving. The hop clip is about 0.85 s and stays in place. The blob is airborne from about 0.12 s to 0.48 s, and wander travel happens only in that window so the body does not slide. Clips crossfade. Wave and celebrate play a quicker hop, and celebrate adds a small squash. A tap on the slime plays `flinch`. Blink is dropped.
+
+The blob stays about 1.0 m tall, with the bottom planted at y = 0. Air, Depth, and Syrup stay blended with depth writes off. There is no transmission. Roughness is lifted a little so the cozy lights do not blow out the jelly. The opaque jelly and film meshes cast the shadow.
+
+`socket_head` sits on top of the blob and `socket_face` sits on the front. Headphones and sunglasses fit those sockets. The baseball cap, antenna, and utility vest are refused, because the slime has no brim, no antenna socket, and no chest.
+
 ## Elf character
 
-The selector label is **Elf**. The saved id stays `pickle_001`, so older bedroom looks still load the character who lives here. Alien is unchanged.
+The earlier elf pass used the selector label **Elf**. That character is replaced by the Jelly Slime above. The notes below are from that pass.
 
 The elf keeps the procedural wander, tap-to-move, and stride `speed * dt * 9.2`. Hip, knee, shoulder, and elbow rotations follow that same stride. Idle breathing, wave, and celebrate are posed on the bones too. The face has no separate eye meshes, so blinks are dropped.
 

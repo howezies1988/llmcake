@@ -715,11 +715,28 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     pointerDown = { x: event.clientX, y: event.clientY }
   }
 
+  function hitCharacter(event, canvas, camera, root) {
+    const rect = canvas.getBoundingClientRect()
+    const ndc = new THREE.Vector2(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1,
+    )
+    const ray = new THREE.Raycaster()
+    ray.setFromCamera(ndc, camera)
+    return ray.intersectObject(root, true).some((hit) => hit.object && hit.object.isMesh && !hit.object.userData.contact)
+  }
+
   function onPointerUp(event) {
     if (!pointerDown) return
     const moved = Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y)
     pointerDown = null
     if (moved > 8) return
+    if (actor.root.userData.slime && hitCharacter(event, canvas, camera, actor.root)) {
+      actor.anim = 'flinch'
+      actor.actUntil = simTime + 0.75
+      actor.pauseUntil = actor.actUntil
+      return
+    }
     const hit = floorPointFromPointer(event, canvas, camera)
     if (hit) sendActorTo(actor, hit.x, hit.z)
   }

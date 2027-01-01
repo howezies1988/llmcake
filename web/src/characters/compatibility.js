@@ -7,11 +7,11 @@ export function compatibilityMessage(characterId, accessoryId) {
   if (!accessory) return 'That accessory is not in this prototype.'
   if (!character.accessories.includes(accessoryId)) {
     if (accessoryId === 'baseball_cap' && character.character_id === 'pickle_001') {
-      return 'The elf already wears a hat, so the baseball cap stays off.'
+      return 'The slime has no brim for a baseball cap, so the cap stays off.'
     }
     if (accessoryId === 'baseball_cap') return 'The baseball cap does not fit Alien.'
-    if (accessoryId === 'alien_antenna') return 'The antenna fits Alien, not Elf.'
-    if (accessoryId === 'utility_vest') return 'The utility vest fits Elf, not Alien.'
+    if (accessoryId === 'alien_antenna') return 'The antenna fits Alien, not Slime.'
+    if (accessoryId === 'utility_vest') return 'The slime has no chest for the utility vest, so the vest stays off.'
     return `${accessory.name} does not fit ${character.name}.`
   }
   const point = character.attachment_points[accessory.attach]

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { getAccessory, getCharacter } from './definitions.js'
 import { makeAccessory, makeCharacter } from './models.js'
 import { cloneHeadphones } from '../room3d/cc0Props.js'
-import { setElfPose } from './elfModel.js'
+import { resetSlimeMotion, setSlimePose, slimeAirborne } from './slimeModel.js'
 import { nearestWalkable, pickWanderTarget, stepToward } from './wander.js'
 
 function applyAttachment(object, point) {
@@ -217,6 +217,7 @@ export function restartCharacterActor(actor, rng = Math.random) {
   actor.pauseUntil = 0.25
   actor.actUntil = 0
   actor.stride = 0
+  if (actor.root.userData.slime) resetSlimeMotion(actor.root)
   return actor
 }
 
@@ -242,19 +243,24 @@ export function setActorLook(actor, characterId, accessories, rng = Math.random)
 export function updateActor(actor, t, dt, rng = Math.random) {
   const pos = { x: actor.root.position.x, z: actor.root.position.z, yaw: actor.yaw }
   if (t < actor.actUntil) {
-    actor.anim = actor.anim === 'celebrate' ? 'celebrate' : 'wave'
+    actor.anim = actor.anim === 'celebrate' ? 'celebrate' : actor.anim === 'flinch' ? 'flinch' : 'wave'
   } else if (t < actor.pauseUntil) {
     actor.anim = 'idle'
   } else {
-    const speed = actor.character.builder === 'alien' ? 0.66 : 0.62
-    const step = stepToward(pos, actor.target, speed, dt)
+    const slime = actor.character.builder === 'slime'
+    const speed = actor.character.builder === 'alien' ? 0.66 : slime ? 1.35 : 0.62
+    actor.anim = 'walk'
+    // Advance the hop before deciding whether this frame may travel.
+    if (slime) setSlimePose(actor.root, actor.anim, dt)
+    // The slime only travels while the hop clip is off the floor, so the blob does not slide.
+    const canStep = !slime || slimeAirborne(actor.root)
+    const step = canStep ? stepToward(pos, actor.target, speed, dt) : { x: pos.x, z: pos.z, yaw: actor.yaw, arrived: false }
     // Cadence tracks ground speed so planted feet do not skate.
     actor.stride = (actor.stride || 0) + speed * dt * 9.2
     actor.root.position.x = step.x
     actor.root.position.z = step.z
     actor.yaw = step.yaw
     actor.root.rotation.y = actor.yaw
-    actor.anim = 'walk'
     if (step.arrived) {
       actor.pauseUntil = t + 1.1 + rng() * 1.4
       if (rng() < 0.45) actor.actUntil = actor.pauseUntil
@@ -265,8 +271,8 @@ export function updateActor(actor, t, dt, rng = Math.random) {
 
   if (actor.character.builder === 'alien') {
     setAlienPose(actor.root.userData.rig, actor.anim, t, actor.stride || 0)
-  } else if (actor.character.builder === 'elf') {
-    setElfPose(actor.root, actor.anim, t, actor.stride || 0)
+  } else if (actor.character.builder === 'slime') {
+    if (actor.anim !== 'walk') setSlimePose(actor.root, actor.anim, dt)
   } else {
     setPicklePose(actor.root.userData.rig, actor.anim, t, actor.stride || 0)
   }

@@ -310,6 +310,12 @@ onBeforeUnmount(() => {
             <span>{{ modelForItem(item).mapped ? 'in the room' : 'stand-in' }}</span>
           </li>
         </ul>
+        <p
+          class="room3d-credit"
+          data-testid="bedroom-3d-credit"
+        >
+          Slime model by Irkhin Games, from the Monsters Pack.
+        </p>
         <div class="room3d-actions">
           <a
             class="room3d-btn"
@@ -374,6 +380,13 @@ onBeforeUnmount(() => {
 .room3d-status,
 .room3d-items {
   font-family: var(--font-sans);
+}
+
+.room3d-credit {
+  margin: 0.35rem 0 0;
+  color: #cbbba6;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
 }
 
 .room3d-kicker {

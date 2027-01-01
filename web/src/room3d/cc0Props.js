@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { loadElfModel } from '../characters/elfModel.js'
+import { loadSlimeModel } from '../characters/slimeModel.js'
 
 // Compressed CC0 props. Placement is in room metres; fitSize scales the
 // longest axis so each model reads beside the furniture without crowding it.
@@ -386,7 +386,7 @@ function ensureSources() {
       bedSource.name = 'oldIronBedSource'
       markShared(bedSource)
     }),
-    loadElfModel(),
+    loadSlimeModel(),
     ...[...new Set(COZY_FURNITURE.map((item) => item.source || item.id))].map(async (id) => {
       const item = COZY_FURNITURE.find((entry) => (entry.source || entry.id) === id)
       try {
