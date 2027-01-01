@@ -51,7 +51,7 @@ import {
   mulberry32,
   setTextureAnisotropy,
 } from './materials.js'
-import { CC0_PROPS, loadCc0Assets } from './cc0Props.js'
+import { CC0_PROPS, cloneIronBed, loadCc0Assets } from './cc0Props.js'
 
 export { VISUAL }
 
@@ -253,11 +253,13 @@ function place(scene, object, x, y, z, rotY = 0) {
 }
 
 function starterRoom(scene) {
-  place(scene, makeBed(), 0.15, 0, -1.55)
+  const starterBed = place(scene, makeBed(), 0.15, 0, -1.55)
+  starterBed.name = 'bed'
   place(scene, makeNightstand(), -1.45, 0, -2.55)
   place(scene, makeNightstand(), 1.75, 0, -2.55)
-  place(scene, makeLamp(), -1.45, 0.58, -2.55)
-  place(scene, makeLamp(), 1.75, 0.58, -2.55)
+  place(scene, makeLamp(), -1.45, 0.58, -2.62)
+  // The right lamp sits back so the alarm clock can read on the front of the nightstand.
+  place(scene, makeLamp(), 1.75, 0.58, -2.7)
   place(scene, makeRug(), 0.2, 0, 0.85)
   place(scene, makeDesk(), -2.15, 0, 1.55, Math.PI / 2)
   place(scene, makeChair(), -1.25, 0, 1.55, Math.PI / 2)
@@ -313,7 +315,7 @@ function extraSlots() {
 
 function objectForModel(model, item) {
   const name = (item && (item.name || item.item_id || item.id)) || 'Item'
-  if (model === 'bed') return makeBed()
+  if (model === 'bed') return cloneIronBed() || makeBed()
   if (model === 'wardrobe') return makeWardrobe()
   if (model === 'dresser') return makeDresser()
   if (model === 'nightstand') return makeNightstand()

@@ -2,7 +2,7 @@
 
 These files were downloaded for the `cc0-props-spike` branch. Each model page on [cc0-models.com](https://cc0-models.com) lists **CC0 1.0**. The compressed copies live in `web/public/models/cc0/`.
 
-Compression was a one-off `npx @gltf-transform/cli` pass: meshopt, WebP textures, 512px (the plant uses 256px), and light simplification. No Draco decoder is required. Runtime loading uses Three.js `GLTFLoader` and `MeshoptDecoder`.
+Compression was a one-off `npx @gltf-transform/cli` pass: meshopt, WebP textures, and light simplification. Small props use 512px textures. The plant uses 256px. The Old Iron Bed uses 1024px so the iron and striped bedding still read up close. No Draco decoder is required. Runtime loading uses Three.js `GLTFLoader` and `MeshoptDecoder`.
 
 | Name | Page | Source file | License | Original | Compressed |
 | --- | --- | --- | --- | --- | --- |
@@ -16,11 +16,40 @@ Compression was a one-off `npx @gltf-transform/cli` pass: meshopt, WebP textures
 | Ukulele 01 | https://cc0-models.com/m/ph-Ukulele_01/ | Poly Haven GLB linked from that page | CC0 1.0 | 806,704 bytes | 140,256 bytes |
 | Potted Plant 02 | https://cc0-models.com/m/ph-potted_plant_02/ | Poly Haven GLB linked from that page | CC0 1.0 | 2,633,128 bytes | 365,856 bytes |
 | Mid Century Lounge Chair | https://cc0-models.com/m/ph-mid_century_lounge_chair/ | Poly Haven GLB linked from that page | CC0 1.0 | 2,086,320 bytes | 107,000 bytes |
+| Old Iron Bed | https://cc0-models.com/m/gr-old-iron-bed/ | Grab3D GLB supplied for this spike | CC0 1.0 | 1,370,636 bytes | 271,856 bytes |
+| Retro TV | https://cc0-models.com/m/gr-retro-tv/ | Grab3D GLB supplied for this spike | CC0 1.0 | 820,096 bytes | 118,628 bytes |
+| Boombox | https://cc0-models.com/m/ph-boombox/ | Poly Haven GLB linked from that page | CC0 1.0 | 3,067,184 bytes | 242,528 bytes |
+| Cassette Player | https://cc0-models.com/m/ph-cassette_player/ | Poly Haven GLB linked from that page | CC0 1.0 | 942,904 bytes | 157,776 bytes |
+| Wooden Crate 01 | https://cc0-models.com/m/ph-wooden_crate_01/ | Poly Haven GLB linked from that page | CC0 1.0 | 2,275,456 bytes | 136,524 bytes |
+| Filmstrip Projector 8mm | https://cc0-models.com/m/ph-filmstrip_projector_8mm/ | Poly Haven GLB linked from that page | CC0 1.0 | 3,113,288 bytes | 379,284 bytes |
 
-Grab3D's headphones page and `LICENSE.txt` say the model is CC0 1.0 and that the geometry was built procedurally, not generated as AI content. The other nine models are Poly Haven scans or models, not marked AI on cc0-models.com.
+The 16 compressed files total **3,471,452 bytes**, under the 4.5 MB budget. Every small model is under 400 KB. The bed is under 600 KB.
 
-The Mid Century Lounge Chair is the statement piece on the open front floor, clear of the desk and the customize camera. Retro TV is CC0 1.0 on https://cc0-models.com/m/gr-retro-tv/, but its Grab3D download could not be retrieved here, so it was left out. Boombox, Cassette Player, Wooden Crate 01, and Vintage Electric Kettle were also left out to keep the floor open.
+Grab3D's headphones, Old Iron Bed, and Retro TV pages list CC0 1.0. The other models are Poly Haven scans or models, not marked AI on cc0-models.com.
 
-Placements, with Pickle about 1.6 m and the wardrobe 2.35 m: alarm clock, cake, binoculars, and vase spaced across the dresser, desk lamp and camera on the desk, ukulele on the floor in front of the desk, potted plant on the right floor, lounge chair on the open front floor. Tabletop pieces are a little larger than life so they still read from the room camera.
+## Placements
+
+With Pickle about 1.6 m and the wardrobe 2.35 m:
+
+- Old Iron Bed replaces the procedural starter bed at `[0.15, 0, -1.55]`. Width and length are fitted to a double bed, about 1.37 m by 1.91 m. The authored iron height stays about 1.38 m. The source headboard faces the back wall. The catalog `Bed` item uses this same model, and falls back to the procedural bed only if the GLB has not loaded.
+- Alarm Clock 01 sits on the right nightstand at `[1.68, 0.58, -2.44]`, turned so the bells and dial face the room camera. The right lamp was moved back to leave the clock a clear spot.
+- Retro TV stands on the dresser at `[2.55, 0.95, -2.35]`, about 0.62 m across, with the cake and vase still on the same top.
+- Boombox sits on the tall cabinet at `[3.05, 1.84, -0.18]`, beside the binoculars.
+- Cassette Player stands on the desk at `[-2.00, 0.78, 1.40]`, between the desk lamp and the camera.
+- Filmstrip Projector 8mm sits on the left nightstand at `[-1.45, 0.58, -2.55]`.
+- Wooden Crate 01 sits on the open floor at `[1.85, 0, 2.15]`, in front of the plant and clear of the lounge chair.
+- Desk lamp and camera stay on the desk. The ukulele stays on the floor in front of the desk. The potted plant stays on the right floor. The lounge chair stays on the open front floor.
+
+Tabletop pieces are a little larger than life so they still read from the room camera.
+
+## Notes
+
+The iron bed's bedding atlas is cream with pink stripes. A rose multiply on the cloth materials keeps that closer to the room's pink blanket. The iron itself stays mint. From the room view the blanket reads pale, with the pink mostly in the stripes and pillows.
+
+The alarm clock reads clearly from the default room camera: bells, dial, and feet are visible on the nightstand. The cassette player is a small dark box from that same view; the speaker grille is easier to see up close. The boombox reads as a dark radio on the cabinet, and its speaker face is clearer from a closer angle.
+
+Modern Arm Chair 01 was left out. The lounge chair already occupies the open front floor, and a second chair would crowd the walking space. Desk Lamp was also left out because the desk already has Desk Lamp Arm 01.
 
 On Alien, headphones hide the ear discs and leave the built-in antenna visible, because the discs sit where the cups land and the antenna rises above the band.
+
+Screenshots for this pass are `docs/screenshots/cc0/v3-desktop.png`, `v3-phone.png`, `v3-bed.png`, and `v3-tv.png`.

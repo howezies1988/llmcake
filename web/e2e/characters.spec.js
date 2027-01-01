@@ -241,9 +241,25 @@ test('frozen bedroom loads the CC0 props', async ({ page }) => {
     'ukulele_01',
     'potted_plant_02',
     'mid_century_lounge_chair',
+    'old_iron_bed',
+    'retro_tv',
+    'boombox',
+    'cassette_player',
+    'wooden_crate_01',
+    'filmstrip_projector_8mm',
   ]) {
     expect(loaded.names).toContain(id)
   }
+  const bed = await page.evaluate(() => {
+    const room = globalThis.__llmcakeRoom
+    const node = room.scene.getObjectByName('bed')
+    return {
+      cc0: node && node.userData.cc0Bed,
+      procedural: Boolean(node && node.userData.proceduralBed),
+    }
+  })
+  expect(bed.cc0).toBe('old_iron_bed')
+  expect(bed.procedural).toBe(false)
 })
 
 test('pickle sneakers and alien boots stay on the floor', async ({ page }) => {
