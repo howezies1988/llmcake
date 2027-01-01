@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { getAccessory, getCharacter } from './definitions.js'
 import { makeAccessory, makeCharacter } from './models.js'
 import { cloneHeadphones } from '../room3d/cc0Props.js'
+import { setElfPose } from './elfModel.js'
 import { nearestWalkable, pickWanderTarget, stepToward } from './wander.js'
 
 function applyAttachment(object, point) {
@@ -28,6 +29,7 @@ export function attachAccessories(root, character, accessoryIds) {
     const point = accessory && character.attachment_points[accessory.attach]
     const mesh = accessory && makeAccessory(id)
     if (!mesh || !point) continue
+    const socket = root.getObjectByName(`socket_${accessory.attach}`)
     if (id === 'headphones') {
       const model = cloneHeadphones()
       if (model) mesh.add(model)
@@ -37,7 +39,7 @@ export function attachAccessories(root, character, accessoryIds) {
     applyAttachment(mesh, fit || point)
     mesh.userData.basePosition = mesh.position.clone()
     mesh.userData.baseRotation = mesh.rotation.clone()
-    host.add(mesh)
+    ;(socket || host).add(mesh)
   }
   // The antenna accessory replaces the built-in aerial instead of stacking on it.
   const builtin = root.getObjectByName('builtinAntenna')
@@ -209,7 +211,7 @@ export function setActorLook(actor, characterId, accessories, rng = Math.random)
 export function updateActor(actor, t, dt, rng = Math.random) {
   const pos = { x: actor.root.position.x, z: actor.root.position.z, yaw: actor.yaw }
   if (t < actor.actUntil) {
-    actor.anim = 'wave'
+    actor.anim = actor.anim === 'celebrate' ? 'celebrate' : 'wave'
   } else if (t < actor.pauseUntil) {
     actor.anim = 'idle'
   } else {
@@ -232,6 +234,8 @@ export function updateActor(actor, t, dt, rng = Math.random) {
 
   if (actor.character.builder === 'alien') {
     setAlienPose(actor.root.userData.rig, actor.anim, t, actor.stride || 0)
+  } else if (actor.character.builder === 'elf') {
+    setElfPose(actor.root, actor.anim, t, actor.stride || 0)
   } else {
     setPicklePose(actor.root.userData.rig, actor.anim, t, actor.stride || 0)
   }

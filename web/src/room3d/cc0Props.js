@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { loadElfModel } from '../characters/elfModel.js'
 
 // Compressed CC0 props. Placement is in room metres; fitSize scales the
 // longest axis so each model reads beside the furniture without crowding it.
@@ -168,6 +169,7 @@ function ensureSources() {
       bedSource = gltf.scene
       bedSource.name = 'oldIronBedSource'
     }),
+    loadElfModel(),
   ])
   return loadPromise
 }

@@ -45,7 +45,7 @@ async function canvasInk(page) {
 }
 
 test('characters switch, dress, reject bad accessories, persist, and wander', async ({ page }) => {
-  test.setTimeout(90000)
+  test.setTimeout(180000)
   await openRoom(page, { width: 390, height: 844 })
   await expect(page.getByTestId('bakery-tabs')).toBeVisible()
   const canvas = page.getByTestId('bedroom-3d-canvas')
@@ -56,9 +56,12 @@ test('characters switch, dress, reject bad accessories, persist, and wander', as
   await page.getByTestId('customize-toggle').click()
   await expect(page.getByTestId('customize-panel')).toBeVisible()
   await page.getByTestId('accessory-baseball_cap').click()
+  await expect(page.getByTestId('accessory-reject')).toContainText('hat')
+  await expect(canvas).not.toHaveAttribute('data-accessories', /baseball_cap/)
   await page.getByTestId('accessory-sunglasses').click()
-  await expect(canvas).toHaveAttribute('data-accessories', /baseball_cap/)
+  await page.getByTestId('accessory-utility_vest').click()
   await expect(canvas).toHaveAttribute('data-accessories', /sunglasses/)
+  await expect(canvas).toHaveAttribute('data-accessories', /utility_vest/)
 
   await page.getByTestId('accessory-alien_antenna').click()
   await expect(page.getByTestId('accessory-reject')).toContainText('antenna')
@@ -95,6 +98,7 @@ test('characters switch, dress, reject bad accessories, persist, and wander', as
   await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-character-id', 'alien_001')
   await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-accessories', /alien_antenna/)
   await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-accessories', /sunglasses/)
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-cc0-ready', '1', { timeout: 30000 })
 
   const start = await page.getByTestId('bedroom-3d-canvas').evaluate((el) => ({
     x: Number(el.dataset.characterX),
@@ -106,19 +110,39 @@ test('characters switch, dress, reject bad accessories, persist, and wander', as
       z: Number(el.dataset.characterZ),
     }))
     return Math.hypot(now.x - start.x, now.z - start.z)
-  }, { timeout: 14000 }).toBeGreaterThan(0.12)
+  }, { timeout: 30000 }).toBeGreaterThan(0.12)
 })
 
-test('pickle can wear the cap and sunglasses on a phone-sized room', async ({ page }) => {
+test('elf can wear sunglasses and the vest on a phone-sized room', async ({ page }) => {
   test.setTimeout(60000)
   await openRoom(page, { width: 390, height: 844 })
+  await expect(page.getByTestId('character-pickle_001')).toHaveText('Elf')
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-cc0-ready', '1', { timeout: 30000 })
   await page.getByTestId('character-pickle_001').click()
   await page.getByTestId('customize-toggle').click()
   await page.getByTestId('accessory-baseball_cap').click()
+  await expect(page.getByTestId('accessory-reject')).toContainText('hat')
   await page.getByTestId('accessory-sunglasses').click()
   await page.getByTestId('accessory-utility_vest').click()
   await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-character-id', 'pickle_001')
-  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-accessories', 'baseball_cap,sunglasses,utility_vest')
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-accessories', 'sunglasses,utility_vest')
+  const elf = await page.evaluate(() => {
+    const root = globalThis.__llmcakeRoom.scene.getObjectByName('pickle_001')
+    let skinned = false
+    root.traverse((node) => { if (node.isSkinnedMesh) skinned = true })
+    return {
+      elf: Boolean(root && root.userData.elf),
+      skinned,
+      head: Boolean(root.getObjectByName('socket_head')),
+      face: Boolean(root.getObjectByName('socket_face')),
+      chest: Boolean(root.getObjectByName('socket_chest')),
+    }
+  })
+  expect(elf.elf).toBe(true)
+  expect(elf.skinned).toBe(true)
+  expect(elf.head).toBe(true)
+  expect(elf.face).toBe(true)
+  expect(elf.chest).toBe(true)
 })
 
 async function lowestMeshY(page, objectName) {
@@ -130,8 +154,15 @@ async function lowestMeshY(page, objectName) {
     let minY = Infinity
     root.traverse((node) => {
       if (!node.isMesh || !node.geometry || node.userData.contact) return
-      node.geometry.computeBoundingBox()
-      const box = node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld)
+      if (node.isSkinnedMesh) {
+        node.skeleton.update()
+        node.computeBoundingBox()
+      } else {
+        node.geometry.computeBoundingBox()
+      }
+      const box = node.boundingBox
+        ? node.boundingBox.clone().applyMatrix4(node.matrixWorld)
+        : node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld)
       minY = Math.min(minY, box.min.y)
     })
     return minY
@@ -146,7 +177,7 @@ async function headphoneFit(page, objectName) {
     const phones = root && root.getObjectByName('headphones')
     if (!root || !phones) return null
     root.updateMatrixWorld(true)
-    const head = root.getObjectByName('head')
+    const head = root.getObjectByName('head') || root.getObjectByName('socket_head')
     const box = { minY: Infinity, maxY: -Infinity, minX: Infinity, maxX: -Infinity }
     phones.updateMatrixWorld(true)
     phones.traverse((node) => {
@@ -173,7 +204,7 @@ async function headphoneFit(page, objectName) {
   }, objectName)
 }
 
-test('headphones sit on Pickle and Alien without floating', async ({ page }) => {
+test('headphones sit on the Elf and Alien without floating', async ({ page }) => {
   test.setTimeout(90000)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto(`${ctx.origin}/app/#/room?fixture=1&freeze=1&view=close`)
@@ -262,11 +293,12 @@ test('frozen bedroom loads the CC0 props', async ({ page }) => {
   expect(bed.procedural).toBe(false)
 })
 
-test('pickle sneakers and alien boots stay on the floor', async ({ page }) => {
+test('elf shoes and alien boots stay on the floor', async ({ page }) => {
   test.setTimeout(60000)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto(`${ctx.origin}/app/#/room?fixture=1&freeze=1`)
   await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-ready', '1', { timeout: 20000 })
+  await expect(page.getByTestId('bedroom-3d-canvas')).toHaveAttribute('data-cc0-ready', '1')
   const pickleFeet = await lowestMeshY(page, 'pickle_001')
   expect(pickleFeet).toBeGreaterThan(-0.03)
   expect(pickleFeet).toBeLessThan(0.06)

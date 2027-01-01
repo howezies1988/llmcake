@@ -8,9 +8,11 @@ import { isWalkable, pickWanderTarget, stepToward } from './wander.js'
 test('character definitions stay data-driven and distinct', () => {
   const pickle = getCharacter('pickle_001')
   const alien = getCharacter('alien_001')
-  assert.equal(pickle.rig_type, 'small_biped')
+  assert.equal(pickle.name, 'Elf')
+  assert.equal(pickle.builder, 'elf')
+  assert.equal(pickle.rig_type, 'skinned_biped')
   assert.equal(alien.rig_type, 'small_biped')
-  assert.deepEqual(pickle.animations, ['idle', 'walk', 'wave'])
+  assert.deepEqual(pickle.animations, ['idle', 'walk', 'wave', 'celebrate'])
   assert.deepEqual(alien.animations, ['idle', 'walk', 'wave'])
   assert.equal(alien.hover, 0)
   assert.equal(listCharacters().length, 2)
@@ -21,7 +23,7 @@ test('character definitions stay data-driven and distinct', () => {
 })
 
 test('compatibility rejects the wrong accessory without changing the look', () => {
-  assert.equal(canEquip('pickle_001', 'baseball_cap'), true)
+  assert.equal(canEquip('pickle_001', 'baseball_cap'), false)
   assert.equal(canEquip('pickle_001', 'sunglasses'), true)
   assert.equal(canEquip('pickle_001', 'utility_vest'), true)
   assert.equal(canEquip('pickle_001', 'headphones'), true)
@@ -32,10 +34,11 @@ test('compatibility rejects the wrong accessory without changing the look', () =
   assert.equal(canEquip('pickle_001', 'alien_antenna'), false)
   assert.equal(canEquip('alien_001', 'baseball_cap'), false)
   assert.match(compatibilityMessage('pickle_001', 'alien_antenna'), /antenna/i)
+  assert.match(compatibilityMessage('pickle_001', 'baseball_cap'), /hat/i)
   const rejected = equipAccessory('alien_001', ['sunglasses'], 'baseball_cap')
   assert.equal(rejected.ok, false)
   assert.deepEqual(rejected.equipped, ['sunglasses'])
-  assert.deepEqual(sanitizeLook('pickle_001', ['baseball_cap', 'alien_antenna']).accessories, ['baseball_cap'])
+  assert.deepEqual(sanitizeLook('pickle_001', ['baseball_cap', 'alien_antenna', 'sunglasses']).accessories, ['sunglasses'])
   assert.deepEqual(sanitizeLook('alien_001', ['headphones', 'baseball_cap']).accessories, ['headphones'])
 })
 

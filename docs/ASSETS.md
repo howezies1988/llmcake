@@ -22,14 +22,17 @@ Compression was a one-off `npx @gltf-transform/cli` pass: meshopt, WebP textures
 | Cassette Player | https://cc0-models.com/m/ph-cassette_player/ | Poly Haven GLB linked from that page | CC0 1.0 | 942,904 bytes | 157,776 bytes |
 | Wooden Crate 01 | https://cc0-models.com/m/ph-wooden_crate_01/ | Poly Haven GLB linked from that page | CC0 1.0 | 2,275,456 bytes | 136,524 bytes |
 | Filmstrip Projector 8mm | https://cc0-models.com/m/ph-filmstrip_projector_8mm/ | Poly Haven GLB linked from that page | CC0 1.0 | 3,113,288 bytes | 379,284 bytes |
+| Christmas Elf, rigged | https://cc0-models.com/m/gr-christmas-elf/ | Grab3D GLB supplied for the elf branch, `christmas-elf-rigged.glb` | CC0 1.0 | 14,815,128 bytes | 712,976 bytes |
 
-The 16 compressed files total **3,471,452 bytes**, under the 4.5 MB budget. Every small model is under 400 KB. The bed is under 600 KB.
+The 16 bedroom files total **3,471,452 bytes**, under the earlier 4.5 MB budget. Every small model is under 400 KB. The bed is under 600 KB. The elf is a separate character asset, under the 1.5 MB target.
+
+The elf was welded, simplified to 27,000 triangles and 24,163 vertices, resized to 1024px WebP textures, and meshopt-compressed. Skin weights and the 24-joint skeleton stayed intact. The baked `walk` and `run` clips are still in the file, but the room does not play them.
 
 Grab3D's headphones, Old Iron Bed, and Retro TV pages list CC0 1.0. The other models are Poly Haven scans or models, not marked AI on cc0-models.com.
 
 ## Placements
 
-With Pickle about 1.6 m and the wardrobe 2.35 m:
+With the Elf about 1.70 m and the wardrobe 2.35 m:
 
 - Old Iron Bed replaces the procedural starter bed at `[0.15, 0, -1.55]`. Width and length are fitted to a double bed, about 1.37 m by 1.91 m. The authored iron height stays about 1.38 m. The source headboard faces the back wall. The catalog `Bed` item uses this same model, and falls back to the procedural bed only if the GLB has not loaded.
 - Alarm Clock 01 sits on the right nightstand at `[1.68, 0.58, -2.44]`, turned so the bells and dial face the room camera. The right lamp was moved back to leave the clock a clear spot.
@@ -51,5 +54,15 @@ The alarm clock reads clearly from the default room camera: bells, dial, and fee
 Modern Arm Chair 01 was left out. The lounge chair already occupies the open front floor, and a second chair would crowd the walking space. Desk Lamp was also left out because the desk already has Desk Lamp Arm 01.
 
 On Alien, headphones hide the ear discs and leave the built-in antenna visible, because the discs sit where the cups land and the antenna rises above the band.
+
+## Elf character
+
+The selector label is **Elf**. The saved id stays `pickle_001`, so older bedroom looks still load the character who lives here. Alien is unchanged.
+
+The elf keeps the procedural wander, tap-to-move, and stride `speed * dt * 9.2`. Hip, knee, shoulder, and elbow rotations follow that same stride. Idle breathing, wave, and celebrate are posed on the bones too. The face has no separate eye meshes, so blinks are dropped.
+
+`socket_head` follows the Head bone, `socket_face` follows `headfront`, and `socket_chest` follows the Spine. Headphones, sunglasses, and the utility vest fit those sockets. The baseball cap is refused with "The elf already wears a hat, so the baseball cap stays off."
+
+Screenshots and the wander clip for this pass are in `docs/screenshots/elf/`.
 
 Screenshots for this pass are `docs/screenshots/cc0/v3-desktop.png`, `v3-phone.png`, `v3-bed.png`, and `v3-tv.png`.

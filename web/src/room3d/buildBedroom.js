@@ -526,12 +526,14 @@ function isMobileViewport(canvas) {
 
 function disposeObject(root) {
   root.traverse((node) => {
-    if (node.geometry) node.geometry.dispose()
+    if (node.geometry && !(node.geometry.userData && node.geometry.userData.shared)) node.geometry.dispose()
     const material = node.material
     if (!material) return
     const list = Array.isArray(material) ? material : [material]
     for (const item of list) {
-      for (const map of [item.map, item.bumpMap, item.normalMap]) {
+      if (item.userData && item.userData.shared) continue
+      for (const map of [item.map, item.bumpMap, item.normalMap, item.roughnessMap, item.metalnessMap]) {
+        if (map && map.userData && map.userData.shared) continue
         if (map && map.userData && map.userData.local && !map.userData.shared) map.dispose()
       }
       item.dispose()
@@ -827,7 +829,7 @@ export function createBedroomScene({ canvas, view = '', look = null, botId = '',
     playAction(kind) {
       actor.actUntil = simTime + 2.2
       actor.pauseUntil = actor.actUntil
-      actor.anim = kind || 'wave'
+      actor.anim = kind === 'celebrate' ? 'celebrate' : (kind || 'wave')
     },
     faceCamera() {
       actor.yaw = Math.PI * 0.28
