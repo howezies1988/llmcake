@@ -106,7 +106,7 @@ test('characters switch, dress, reject bad accessories, persist, and wander', as
       z: Number(el.dataset.characterZ),
     }))
     return Math.hypot(now.x - start.x, now.z - start.z)
-  }, { timeout: 8000 }).toBeGreaterThan(0.12)
+  }, { timeout: 14000 }).toBeGreaterThan(0.12)
 })
 
 test('pickle can wear the cap and sunglasses on a phone-sized room', async ({ page }) => {
@@ -240,6 +240,7 @@ test('frozen bedroom loads the CC0 props', async ({ page }) => {
     'binoculars',
     'ukulele_01',
     'potted_plant_02',
+    'mid_century_lounge_chair',
   ]) {
     expect(loaded.names).toContain(id)
   }

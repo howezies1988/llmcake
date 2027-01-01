@@ -2,17 +2,18 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 
-// Compressed CC0 props. Placement is in room metres; fitHeight scales the
-// loaded model so it sits with the cozy furniture around it.
+// Compressed CC0 props. Placement is in room metres; fitSize scales the
+// longest axis so each model reads beside the furniture without crowding it.
 export const CC0_PROPS = [
-  { id: 'alarm_clock_01', file: 'alarm_clock_01.glb', fitSize: 0.24, position: [1.52, 0.58, -2.28], rotation: [0, 0.35, 0] },
-  { id: 'desk_lamp_arm_01', file: 'desk_lamp_arm_01.glb', fitSize: 0.5, position: [-2.05, 0.78, 1.18], rotation: [0, 1.1, 0] },
-  { id: 'camera_01', file: 'camera_01.glb', fitSize: 0.22, position: [-2.12, 0.78, 1.88], rotation: [0, -0.7, 0] },
-  { id: 'strawberry_chocolate_cake', file: 'strawberry_chocolate_cake.glb', fitSize: 0.28, position: [2.28, 0.95, -2.38], rotation: [0, 0.3, 0] },
-  { id: 'antique_ceramic_vase_01', file: 'antique_ceramic_vase_01.glb', fitSize: 0.26, position: [2.82, 0.95, -2.4], rotation: [0, 0, 0] },
-  { id: 'binoculars', file: 'binoculars.glb', fitSize: 0.18, position: [2.58, 0.95, -2.32], rotation: [0, 0.8, 0] },
-  { id: 'ukulele_01', file: 'ukulele_01.glb', fitSize: 0.58, position: [-2.2, 0, 0.22], rotation: [0.08, 0.5, 0.12] },
-  { id: 'potted_plant_02', file: 'potted_plant_02.glb', fitSize: 0.9, position: [2.9, 0, 1.2], rotation: [0, -0.4, 0] },
+  { id: 'alarm_clock_01', file: 'alarm_clock_01.glb', fitSize: 0.26, position: [2.07, 0.95, -2.36], rotation: [0, 0.25, 0] },
+  { id: 'desk_lamp_arm_01', file: 'desk_lamp_arm_01.glb', fitSize: 0.66, position: [-1.94, 0.78, 0.84], rotation: [0, -0.4, 0] },
+  { id: 'camera_01', file: 'camera_01.glb', fitSize: 0.32, position: [-2.08, 0.78, 1.92], rotation: [0, -0.55, 0] },
+  { id: 'strawberry_chocolate_cake', file: 'strawberry_chocolate_cake.glb', fitSize: 0.36, position: [2.42, 0.95, -2.36], rotation: [0, 0.3, 0] },
+  { id: 'antique_ceramic_vase_01', file: 'antique_ceramic_vase_01.glb', fitSize: 0.4, position: [3.12, 0.95, -2.38], rotation: [0, 0, 0] },
+  { id: 'binoculars', file: 'binoculars.glb', fitSize: 0.28, position: [2.78, 0.95, -2.34], rotation: [0, 0.55, 0] },
+  { id: 'ukulele_01', file: 'ukulele_01.glb', fitSize: 0.86, position: [-1.78, 0, 0.32], rotation: [0.08, 0.55, 0.12] },
+  { id: 'potted_plant_02', file: 'potted_plant_02.glb', fitSize: 1.22, position: [2.72, 0, 1.05], rotation: [0, -0.4, 0] },
+  { id: 'mid_century_lounge_chair', file: 'mid_century_lounge_chair.glb', fitSize: 1.02, position: [-0.42, 0, 2.78], rotation: [0, 0.55, 0] },
 ]
 
 const loader = new GLTFLoader()
@@ -39,9 +40,10 @@ function tuneMaterials(root) {
       // Photographed scans read a bit hard in this warm room. Lift roughness
       // slightly and keep reflections close to the procedural furniture.
       if (typeof material.roughness === 'number') {
-        material.roughness = Math.min(0.92, Math.max(material.roughness, 0.48))
+        material.roughness = Math.min(0.94, Math.max(material.roughness, 0.62))
       }
-      material.envMapIntensity = 0.28
+      if (material.color) material.color.multiply(new THREE.Color('#f0e2d2'))
+      material.envMapIntensity = 0.2
       material.needsUpdate = true
     }
   })
@@ -99,6 +101,11 @@ export function cloneHeadphones() {
   clone.traverse((node) => {
     if (node.isMesh) node.castShadow = false
   })
+  // The source stands on its cups. Center it so a head fit can sit the band on the crown.
+  clone.updateMatrixWorld(true)
+  const box = new THREE.Box3().setFromObject(clone)
+  const center = box.getCenter(new THREE.Vector3())
+  clone.position.sub(center)
   return clone
 }
 
