@@ -136,10 +136,12 @@ for (const [name, viewport, rabbitWidth] of [
     const sceneBox = await scene.boundingBox()
     const stageBox = await page.locator('.arcade-stage').boundingBox()
     expect(sceneBox.x).toBeGreaterThanOrEqual(rabbitBox.x + rabbitBox.width - 8)
-    expect(Math.abs(sceneBox.height - rabbitBox.height)).toBeLessThanOrEqual(8)
+    expect(sceneBox.height).toBeGreaterThanOrEqual(rabbitBox.height - 8)
     expect(sceneBox.x + sceneBox.width).toBeLessThanOrEqual(stageBox.x + stageBox.width + 2)
     expect(rabbitBox.x).toBeGreaterThanOrEqual(stageBox.x - 2)
-    await expect(scene.locator('[data-hero-prop]')).toHaveCount(10)
+    await expect(scene.locator('[data-hero-prop]')).toHaveCount(9)
+    await expect(scene.locator('[data-hero-prop="logo"]')).toHaveAttribute('src', '/arcade/hero/logo.webp')
+    await expect(scene.locator('[data-hero-prop="cake"]')).toHaveCount(0)
     if (name !== 'mobile') {
       const headline = await page.locator('#top h1').boundingBox()
       const stage = await page.locator('.arcade-stage').boundingBox()
@@ -181,22 +183,31 @@ for (const [name, viewport, reducedMotion] of [
           transform: rabbitStyle.transform,
         },
         scene: props.map((node) => getComputedStyle(node).animationName).filter((name) => name && name !== 'none'),
+        logo: (() => {
+          const logo = el.querySelector('[data-hero-prop="logo"]')
+          const style = getComputedStyle(logo)
+          const box = logo.getBoundingClientRect()
+          return { animation: style.animationName, transform: style.transform, x: box.x, y: box.y, w: box.width, h: box.height }
+        })(),
       }
     })
 
     const initial = await sample()
     expect(initial.rabbit.animation).toBe('none')
     expect(initial.rabbit.transform).toBe('none')
+    expect(initial.logo.animation).toBe('none')
+    expect(initial.logo.transform).toBe('none')
     if (reducedMotion === 'reduce') {
       expect(initial.scene).toEqual([])
       await expect(page.locator('#top').locator('.hero-cake-badge')).toHaveCSS('animation-name', 'none')
     } else {
-      expect(initial.scene.length).toBe(15)
+      expect(initial.scene).toEqual(['hero-spin-slow'])
     }
     await page.waitForTimeout(250)
     const current = await sample()
     expect(current.rabbit).toEqual(initial.rabbit)
     expect(current.scene).toEqual(initial.scene)
+    expect(current.logo).toEqual(initial.logo)
   })
 }
 

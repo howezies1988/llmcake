@@ -153,7 +153,7 @@ async function expectOriginalHero(page) {
   await expect(hero.locator('.arcade-stage-caption')).toHaveText('BAKERY RABBIT')
   await expect(hero.locator('.arcade-stage-cast img.arcade-hero-rabbit')).toHaveAttribute('src', '/arcade/rabbit-hero.png')
   await expect(hero.getByTestId('hero-scene')).toBeVisible()
-  await expect(hero.locator('[data-hero-prop]')).toHaveCount(10)
+  await expect(hero.locator('[data-hero-prop]')).toHaveCount(9)
   await expect(page.locator('.arcade-banner')).toHaveCount(0)
   await expect(hero.getByTestId('shared-live-avatar')).toHaveCount(0)
   await expect(hero.getByRole('combobox')).toHaveCount(0)
