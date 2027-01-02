@@ -20,7 +20,8 @@ const CANDIDATE_LEFT = {
   living_room: [50.2, 40.2, 88.6, 3.2, 62.8],
   bedroom: [28.4, 65.2, 3.2, 87.2, 40.2],
   bathroom: [25.6, 55.4, 3.2, 88.4, 39.6],
-  none: [16, 70, 6, 58],
+  // Plain room: keep both cabinets on the left edge, off the character's walk.
+  none: [4.2, 13.4, 78.6, 70.2],
 };
 
 export function unlockedCountFromCartridges(cartridges) {

@@ -187,8 +187,12 @@ export function walkableRange(
   for (const piece of furniture || []) {
     const box = slotBox(piece, room);
     if (!box || box.z < 0) continue;
-    if (box.bottom < bandTop || box.top > bandBottom) continue;
-    blockers.push([box.left - half, box.right + half]);
+    const arcade = String(piece.id || "").startsWith("arcade-machine");
+    // Arcade cabinets sit on the back wall, above the stand line, but the
+    // character still walks through their footprint. Block that x span.
+    if (!arcade && (box.bottom < bandTop || box.top > bandBottom)) continue;
+    const gap = arcade ? 2 : 0;
+    blockers.push([box.left - half - gap, box.right + half + gap]);
   }
 
   const merged = mergeRanges(blockers);

@@ -2178,7 +2178,13 @@ textarea::placeholder {
   width: calc(15% * var(--hand-scale, 1));
   transform: translate(-80%, -80%) scaleX(-1);
   transform-origin: 80% 80%;
-  filter: saturate(0.32) brightness(1.08) drop-shadow(0.0625rem 0 0 #2e0a0a);
+  /* Food on the left hand keeps a light mute. The old 0.32 wash hid the fruit colors. */
+  filter: saturate(0.72) brightness(1.02) drop-shadow(0.0625rem 0 0 #2e0a0a);
+}
+
+/* Right-hand food and drink keep a light restore over the baked sepia. Tools stay on the shared drop-shadow. */
+.agent-avatar-gear.agent-avatar-gear-hand:not([src*="/tool_"]) {
+  filter: saturate(1.22) brightness(1.03) drop-shadow(0.0625rem 0 0 #2e0a0a);
 }
 
 .agent-avatar-gear-feet {
