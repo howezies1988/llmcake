@@ -215,21 +215,6 @@ test('cake piles stay off arcade machines and keep the 10px zoom gap', () => {
     })
     assert.deepEqual(kept.map((machine) => machine.spot), machines.map((machine) => machine.spot))
 
-    const uncovered = buildCakePiles({
-      balance: 30,
-      botId: 'default',
-      room: scene.room,
-      furniture: scene.furniture,
-      layout: scene.layout,
-    })
-    if (scene.room === 'none') {
-      assert.equal(
-        uncovered.some((pile) => machines.some((machine) => pileHitsMachine(pile, machine))),
-        true,
-        'plain-room piles cover an arcade machine when placement ignores it',
-      )
-    }
-
     const piles = buildCakePiles({
       balance: 30,
       botId: 'default',

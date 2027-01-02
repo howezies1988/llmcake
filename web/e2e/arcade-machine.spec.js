@@ -109,6 +109,33 @@ test('unlocking Sugar Crypt places one arcade machine on a free back-wall spot',
   expect(overlap).toBe('clear')
 })
 
+test('plain room walk never overlaps two unlocked arcade machines', async ({ page }) => {
+  await seedSlices(ctx.home, 12)
+  await unlockCartridge(page.request, ctx.origin, 'dungeon-crawler')
+  await unlockCartridge(page.request, ctx.origin, 'hidden-mud')
+  const live = await openLive(page)
+  await expect(live.locator('.avatar-stage')).toHaveClass(/plain/)
+  await expect(live.getByTestId('arcade-machine-1')).toBeVisible()
+  await expect(live.getByTestId('arcade-machine-2')).toBeVisible()
+  const stage = live.locator('.avatar-stage')
+  let hits = 0
+  for (let i = 0; i < 40; i += 1) {
+    const overlap = await stage.evaluate((node) => {
+      const avatar = node.querySelector('[data-testid="agent-avatar"]')
+      const machines = [...node.querySelectorAll('[data-testid="arcade-machine-1"], [data-testid="arcade-machine-2"]')]
+      if (!avatar || machines.length < 2) return true
+      const a = avatar.getBoundingClientRect()
+      return machines.some((machine) => {
+        const b = machine.getBoundingClientRect()
+        return !(a.right <= b.left || b.right <= a.left)
+      })
+    })
+    if (overlap) hits += 1
+    await page.waitForTimeout(250)
+  }
+  expect(hits).toBe(0)
+})
+
 test('plain room keeps the unlocked machine on the floor line behind the character', async ({ page }) => {
   await seedSlices(ctx.home, 5)
   await unlockCartridge(page.request, ctx.origin, 'dungeon-crawler')

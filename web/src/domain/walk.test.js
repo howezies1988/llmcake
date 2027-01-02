@@ -18,6 +18,7 @@ import {
   walkShiftPx,
   walkableRange,
 } from './walk.js'
+import { arcadeWalkPieces, placeArcadeMachines } from '../../../shared/arcadeMachine.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../../data/stages')
 
@@ -88,6 +89,43 @@ describe('walkableRange', () => {
     const range = walkableRange(layout, furniture, 'living_room', 8)
     assert.ok(range.min < 40)
     assert.ok(range.max > 60)
+  })
+
+  it('keeps the walk and idle x-range off arcade machine footprints', () => {
+    const half = 8
+    const gap = 2
+    const rooms = [
+      { room: 'none', walkRoom: 'living_room', layout: { avatar: { left: 50, bottom_y: 84 }, datums: { floor_y: 0.4, floor_bottom_y: 1 } }, furniture: [] },
+      { room: 'kitchen', walkRoom: 'kitchen', layout: loadRoom('kitchen'), furniture: furnitureFromManifest(loadRoom('kitchen')) },
+      { room: 'living_room', walkRoom: 'living_room', layout: loadRoom('living_room'), furniture: [] },
+      { room: 'living_room', walkRoom: 'living_room', layout: loadRoom('living_room'), furniture: furnitureFromManifest(loadRoom('living_room')) },
+    ]
+    for (const scene of rooms) {
+      const machines = placeArcadeMachines({
+        room: scene.room,
+        layout: scene.layout,
+        pieces: scene.furniture,
+        unlockedCount: 2,
+      })
+      if (!machines.length) continue
+      const range = walkableRange(
+        scene.layout,
+        [...scene.furniture, ...arcadeWalkPieces(machines, scene.room)],
+        scene.walkRoom,
+        half,
+      )
+      assert.ok(range.home >= range.min && range.home <= range.max, scene.room)
+      for (const machine of machines) {
+        const bodyLeft = range.min - half
+        const bodyRight = range.max + half
+        const clear = bodyRight <= machine.left - gap || bodyLeft >= machine.left + machine.width + gap
+        assert.equal(clear, true, `${scene.room} walk ${range.min}-${range.max} overlaps ${machine.id} at ${machine.left}`)
+        const idleLeft = range.home - half
+        const idleRight = range.home + half
+        const idleClear = idleRight <= machine.left - gap || idleLeft >= machine.left + machine.width + gap
+        assert.equal(idleClear, true, `${scene.room} idle ${range.home} overlaps ${machine.id}`)
+      }
+    }
   })
 
   it('stays on the plate when furniture fills the stand line', () => {

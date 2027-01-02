@@ -237,7 +237,10 @@ function AgentPreviewView() {
     pieces: isPlainRoom ? [] : roomPieces,
     unlockedCount,
   });
-  const walkPieces = isPlainRoom ? [] : [...roomPieces, ...(arcadeWalkPieces(arcadeMachines, sceneRoom) as FurniturePiece[])];
+  const walkPieces = [
+    ...(isPlainRoom ? [] : roomPieces),
+    ...(arcadeWalkPieces(arcadeMachines, isPlainRoom ? "none" : sceneRoom) as FurniturePiece[]),
+  ];
   const roomName = currentRoom?.name ?? "Room";
   const furnitureChoices = useMemo(
     () => roomObjects(catalog, avatarFurniture, displayStage),
