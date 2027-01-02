@@ -647,6 +647,53 @@ body.stage-fullscreen-open .arcade-nav {
   pointer-events: none;
 }
 
+.arcade-machine-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.arcade-machine {
+  position: absolute;
+  pointer-events: none;
+}
+
+.arcade-machine img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.arcade-machine-shadow {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -2%;
+  height: 8%;
+  background: rgb(31 27 24 / 34%);
+  border-radius: 50%;
+}
+
+.avatar-stage.plain .arcade-machine-layer {
+  z-index: 2;
+}
+
+.avatar-stage.plain[data-tod="morning"] .arcade-machine {
+  filter: brightness(1.04) sepia(0.12);
+}
+
+.avatar-stage.plain[data-tod="evening"] .arcade-machine {
+  filter: brightness(0.9) sepia(0.18);
+}
+
+.avatar-stage.plain[data-tod="night"] .arcade-machine {
+  filter: brightness(0.74) saturate(0.86);
+}
+
 .voxel-contact {
   position: absolute;
   left: 50%;
