@@ -31,6 +31,7 @@ import SiteFooter from './components/SiteFooter.vue'
 import PurchaseReceipt from './components/PurchaseReceipt.vue'
 import BotActionReveal from './components/BotActionReveal.vue'
 import PurchaseConfirm from './components/PurchaseConfirm.vue'
+import PurchaseReveal from './components/PurchaseReveal.vue'
 import { parseBotActionLink } from './domain/botActionLink.js'
 import { autoPublishClaimIfEnabled } from './adapters/registry.js'
 import { isStaticMode } from './adapters/mode.js'
@@ -2399,6 +2400,12 @@ provide('app-header-navigation', {
       </div>
     </template>
   </main>
+  <PurchaseReveal
+    :bot-id="activeBotId"
+    :bot-name="activeBotName"
+    :purchases="purchases"
+    :items="gearItems"
+  />
   <SiteFooter :embedded="hashRoute.route === 'bench' && !(libraryPage && !isStaticMode)" />
 
 </template>

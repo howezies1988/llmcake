@@ -54,6 +54,8 @@ test('purchase ledger shows decidedBy tags', async ({ page }) => {
     }) + '\n',
   )
   await page.goto(ctx.origin + '/app/#/?tab=bakery')
+  const reveal = page.getByTestId('purchase-reveal')
+  if (await reveal.count()) await page.getByTestId('purchase-reveal-ok').click()
   const ledger = page.getByTestId('purchase-ledger')
   await expect(ledger).toBeVisible()
   await expect(ledger).toContainText('You chose')

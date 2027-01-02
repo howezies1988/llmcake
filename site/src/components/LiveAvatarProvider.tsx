@@ -276,7 +276,7 @@ export function LiveAvatarProvider(props: LiveAvatarProps) {
       },
       balanceLabel: "",
       controlMode: d && (isStaticSite ? ownerKey(d.botId) : true) ? "human_override" : "agent_led",
-      purchases: [],
+      purchases: d?.purchases || [],
       setControlMode: () => Promise.resolve(),
     };
   }, [data, aura, wishlist, mutate]);

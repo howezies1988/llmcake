@@ -4,6 +4,7 @@ import App from './App.vue'
 import './styles.css'
 import './responsive.css'
 import '../../shared/quietTheme.css'
+import '../../shared/purchaseReveal.css'
 
 createApp(App).mount('#app')
 

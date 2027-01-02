@@ -16,3 +16,4 @@ web/public/wasm/
 /llmcake-wasm
 /web/dist-attrib-static/
 /web/dist-seo-e2e/
+/web/dist-purchase-reveal-e2e/

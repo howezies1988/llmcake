@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
 import "../../shared/quietTheme.css";
+import "../../shared/purchaseReveal.css";
 
 document.body.classList.add("arcade-home");
 

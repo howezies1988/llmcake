@@ -656,6 +656,7 @@ export async function staticGetGear(botId = 'default') {
     placed_items: withArt(bot.placed_items),
     unplaced_items: withArt(bot.unplaced_items),
     recent_ledger: bot.recent_ledger || [],
+    purchases: (bot.recent_ledger || []).filter((row) => row && row.event_type === 'buy'),
     config: bot.config || catalog.metadata || {},
     stale: Boolean(bot.stale),
     offline: Boolean(offline || bot.offline),

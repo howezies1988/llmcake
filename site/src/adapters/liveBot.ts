@@ -28,6 +28,17 @@ export type LiveData = {
   placed: Row[];
   wishlistId: string;
   locked: boolean;
+  purchases: Array<{
+    id: string;
+    itemId?: string;
+    item_id?: string;
+    summary?: string;
+    cost: number;
+    decidedBy?: string;
+    decided_by?: string;
+    ts?: number;
+    metadata?: { item_name?: string } | null;
+  }>;
 };
 
 export type BotOption = {
@@ -254,6 +265,7 @@ export async function loadShowcase(): Promise<LiveData> {
     placed: [],
     wishlistId: "",
     locked: false,
+    purchases: [],
   };
 }
 
@@ -366,6 +378,16 @@ export async function loadBot(id: string): Promise<LiveData> {
       placed,
       wishlistId: "",
       locked: Boolean(bot.room_locked),
+      purchases: (Array.isArray(bot.recent_ledger) ? bot.recent_ledger : [])
+        .filter((row: Row) => row && row.event_type === "buy")
+        .map((row: Row) => ({
+          id: String(row.id || ""),
+          item_id: String(row.item_id || ""),
+          cost: Number(row.cost) || 0,
+          decided_by: String(row.decided_by || ""),
+          ts: Number(row.ts) || 0,
+          metadata: row.metadata && typeof row.metadata === "object" ? row.metadata : null,
+        })),
     };
   }
 
@@ -406,6 +428,7 @@ export async function loadBot(id: string): Promise<LiveData> {
     placed: [],
     wishlistId: gearResponse.wishlist_id || "",
     locked: Boolean(gearResponse.look_locked),
+    purchases: Array.isArray(gearResponse.purchases) ? gearResponse.purchases : [],
   };
 }
 

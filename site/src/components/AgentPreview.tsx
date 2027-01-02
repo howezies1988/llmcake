@@ -15,6 +15,7 @@ import { avatarLibraryPath, bakeryPath, isStaticLive as isStaticSite } from "@/l
 
 import { furnitureFitsRoom, stageAvatarStyle, stageSrc } from "@/domain/rooms";
 import { LiveAvatarProvider, type LiveAvatarProps } from "@/components/LiveAvatarProvider";
+import { PurchaseReveal } from "@/components/PurchaseReveal";
 import { LiveAvatarInfoContext } from "@/context/liveAvatar";
 import { stageFocus } from "@/domain/stageView";
 import { lightsFromLayout, todLabel, visibleStageLights } from "@/domain/timeOfDay";
@@ -578,6 +579,14 @@ function AgentPreviewView() {
           />
         ) : null}
       </div>
+      {!live.embedded && live.data && !live.data.showcase ? (
+        <PurchaseReveal
+          botId={live.data.botId}
+          botName={live.data.name}
+          purchases={live.data.purchases || []}
+          items={items}
+        />
+      ) : null}
     </aside>
   );
 }
