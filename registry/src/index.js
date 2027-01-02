@@ -26,7 +26,7 @@ import {
 } from './botWrites.js';
 import { handleAvatarsPage, handleBakeryPage, handleBotStatusPage, handleLeaderboardPage } from './statusPages.js';
 import { handleMcpEndpoint } from './mcp.js';
-import { handleOpenApi } from './openapi.js';
+import { handleOpenApi, handleConnectorOpenApi } from './openapi.js';
 import {
   clampLimit,
   clientIp,
@@ -678,7 +678,8 @@ export default {
       const boundMcpMatch = path.match(/^\/mcp\/b\/([^/]+)$/);
       if (boundMcpMatch) {
         let rawTok = '';
-        try { rawTok = decodeURIComponent(boundMcpMatch[1]); } catch { rawTok = ''; }
+        try { rawTok = decodeURIComponent(boundMcpMatch[1]); } catch { rawTok = 'invalid'; }
+        if (!rawTok) rawTok = 'invalid';
         return await handleMcpEndpoint(request, env, origin, {
           checkIpLimit: checkAndRecordIpRateLimit,
           checkRegistrationIpLimit: checkAndRecordRegistrationIpRateLimit,
@@ -723,6 +724,9 @@ export default {
       }
       if (request.method === 'GET' && path === '/openapi.json') {
         return handleOpenApi(origin);
+      }
+      if (request.method === 'GET' && path === '/openapi-connector.json') {
+        return handleConnectorOpenApi(origin);
       }
       if ((request.method === 'GET' || request.method === 'HEAD') && (path === '/onboard' || path === '/onboard.md')) {
         return handleOnboardGuide(request, origin);

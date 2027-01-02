@@ -52,6 +52,43 @@ export async function hashSpendKey(key) {
   return sha256Hex('spend:' + String(key));
 }
 
+export async function findBotBySpendKey(db, rawKey) {
+  const clean = typeof rawKey === 'string' ? rawKey.trim() : '';
+  if (!clean || !clean.startsWith('sk_')) return null;
+  const hash = await hashSpendKey(clean);
+  const row = await db.prepare(
+    'SELECT bot_id, display_name, mode, spend_key_hash FROM bots WHERE spend_key_hash = ?'
+  ).bind(hash).first();
+  if (!row || !row.spend_key_hash) return null;
+  return timingSafeEqualStr(hash, row.spend_key_hash) ? row : null;
+}
+
+export async function findBotByShopCredential(db, rawKey) {
+  const clean = typeof rawKey === 'string' ? rawKey.trim() : '';
+  return clean.startsWith('sk_') ? findBotBySpendKey(db, clean) : findBotByAgentToken(db, clean);
+}
+
+// Called only by the bot read, purchase, and equip endpoints.
+export async function authenticateShopActor(request, env, botRow, body = null) {
+  const credentials = [
+    request.headers.get('X-Bot-Token'),
+    body && typeof body.bot_token === 'string' ? body.bot_token : null,
+    extractBearerToken(request),
+  ].filter((v) => typeof v === 'string' && v.trim() !== '').map((v) => v.trim());
+  if (!credentials.some((v) => v.startsWith('sk_'))) {
+    return authenticateActor(request, env, botRow, body);
+  }
+  if (extractOwnerKey(request, body)) {
+    return { ok: false, status: 403, reason: 'connector-scope', error: 'Connector keys cannot be combined with owner credentials.' };
+  }
+  for (const value of credentials) {
+    if (!(await hasValidSpendKeyForBot(value, botRow))) {
+      return { ok: false, status: 401, reason: 'invalid-connector-key', error: 'Invalid or revoked connector key for this bot_id.' };
+    }
+  }
+  return { ok: true, actor: 'agent', authMethod: 'connector_key' };
+}
+
 export async function hasValidSpendKeyForBot(spendKey, botRow) {
   const clean = typeof spendKey === 'string' ? spendKey.trim() : '';
   if (!clean || !clean.startsWith('sk_') || !botRow?.spend_key_hash) return false;

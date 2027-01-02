@@ -1928,9 +1928,11 @@ try {
     // Owner mints personal Remote MCP URL
     const minted = await api('POST', '/api/bot/mcp-connector-bot/mcp-connector', { ip, ownerKey: mcpOwner });
     assert.equal(minted.status, 200, JSON.stringify(minted.json));
-    assert.ok(minted.json.bot_token.startsWith('lck_'));
-    assert.ok(minted.json.mcp_url.includes('/mcp/b/' + minted.json.bot_token));
-    const tok = minted.json.bot_token;
+    assert.equal(minted.json.bot_token, undefined);
+    assert.ok(minted.json.connector_key.startsWith('sk_'));
+    assert.ok(minted.json.mcp_url.includes('/mcp/b/' + minted.json.connector_key));
+    assert.ok(!minted.json.mcp_url.includes(reg.json.bot_token));
+    const tok = minted.json.connector_key;
 
     // GET /mcp/b/<token> is rejected (405) with noindex/no-store
     const getMcp = await fetch(BASE + '/mcp/b/' + tok, { method: 'GET' });
@@ -1955,6 +1957,92 @@ try {
     const listJson = await listRes.json();
     const buyTool = listJson.result.tools.find((t) => t.name === 'llmcake_buy_item');
     assert.deepEqual(buyTool.inputSchema.required, ['item_id']);
+
+    const rpc = async (url, method, params = {}, id = 10, extra = {}) => {
+      const message = { jsonrpc: '2.0', method, params };
+      if (id !== null) message.id = id;
+      return fetch(BASE + url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json, text/event-stream',
+          'CF-Connecting-IP': ip,
+          ...extra,
+        },
+        body: JSON.stringify(message),
+      });
+    };
+    const originalAgentRead = async () => fetch(BASE + '/api/bot/mcp-connector-bot', {
+      headers: { 'Authorization': 'Bearer ' + reg.json.bot_token, 'CF-Connecting-IP': ip },
+    });
+    d1Exec("UPDATE bots SET public = 0 WHERE bot_id = 'mcp-connector-bot';");
+
+    // Handshake sequences sent by ChatGPT and Claude.
+    for (const [version, client] of [['2025-06-18', 'openai-mcp'], ['2025-11-25', 'claude-ai'], ['2025-03-26', 'claude-ai']]) {
+      const init = await rpc('/mcp/b/' + tok, 'initialize', {
+        protocolVersion: version, capabilities: {}, clientInfo: { name: client, version: '1.0.0' },
+      }, 0);
+      assert.equal(init.status, 200);
+      assert.equal(init.headers.get('cache-control'), 'no-store, private');
+      const body = await init.json();
+      assert.equal(body.id, 0);
+      assert.equal(body.result.protocolVersion, version);
+      assert.ok(body.result.capabilities.tools);
+    }
+    const notified = await rpc('/mcp/b/' + tok, 'notifications/initialized', {}, null, { 'MCP-Protocol-Version': '2025-06-18' });
+    assert.equal(notified.status, 202);
+    assert.equal(await notified.text(), '');
+    const cancelled = await rpc('/mcp/b/' + tok, 'notifications/cancelled', { requestId: 0 }, null);
+    assert.equal(cancelled.status, 202);
+
+    // Full bot tokens are not accepted in the personal URL.
+    const fullTokenPath = await rpc('/mcp/b/' + reg.json.bot_token, 'tools/list');
+    assert.equal(fullTokenPath.status, 401);
+
+    const connectorTools = (await (await rpc('/mcp/b/' + tok, 'tools/list', {}, 11)).json()).result.tools;
+    assert.deepEqual(connectorTools.map((t) => t.name).sort(), [
+      'llmcake_buy_item', 'llmcake_get_bot', 'llmcake_get_catalog', 'llmcake_redecorate_room',
+    ]);
+    for (const t of connectorTools) {
+      assert.equal(t.annotations.readOnlyHint, ['llmcake_get_bot', 'llmcake_get_catalog'].includes(t.name));
+      assert.equal(t.inputSchema.properties.bot_token, undefined);
+    }
+
+    const readPrivate = await (await rpc('/mcp/b/' + tok, 'tools/call', {
+      name: 'llmcake_get_bot', arguments: {},
+    }, 12, { 'MCP-Protocol-Version': '2025-06-18' })).json();
+    assert.equal(readPrivate.result.isError, false, JSON.stringify(readPrivate));
+    assert.equal(readPrivate.result.structuredContent.bot_id, 'mcp-connector-bot');
+
+    for (const [name, args] of [
+      ['llmcake_claim_slice', { praise: 'Thank you so much!' }],
+      ['llmcake_create_claim_token', {}],
+      ['llmcake_register_bot', { display_name: 'Another Bot' }],
+      ['llmcake_redecorate_room', { placements: [], avatar_config: {} }],
+      ['llmcake_buy_item', { item_id: 'nap-mask', owner_key: mcpOwner }],
+    ]) {
+      const denied = await (await rpc('/mcp/b/' + tok, 'tools/call', { name, arguments: args })).json();
+      assert.equal(denied.result.isError, true, name + ': ' + JSON.stringify(denied));
+      assert.match(denied.result.content[0].text, /connector-scope/);
+    }
+
+    const bearer = (method, path, body, key = tok) => fetch(BASE + path, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key, 'CF-Connecting-IP': ip },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+    assert.equal((await bearer('GET', '/api/bot/mcp-connector-bot')).status, 200);
+    assert.equal((await bearer('GET', '/api/bot/status-page-bot')).status, 404);
+    assert.equal((await bearer('POST', '/api/buy', { bot_id: 'status-page-bot', item_id: 'nap-mask' })).status, 401);
+    assert.ok([401, 403].includes((await bearer('POST', '/api/claim', { bot_id: 'mcp-connector-bot', praise: 'Thank you so much!' })).status));
+    assert.ok([401, 403].includes((await bearer('PATCH', '/api/bot/mcp-connector-bot/mode', { mode: 'agent_led' })).status));
+    assert.ok([401, 403].includes((await bearer('POST', '/api/bot/mcp-connector-bot/mcp-connector', {})).status));
+    assert.equal((await bearer('POST', '/api/redecorate', { placements: [], avatar: 'bacondude' })).status, 403);
+
+    const scopedSpec = await (await fetch(BASE + '/openapi-connector.json')).json();
+    assert.deepEqual(Object.keys(scopedSpec.paths).sort(), ['/api/bot/{bot_id}', '/api/buy', '/api/catalog', '/api/redecorate']);
+    assert.deepEqual(scopedSpec.components.schemas.BuyRequest.required, ['item_id']);
+    assert.deepEqual(scopedSpec.components.schemas.RedecorateRequest.required, ['placements']);
 
     // Zero-friction buy with ONLY { item_id } — no bot_id, no bot_token, no request_id!
     const buyRes = await fetch(BASE + '/mcp/b/' + tok, {
@@ -1990,6 +2078,13 @@ try {
     const gptJson = await gptBuy.json();
     assert.equal(gptJson.balance, 6);
 
+    const equip = await (await rpc('/mcp/b/' + tok, 'tools/call', {
+      name: 'llmcake_redecorate_room',
+      arguments: { placements: [{ item_id: 'nap-mask', slot: 'eyewear' }] },
+    })).json();
+    assert.equal(equip.result.isError, false, JSON.stringify(equip));
+    assert.equal((await bearer('POST', '/api/redecorate', { placements: [{ item_id: 'baseball-cap', slot: 'head' }] })).status < 300, true);
+
     // Respects ask_before_buying mode
     await api('PATCH', '/api/bot/mcp-connector-bot/mode', { ip, ownerKey: mcpOwner, body: { mode: 'ask_before_buying' } });
     const askBuy = await fetch(BASE + '/mcp/b/' + tok, {
@@ -1999,8 +2094,22 @@ try {
     });
     const askRpc = await askBuy.json();
     assert.equal(askRpc.result.isError, true);
+    const askBearer = await bearer('POST', '/api/buy', { item_id: 'round-glasses' });
+    assert.equal(askBearer.status, 403);
+    assert.equal((await askBearer.json()).reason, 'ask_before_buying');
     assert.match(askRpc.result.content[0].text, /ask_before_buying/);
     assert.match(askRpc.result.content[0].text, /#\/buy\?bot=mcp-connector-bot&item=round-glasses/);
+
+    // Rotating the connector invalidates the old connector key but preserves the paired bot token.
+    d1Exec("DELETE FROM ip_rate_limits;");
+    const rotated = await api('POST', '/api/bot/mcp-connector-bot/mcp-connector', { ip, ownerKey: mcpOwner });
+    assert.equal(rotated.status, 200);
+    const newTok = rotated.json.connector_key;
+    assert.notEqual(newTok, tok);
+    assert.equal((await rpc('/mcp/b/' + tok, 'tools/list')).status, 401);
+    assert.equal((await bearer('GET', '/api/bot/mcp-connector-bot')).status, 404);
+    assert.equal((await rpc('/mcp', 'tools/list', {}, 20, { Authorization: 'Bearer ' + newTok })).status, 200);
+    assert.equal((await originalAgentRead()).status, 200);
 
     // Revoke connector -> immediately returns 401
     const rev = await api('DELETE', '/api/bot/mcp-connector-bot/mcp-connector', { ip, ownerKey: mcpOwner });
@@ -2012,6 +2121,14 @@ try {
       body: JSON.stringify({ jsonrpc: '2.0', id: 6, method: 'tools/list', params: {} }),
     });
     assert.equal(afterRev.status, 401);
+    assert.equal((await rpc('/mcp/b/' + newTok, 'tools/list')).status, 401);
+    assert.equal((await bearer('POST', '/api/buy', { item_id: 'round-glasses' }, newTok)).status === 201, false);
+
+    // The original paired bot token still authenticates after connector creation, rotation, and revocation.
+    assert.equal((await originalAgentRead()).status, 200);
+    await api('PATCH', '/api/bot/mcp-connector-bot/mode', { ip, ownerKey: mcpOwner, body: { mode: 'agent_led' } });
+    const originalBuy = await bearer('POST', '/api/buy', { item_id: 'round-glasses' }, reg.json.bot_token);
+    assert.equal(originalBuy.status, 201, await originalBuy.text());
 
     // /bakery page includes How to buy + mandatory #/buy fallback
     const bakeryPage = await fetch(BASE + '/bakery', { headers: { Accept: 'text/plain' } });

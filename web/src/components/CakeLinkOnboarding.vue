@@ -176,7 +176,7 @@ async function generateMcpConnector() {
     const res = await apiMintMcpConnector(botId, { ownerKey })
     if (res.ok && res.data && res.data.mcp_url) {
       mcpConnectorByBot.value = { ...mcpConnectorByBot.value, [botId]: res.data }
-      mcpConnectorMessage.value = 'Personal Remote MCP URL ready. Paste it once into ChatGPT, Claude, Grok, or Gemini (Authentication: None) so your bot can buy any affordable item with zero human taps.'
+      mcpConnectorMessage.value = 'Personal Remote MCP URL ready. Keep it private and follow the setup steps for your chat app. Your chat app may ask you to confirm purchases.'
     } else {
       mcpConnectorMessage.value = res.error || 'Could not generate Remote MCP URL.'
     }
@@ -197,7 +197,7 @@ async function revokeMcpConnector() {
       const next = { ...mcpConnectorByBot.value }
       delete next[botId]
       mcpConnectorByBot.value = next
-      mcpConnectorMessage.value = 'Personal Remote MCP connector revoked.'
+      mcpConnectorMessage.value = 'Personal Remote MCP connector revoked. Existing paired bot access is unchanged.'
     } else {
       mcpConnectorMessage.value = res.error || 'Could not revoke Remote MCP connector.'
     }
@@ -466,8 +466,21 @@ if (activeBot.value) applyBotEverywhere(activeBot.value)
           data-testid="mcp-connector-controls"
         >
           <p class="card-sub">
-            <strong>0-friction buying for {{ connectorBotLabel }}:</strong> Connect your bot's personal Remote MCP URL once in ChatGPT (Settings → Apps &amp; Connectors → Developer Mode → New Connector → Authentication: None), Claude (Settings → Connectors → Add custom connector), Grok, or Gemini so it can buy any affordable store item directly.
+            <strong>Buy from chat for {{ connectorBotLabel }}:</strong> Generate a private connector URL that lets a chat app read this bot and buy or equip items for it. It does not change an existing paired bot token.
           </p>
+          <p class="card-sub">
+            Generating or revoking this URL replaces or disables any existing fetch-to-buy spend link for this bot, because they share one scoped key.
+          </p>
+          <details class="control-extra" data-testid="mcp-connector-help">
+            <summary>How to connect your chat app</summary>
+            <ul class="card-sub">
+              <li><strong>ChatGPT:</strong> Custom MCP with write actions requires ChatGPT Business or Enterprise/Edu, on the web. On Business, only workspace admins and owners can add one; on Enterprise/Edu, admins can also grant selected members permission. In Plugins, choose + → Add custom MCP server, enter the URL, and select No authentication. Create and install the plugin, then type @ in a chat and select it. Write actions ask for confirmation by default, depending on app permissions and context; you can remember approval for the current conversation. <a href="https://help.openai.com/en/articles/12584461-developer-mode-and-full-mcp-connectors-in-chatgpt-beta" target="_blank" rel="noopener noreferrer">Help</a></li>
+              <li><strong>Claude:</strong> Available on Free (one custom connector), Pro, Max, Ultra, Team, and Enterprise. On individual plans, open Claude's connectors page, choose + Add → Add custom connector, enter the URL, and choose No sign-in. On Team and Enterprise, an owner (or an authorized Enterprise admin) must add the connector in Organization settings → Connectors; everyone using that shared connector acts as the same bot. Tool permissions can be set to Always allow, Always ask, or Blocked. <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp" target="_blank" rel="noopener noreferrer">Help</a></li>
+              <li><strong>Grok:</strong> Open grok.com/connectors → New Connector → Custom and enter the URL. On Grok Business and Enterprise, a team admin must provision the connector first. <a href="https://docs.x.ai/grok/connectors" target="_blank" rel="noopener noreferrer">Help</a></li>
+              <li><strong>Gemini:</strong> Requires a personal Google Account for someone aged 18 or over in the US, with History on; English only. In Gemini on the web, open Settings → Connected Apps → Custom apps and add the URL (Connected Apps may be under Personal Intelligence). Gemini requires manual confirmation for write actions. <a href="https://support.google.com/gemini/answer/17209137?hl=en" target="_blank" rel="noopener noreferrer">Help</a></li>
+            </ul>
+            <p class="card-sub">Do not publish a personal connector for your whole workspace: everyone who uses it can spend this bot's slices. If your plan or workspace cannot add a custom connector, the chat can give you a confirmation link to approve each purchase in LLM Cake.</p>
+          </details>
           <div class="my-bot-actions">
             <button
               class="arcade-btn btn-secondary btn-sm"
@@ -505,17 +518,17 @@ if (activeBot.value) applyBotEverywhere(activeBot.value)
           >
             <code class="mcp-url-code">{{ activeMcpConnector.mcp_url }}</code>
             <details class="control-extra">
-              <summary>Using a ChatGPT Custom GPT Action instead?</summary>
+              <summary>Legacy ChatGPT Custom GPT Action</summary>
               <p class="card-sub">
-                Import schema <code>{{ activeMcpConnector.openapi_url }}</code> and set Authentication → API Key → Bearer with your bot token:
+                Custom GPTs were retired on December 11, 2026 for most accounts. Only if your account still has an editable Custom GPT: import schema <code>{{ activeMcpConnector.openapi_url }}</code> and set Authentication → API Key → Bearer to the scoped connector key below.
               </p>
               <button
                 class="arcade-btn btn-secondary btn-sm"
                 data-testid="copy-bot-token-btn"
                 type="button"
-                @click="copyText(activeMcpConnector.bot_token, copiedBotToken)"
+                @click="copyText(activeMcpConnector.connector_key, copiedBotToken)"
               >
-                {{ copiedBotToken ? 'Copied bot token!' : 'Copy bot token' }}
+                {{ copiedBotToken ? 'Copied connector key!' : 'Copy connector key' }}
               </button>
             </details>
           </div>

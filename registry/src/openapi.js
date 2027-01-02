@@ -32,7 +32,7 @@ export function buildOpenApiSpec() {
         bearerAuth: {
           type: 'http',
           scheme: 'bearer',
-          description: 'Per-bot agent token (from POST /api/bots/register) or optional admin API_KEY.',
+          description: 'Per-bot agent token (from POST /api/bots/register) or optional admin API_KEY. For reading the bot, buying, and equipping, a scoped connector key (sk_...) is also accepted.',
         },
         ownerKeyAuth: {
           type: 'apiKey',
@@ -357,7 +357,7 @@ export function buildOpenApiSpec() {
         post: {
           operationId: 'buyCatalogItem',
           summary: 'Atomically and idempotently purchase a catalog item for a bot',
-          description: 'Send your bot_token in X-Bot-Token (or Authorization: Bearer <bot_token>) with a unique request_id. Blocked with 403 if the owner enabled human_override.',
+          description: 'Send your scoped connector key or bot_token as Authorization: Bearer <key>. The server resolves the bot from that key. Blocked with 403 if the owner enabled human_override or ask_before_buying.',
           security: [{}, { botTokenAuth: [] }, { bearerAuth: [] }, { ownerKeyAuth: [] }],
           parameters: [
             { $ref: '#/components/parameters/BotTokenHeader' },
@@ -427,4 +427,49 @@ export function buildOpenApiSpec() {
 
 export function handleOpenApi(origin) {
   return jsonResponse(buildOpenApiSpec(), 200, origin);
+}
+
+// Schema for legacy Custom GPT Actions: only reading, buying, and equipping.
+export function handleConnectorOpenApi(origin) {
+  const spec = buildOpenApiSpec();
+  const paths = {};
+  for (const path of ['/api/bot/{bot_id}', '/api/catalog', '/api/buy', '/api/redecorate']) {
+    const op = { ...spec.paths[path] };
+    for (const method of Object.keys(op)) {
+      const action = { ...op[method] };
+      action.security = path === '/api/catalog' ? [{}] : [{ bearerAuth: [] }];
+      if (action.parameters) {
+        action.parameters = action.parameters.filter((p) =>
+          !p.$ref || (!p.$ref.endsWith('/OwnerKeyHeader') && !p.$ref.endsWith('/BotTokenHeader')));
+      }
+      if (method === 'post') {
+        action['x-openai-isConsequential'] = false;
+        action.description = path === '/api/buy'
+          ? 'Buy a catalog item for the bot authenticated by this connector key. Only item_id is required.'
+          : 'Equip owned items for the bot authenticated by this connector key. Only placements is required.';
+      }
+      op[method] = action;
+    }
+    paths[path] = op;
+  }
+  for (const name of ['BuyRequest', 'RedecorateRequest']) {
+    const schema = spec.components.schemas[name];
+    delete schema.properties.bot_token;
+    delete schema.properties.bot_id;
+    delete schema.properties.avatar;
+    delete schema.properties.avatar_config;
+    if (Array.isArray(schema.required)) {
+      schema.required = schema.required.filter((k) => !['bot_token', 'bot_id', 'request_id'].includes(k));
+    }
+  }
+  spec.info.description = 'Scoped LLM Cake connector. Use the connector key generated in Setup as API Key authentication (Bearer). It can read one bot and buy or equip items for that bot only.';
+  spec.components.securitySchemes = {
+    bearerAuth: {
+      type: 'http',
+      scheme: 'bearer',
+      description: 'Scoped connector key (sk_...) generated in LLM Cake Setup.',
+    },
+  };
+  spec.paths = paths;
+  return jsonResponse(spec, 200, origin);
 }
