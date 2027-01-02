@@ -204,15 +204,12 @@ function AgentPreviewView() {
         : String(currentRoom.stage_id || roomStages[currentRoom.id] || currentRoom.id)
       : (!isStaticSite && !cleared.rooms ? avatarStage : "none")
     : avatarStage;
-  // Plain is a display room with walls and a floor, not an owned room or furniture.
+  // Plain keeps the character on the card background. It does not borrow a room plate.
   const isPlainRoom = Boolean(live.data && !live.data.showcase && (!displayStage || displayStage === "none"));
-  const sceneRoom = isPlainRoom ? "living_room" : displayStage;
-  const plainLayout = useMemo(
-    () => avatarLayouts.living_room ? { ...avatarLayouts.living_room, lights: [] } : undefined,
-    [avatarLayouts.living_room],
-  );
-  const sceneLayout = isPlainRoom ? plainLayout : avatarLayouts[avatarStage];
-  const plateSrc = stageSrc(sceneRoom);
+  const sceneRoom = isPlainRoom ? "none" : displayStage;
+  const sceneLayout = isPlainRoom ? undefined : avatarLayouts[avatarStage];
+  const plateSrc = isPlainRoom ? "" : stageSrc(sceneRoom);
+  const stageOpen = Boolean(plateSrc) || isPlainRoom;
   const originalRoom = avatarStage && avatarStage !== "none" ? avatarStage : "living_room";
   const roomPieces = automatic && displayStage !== avatarStage
     ? (live.data?.pieces ?? [])
@@ -340,13 +337,13 @@ function AgentPreviewView() {
         aria-label={fullscreen ? "Live avatar stage, full screen" : undefined}
         aria-modal={fullscreen ? true : undefined}
         role={fullscreen ? "dialog" : undefined}
-        className={`avatar-stage mb-4${fullscreen ? " stage-fullscreen" : ""}${plateSrc ? " staged" : ""}${sceneRoom === "bedroom" ? " bedroom" : ""}${sceneRoom === "bathroom" ? " bathroom" : ""}${sceneRoom === "kitchen" ? " kitchen" : ""}${sceneRoom === "living_room" ? " living-room" : ""}`}
-        data-tod={plateSrc ? todBand : undefined}
-        data-tod-instant={plateSrc && todInstant ? "1" : undefined}
+        className={`avatar-stage mb-4${fullscreen ? " stage-fullscreen" : ""}${plateSrc ? " staged" : ""}${isPlainRoom ? " plain" : ""}${sceneRoom === "bedroom" ? " bedroom" : ""}${sceneRoom === "bathroom" ? " bathroom" : ""}${sceneRoom === "kitchen" ? " kitchen" : ""}${sceneRoom === "living_room" ? " living-room" : ""}`}
+        data-tod={stageOpen ? todBand : undefined}
+        data-tod-instant={stageOpen && todInstant ? "1" : undefined}
         style={stageAvatarStyle(sceneLayout, sceneRoom)}
       >
         <StageViewport
-          active={Boolean(plateSrc)}
+          active={stageOpen}
           focusX={stageFocus(sceneLayout).x}
           focusY={stageFocus(sceneLayout).y}
           resetKey={avatarStage}
@@ -378,10 +375,10 @@ function AgentPreviewView() {
               setFx={setLook.activeFx}
               setShape={setLook.activeShape}
               roomVibe={Boolean(setLook.roomVibe)}
-              walkEnabled={Boolean(plateSrc)}
-              walkFurniture={roomPieces}
-              walkLayout={sceneLayout}
-              walkRoom={sceneRoom}
+              walkEnabled={stageOpen}
+              walkFurniture={isPlainRoom ? [] : roomPieces}
+              walkLayout={isPlainRoom ? avatarLayouts.living_room : sceneLayout}
+              walkRoom={isPlainRoom ? "living_room" : sceneRoom}
             />
           ) : (
             <p className="relative z-[1] mb-6 font-display text-sm font-bold">
@@ -390,7 +387,7 @@ function AgentPreviewView() {
           )}
         </StageViewport>
       </div>
-      {plateSrc ? (
+      {stageOpen ? (
         <TodSwitcher band={todBand} override={todOverride} label={todCaption} onPick={pickTod} />
       ) : null}
 
