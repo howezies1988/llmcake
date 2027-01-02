@@ -147,7 +147,7 @@ test('kitchen piles stay off the dining table, chairs, and the walk spot', () =>
     return height + 1
   }
   const hitsFurniture = (pile) => dining.some((box) => (
-    pile.left + 4.8 > box.left && pile.left - 4.8 < box.right
+    pile.left + 4.2 > box.left && pile.left - 4.2 < box.right
     && pile.bottom > box.top && pile.bottom - towerHeight(pile) < box.bottom
   ))
   const piles = buildCakePiles({ balance: 25, botId: 'default', room: 'kitchen', furniture, layout })
@@ -157,7 +157,7 @@ test('kitchen piles stay off the dining table, chairs, and the walk spot', () =>
     assert.equal(hitsFurniture(pile), false, `pile at ${pile.left},${pile.bottom} sits on furniture`)
     assert.ok(pile.bottom >= 90, `pile at ${pile.bottom} is not on the open floor`)
     assert.ok(Math.abs(pile.left - 70) >= 13 || Math.abs(pile.bottom - 80) >= 18)
-    assert.equal(pile.left > 70 && pile.bottom > 74, false)
+    assert.equal(pile.left + 4.4 > 64.2 && pile.bottom > 70, false)
   }
 
   const crowded = buildCakePiles({ balance: 200, botId: 'default', room: 'kitchen', furniture, layout })
@@ -166,7 +166,7 @@ test('kitchen piles stay off the dining table, chairs, and the walk spot', () =>
   for (const pile of crowded) {
     assert.equal(hitsFurniture(pile), false, `pile at ${pile.left},${pile.bottom} sits on furniture`)
     assert.ok(Math.abs(pile.left - 70) >= 13 || Math.abs(pile.bottom - 80) >= 18)
-    assert.equal(pile.left > 70 && pile.bottom > 74, false)
+    assert.equal(pile.left + 4.4 > 64.2 && pile.bottom > 70, false)
   }
 
   const plain = buildCakePiles({ balance: 200, botId: 'default', room: 'none' })

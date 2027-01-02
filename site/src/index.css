@@ -640,7 +640,7 @@ body.stage-fullscreen-open .arcade-nav {
   flex-direction: column-reverse;
   align-items: center;
   width: 8%;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--cake-clear, 0px)));
 }
 
 .cake-pile-shadow {
@@ -660,22 +660,22 @@ body.stage-fullscreen-open .arcade-nav {
   height: auto;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  /* Same brown outline as the gear sprites, plus the muted blue-brown grade
-     baked into the tool overlays, dimmed so the cakes sit in the room. */
-  filter: sepia(0.38) hue-rotate(-16deg) saturate(0.36) brightness(0.5) drop-shadow(0.0625rem 0 0 #2e0a0a);
+  /* Keep the flavor colors. A light warm tint and a small dim are enough
+     to sit with the room; the night scrim darkens staged rooms. */
+  filter: saturate(0.70) brightness(0.88) sepia(0.10) hue-rotate(-8deg) drop-shadow(0.0625rem 0 0 #2e0a0a);
   transform: translateX(var(--cake-jitter, 0px));
 }
 
 .avatar-stage.plain[data-tod="morning"] .cake-pile img {
-  filter: sepia(0.38) hue-rotate(-14deg) saturate(0.36) brightness(0.52) drop-shadow(0.0625rem 0 0 #2e0a0a);
+  filter: saturate(0.70) brightness(0.88) sepia(0.10) hue-rotate(-8deg) drop-shadow(0.0625rem 0 0 #2e0a0a);
 }
 
 .avatar-stage.plain[data-tod="evening"] .cake-pile img {
-  filter: sepia(0.42) hue-rotate(-12deg) saturate(0.32) brightness(0.42) drop-shadow(0.0625rem 0 0 #2e0a0a);
+  filter: saturate(0.68) brightness(0.74) sepia(0.12) hue-rotate(-8deg) drop-shadow(0.0625rem 0 0 #2e0a0a);
 }
 
 .avatar-stage.plain[data-tod="night"] .cake-pile img {
-  filter: sepia(0.3) hue-rotate(-10deg) saturate(0.28) brightness(0.32) drop-shadow(0.0625rem 0 0 #2e0a0a);
+  filter: saturate(0.66) brightness(0.58) sepia(0.10) hue-rotate(-6deg) drop-shadow(0.0625rem 0 0 #2e0a0a);
 }
 
 .cake-pile-cake {

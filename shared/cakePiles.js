@@ -12,7 +12,6 @@ export const MAX_SLICES_ON_CAKE = 2
 export const CAKE_FLAVORS = [
   'caramel',
   'coffee-walnut',
-  'cookies-and-cream',
   'lemon',
   'raspberry',
   'raspberry-vanilla',
@@ -24,11 +23,11 @@ export const CAKE_FLAVORS = [
 
 const ROOM_SPOTS = {
   kitchen: [
-    { left: 46, bottom: 99 },
-    { left: 58, bottom: 99 },
+    { left: 59.5, bottom: 99 },
+    { left: 59.5, bottom: 90 },
+    { left: 48, bottom: 99 },
+    { left: 40, bottom: 99 },
     { left: 12, bottom: 98 },
-    { left: 52, bottom: 96 },
-    { left: 62, bottom: 94 },
   ],
   living_room: [
     { left: 36, bottom: 98 },
@@ -117,7 +116,10 @@ function furnitureBoxes(furniture, room) {
       const left = fitted && spriteAspect > 0
         ? Number(slot.left) + (Number(slot.width) - width) / 2
         : Number(slot.left)
-      boxes.push({ left, right: left + width, top, bottom })
+      // Floor-standing pieces keep a foreground shadow. A pile in front of
+      // them still covers the sprite, so stretch those boxes to the floor.
+      const floorBottom = bottom >= 58 ? 100 : bottom
+      boxes.push({ left, right: left + width, top, bottom: floorBottom })
       continue
     }
     // Match the live furniture fallback when a piece has no room slot.
@@ -144,8 +146,8 @@ function pileHeight(items) {
 function overlaps(spot, box, height = 34) {
   // Collide the whole tower, not just the floor contact, so a pile cannot
   // stand in front of a chair and still cover it.
-  const left = spot.left - 4.8
-  const right = spot.left + 4.8
+  const left = spot.left - 4.2
+  const right = spot.left + 4.2
   const bottom = spot.bottom
   const top = spot.bottom - height
   return left < box.right && right > box.left && top < box.bottom && bottom > box.top
@@ -166,7 +168,10 @@ function walkBlocked(spot, layout, height = 16) {
 }
 
 function controlBlocked(spot) {
-  return spot.left > 70 && spot.bottom > 74
+  // The zoom, minus, and fullscreen buttons sit on the bottom-right of the
+  // stage at every zoom. Keep the pile's right edge clear of that cluster.
+  const pileRight = spot.left + 4.4
+  return pileRight > 64.2 && spot.bottom > 70
 }
 
 function spotOpen(spot, boxes, layout, height) {
@@ -191,7 +196,7 @@ export function choosePileSpots(botId, room, furniture, layout, count, heights) 
   const candidates = []
   const start = spots.length ? hashSeed(botId || 'baker') % spots.length : 0
   for (let n = 0; n < spots.length; n += 1) candidates.push(spots[(start + n) % spots.length])
-  for (let left = 10; left <= 66; left += 2) {
+  for (let left = 10; left <= 60; left += 2) {
     for (const bottom of [72, 76, 80, 84, 88, 90, 92, 94, 96, 97, 98, 99]) {
       candidates.push({ left, bottom })
     }
