@@ -1710,12 +1710,19 @@ provide('app-header-navigation', {
               data-testid="bench-avatar-plate"
               :src="avatarStageSrc"
             >
+            <StageLighting
+              v-if="avatarStageSrc"
+              layer="halos"
+              :layout="avatarLayouts[benchRoom]"
+              :pieces="benchFurniture"
+            />
             <RoomFurniture
               :pieces="benchFurniture"
               :room="benchRoom"
             />
             <StageLighting
               v-if="avatarStageSrc"
+              layer="scrim"
               :layout="avatarLayouts[benchRoom]"
               :pieces="benchFurniture"
             />
@@ -1959,12 +1966,19 @@ provide('app-header-navigation', {
             class="tryon-dock-plate"
             :src="avatarStageSrc"
           >
+          <StageLighting
+            v-if="avatarStageSrc"
+            layer="halos"
+            :layout="avatarLayouts[benchRoom]"
+            :pieces="benchFurniture"
+          />
           <RoomFurniture
             :pieces="benchFurniture"
             :room="benchRoom"
           />
           <StageLighting
             v-if="avatarStageSrc"
+            layer="scrim"
             :layout="avatarLayouts[benchRoom]"
             :pieces="benchFurniture"
           />

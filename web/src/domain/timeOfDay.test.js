@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  projectFloorPoolStyle,
   projectLightStyle,
   readTodQuery,
   resolveTod,
@@ -38,6 +39,14 @@ test('manifest lights project into CSS custom properties', () => {
     '--light-x': '23.3%',
     '--light-y': '44%',
     '--light-r': '18%',
+  })
+})
+
+test('hearth floor pools sit lower than the wall halo', () => {
+  assert.deepEqual(projectFloorPoolStyle({ x: 71.8, y: 38, radius: 14 }), {
+    '--light-x': '71.8%',
+    '--light-y': '60.4%',
+    '--light-r': '14%',
   })
 })
 

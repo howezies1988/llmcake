@@ -63,6 +63,19 @@ export function projectLightStyle(light: StageLight): Record<string, string> {
   };
 }
 
+export function projectFloorPoolStyle(light: StageLight): Record<string, string> {
+  const x = Number(light?.x);
+  const y = Number(light?.y);
+  const radius = Number(light?.radius);
+  const r = Number.isFinite(radius) && radius > 0 ? radius : 12;
+  const poolY = Math.min(82, Math.round(((Number.isFinite(y) ? y : 50) + r * 1.6) * 10) / 10);
+  return {
+    "--light-x": `${Number.isFinite(x) ? x : 50}%`,
+    "--light-y": `${poolY}%`,
+    "--light-r": `${r}%`,
+  };
+}
+
 export function todLabel(band: string, room: string, lights: StageLight[]): string {
   const names: Record<string, string> = { morning: "Morning", day: "Day", evening: "Evening", night: "Night" };
   const title = names[band] || "Day";

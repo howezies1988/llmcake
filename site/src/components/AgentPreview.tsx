@@ -356,8 +356,9 @@ function AgentPreviewView() {
           {plateSrc ? (
             <img alt="" className="avatar-stage-plate" data-testid="avatar-stage-plate" src={plateSrc} />
           ) : null}
+          {plateSrc ? <StageLighting layer="halos" layout={sceneLayout} pieces={roomPieces} /> : null}
           {plateSrc ? <RoomFurniture pieces={roomPieces} room={sceneRoom} /> : null}
-          {plateSrc ? <StageLighting layout={sceneLayout} pieces={roomPieces} /> : null}
+          {plateSrc ? <StageLighting layer="scrim" layout={sceneLayout} pieces={roomPieces} /> : null}
           {plateSrc ? null : <div className="voxel-contact" aria-hidden="true" />}
           {online && avatarCharacter ? (
             <AgentAvatar
