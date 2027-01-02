@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"llmcake/internal/jsonx"
@@ -35,6 +36,107 @@ type Credentials struct {
 	Targets []string           `json:"targets,omitempty"`
 	Local   *TargetCredentials `json:"local,omitempty"`
 	Public  *TargetCredentials `json:"public,omitempty"`
+	// Bots keeps every paired bot by bot_id, so pairing a second bot on the
+	// same machine no longer discards the first bot's tokens. Local and Public
+	// stay the most recently paired bot for older readers. Optional: files
+	// written before this field existed load unchanged.
+	Bots map[string]BotCredentials `json:"bots,omitempty"`
+}
+
+// BotCredentials holds one bot's paired targets.
+type BotCredentials struct {
+	Local  *TargetCredentials `json:"local,omitempty"`
+	Public *TargetCredentials `json:"public,omitempty"`
+}
+
+func botKey(tc *TargetCredentials) string {
+	if tc == nil {
+		return ""
+	}
+	return strings.ToLower(strings.TrimSpace(tc.BotID))
+}
+
+func (c *Credentials) remember(kind string, tc *TargetCredentials) {
+	key := botKey(tc)
+	if key == "" {
+		return
+	}
+	if c.Bots == nil {
+		c.Bots = map[string]BotCredentials{}
+	}
+	entry := c.Bots[key]
+	if kind == "local" {
+		entry.Local = tc
+	} else {
+		entry.Public = tc
+	}
+	c.Bots[key] = entry
+}
+
+// SetLocal stores a newly paired local target, keeping any previously paired bot.
+func (c *Credentials) SetLocal(tc TargetCredentials) {
+	c.remember("local", c.Local)
+	c.Local = &tc
+	c.remember("local", c.Local)
+}
+
+// SetPublic stores a newly paired public target, keeping any previously paired bot.
+func (c *Credentials) SetPublic(tc TargetCredentials) {
+	c.remember("public", c.Public)
+	c.Public = &tc
+	c.remember("public", c.Public)
+}
+
+// PublicFor returns the public credentials paired for botID. It falls back to
+// the most recently paired public target only when that target is the same bot
+// or the caller has no bot id, so one bot's praise is never forwarded with
+// another bot's token.
+func (c *Credentials) PublicFor(botID string) *TargetCredentials {
+	want := strings.ToLower(strings.TrimSpace(botID))
+	if want != "" {
+		if entry, ok := c.Bots[want]; ok && entry.Public != nil && entry.Public.BotToken != "" {
+			return entry.Public
+		}
+		if c.Public != nil && botKey(c.Public) != want {
+			return nil
+		}
+	}
+	return c.Public
+}
+
+type storedTarget struct {
+	kind string
+	tc   TargetCredentials
+}
+
+// AllTargets lists every stored target without duplicates.
+func (c *Credentials) AllTargets() []storedTarget {
+	var out []storedTarget
+	seen := map[string]bool{}
+	add := func(kind string, tc *TargetCredentials) {
+		if tc == nil || tc.BotToken == "" {
+			return
+		}
+		k := kind + "|" + botKey(tc) + "|" + tc.BotToken
+		if seen[k] {
+			return
+		}
+		seen[k] = true
+		out = append(out, storedTarget{kind: kind, tc: *tc})
+	}
+	add("local", c.Local)
+	add("public", c.Public)
+	keys := make([]string, 0, len(c.Bots))
+	for k := range c.Bots {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		e := c.Bots[k]
+		add("local", e.Local)
+		add("public", e.Public)
+	}
+	return out
 }
 
 // CredentialsPath resolves ~/.llmcake/credentials.json (or $LLMCAKE_CONFIG_DIR/credentials.json).

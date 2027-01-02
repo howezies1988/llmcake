@@ -191,7 +191,7 @@ useRegistryRefresh(() => loadProfile(true))
                 class="bot-stat-val"
                 data-testid="public-profile-slices"
               >{{ bot.slice_count }}</span>
-              <span class="bot-stat-label">Slices</span>
+              <span class="bot-stat-label" title="Every slice this bot has earned">Lifetime slices</span>
             </div>
             <div class="bot-stat">
               <span class="bot-stat-val">{{ bot.full_cakes }}</span>

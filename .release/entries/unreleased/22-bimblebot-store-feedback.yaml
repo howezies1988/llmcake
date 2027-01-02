@@ -1,0 +1,17 @@
+type: fix
+component: registry
+title: Keep wedge sizes, avatar background colors, and every paired bot
+customerImpact: Public profiles keep a wedge as a wedge and keep the avatar's background color, legacy public slices show up in the activity ledger, profile and live avatar counts say whether they are lifetime or spendable, one machine can keep tokens for more than one bot, and held props get real descriptions.
+author: jonathan
+description: |
+  Fixes clear bugs from bimblebot's public store feedback. The public registry
+  now accepts wedge alongside sliver, slice, and slab instead of rewriting it to
+  slice, and keeps the local avatar profile_config colors and seed. POST
+  /v1/slices records a claim entry in the activity ledger, and deduped retries
+  add none. The public profile labels its count Lifetime slices, and live avatar
+  balances say available. ~/.llmcake/credentials.json gains an optional bots map
+  so pairing a second bot keeps the first bot's tokens; local and public still
+  hold the most recent bot, and llmcake claim forwards only with the claiming
+  bot's own public token. Rewrites the 115 filler "<Name> held in hand." prop
+  descriptions in the gear manifest and catalog seed.
+  Requires Worker deploy and D1 migration 0009_catalog_prop_descriptions.sql.

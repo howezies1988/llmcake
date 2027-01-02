@@ -912,7 +912,7 @@ export async function staticPatchAvatar(patch = {}, botId = '') {
   if (target.failure) return target.failure
   const { id, ownerKey } = target
   const clean = {}
-  for (const key of ['style', 'character', 'stage', 'equipped_items']) {
+  for (const key of ['style', 'character', 'stage', 'equipped_items', 'seed', 'profile_config']) {
     if (patch && Object.prototype.hasOwnProperty.call(patch, key)) clean[key] = patch[key]
   }
   // A change to clothing or rooms must never send back an older character.

@@ -19,7 +19,8 @@ export const MIN_BOT_TOKEN_LEN = 16;
 export const MAX_BOT_TOKEN_LEN = 256;
 export const MAX_ID_LEN = 128;
 
-const VALID_SIZES = new Set(['sliver', 'slice', 'slab']);
+// Same four sizes the local ledger awards (internal/pick). Unknown sizes still fall back to 'slice'.
+const VALID_SIZES = new Set(['sliver', 'slice', 'wedge', 'slab']);
 const VALID_KINDS = new Set([
   'chatgpt', 'claude', 'gemini', 'grok', 'meta', 'copilot', 'cursor', 'local', 'custom',
 ]);
@@ -145,6 +146,23 @@ export function sanitizeAssistantKind(raw) {
   return VALID_KINDS.has(cleaned) ? cleaned : 'custom';
 }
 
+// Local avatar profile colors (internal/gear avatarPalette). Only these are kept.
+const PROFILE_PALETTE = {
+  skin: new Set(['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac']),
+  hair: new Set(['#3b2414', '#1a1a1a', '#c9a227', '#6b3a2a', '#d9d3c5']),
+  bg: new Set(['#fffaf3', '#f4e1c1', '#d9eef7', '#f7d6e0', '#e4f0d8']),
+};
+
+function sanitizeProfileConfig(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const clean = {};
+  for (const key of ['skin', 'hair', 'bg']) {
+    const v = typeof raw[key] === 'string' ? raw[key].trim().toLowerCase() : '';
+    if (PROFILE_PALETTE[key].has(v)) clean[key] = v;
+  }
+  return Object.keys(clean).length ? clean : null;
+}
+
 export function sanitizeAvatarConfig(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return '{}';
@@ -158,6 +176,13 @@ export function sanitizeAvatarConfig(raw) {
   }
   if (typeof raw.stage === 'string' && raw.stage.trim()) {
     clean.stage = raw.stage.trim().slice(0, 64);
+  }
+  if (typeof raw.seed === 'string' && /^[0-9a-fA-F]{1,16}$/.test(raw.seed.trim())) {
+    clean.seed = raw.seed.trim().toLowerCase();
+  }
+  const profile = sanitizeProfileConfig(raw.profile_config);
+  if (profile) {
+    clean.profile_config = profile;
   }
   if (raw.equipped_items && typeof raw.equipped_items === 'object' && !Array.isArray(raw.equipped_items)) {
     const eq = {};

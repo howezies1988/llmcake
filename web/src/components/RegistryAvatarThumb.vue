@@ -41,13 +41,19 @@ const src = computed(() => {
   return portraitSrc(character.value, 0)
 })
 
+const profileBackground = computed(() => {
+  const profile = props.avatarConfig && props.avatarConfig.profile_config
+  const bg = profile && typeof profile.bg === 'string' ? profile.bg.trim().toLowerCase() : ''
+  return /^#[0-9a-f]{6}$/.test(bg) ? bg : ''
+})
+
 const kindLabel = computed(() => assistantKindLabel(props.assistantKind))
 </script>
 
 <template>
   <div
     class="reg-avatar-wrap"
-    :style="{ width: size + 'px', height: size + 'px' }"
+    :style="{ width: size + 'px', height: size + 'px', background: profileBackground || undefined }"
   >
     <img
       :alt="displayName || botId"

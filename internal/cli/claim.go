@@ -47,9 +47,11 @@ func claim(ctx context.Context, opt Options, p parsed) int {
 	line := fmt.Sprintf("ok cake=%s size=%s name=%s", res.CakeID, res.Size, name)
 	if opt.LookupEnv("LLMCAKE_SKIP_PUBLIC") != "1" {
 		if cp, err := CredentialsPath(opt.LookupEnv); err == nil {
-			if creds, err := LoadCredentials(cp); err == nil && creds.Public != nil && creds.Public.BotToken != "" {
-				if pubStatus := forwardPublicClaim(ctx, creds.Public, feedback); pubStatus != "" {
-					line += " public=" + pubStatus
+			if creds, err := LoadCredentials(cp); err == nil {
+				if pub := creds.PublicFor(who.ID); pub != nil && pub.BotToken != "" {
+					if pubStatus := forwardPublicClaim(ctx, pub, feedback); pubStatus != "" {
+						line += " public=" + pubStatus
+					}
 				}
 			}
 		}

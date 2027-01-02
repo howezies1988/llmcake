@@ -311,8 +311,35 @@ async function registryFetch(path, { method = 'GET', body, ownerKey, timeoutMs =
 
 function publishedInitialAvatar(avatar) {
   // Publishing creates or reveals a bot; it never substitutes or overwrites an avatar.
-  if (avatar && isKnownAvatar(avatar.character)) return { character: avatar.character }
-  return {}
+  // Profile colors and seed are copied too, so the public avatar keeps the local background.
+  if (!avatar || typeof avatar !== 'object') return {}
+  const out = {}
+  if (isKnownAvatar(avatar.character)) out.character = avatar.character
+  if (typeof avatar.seed === 'string' && /^[0-9a-fA-F]{1,16}$/.test(avatar.seed.trim())) {
+    out.seed = avatar.seed.trim().toLowerCase()
+  }
+  if (avatar.profile_config && typeof avatar.profile_config === 'object' && !Array.isArray(avatar.profile_config)) {
+    out.profile_config = avatar.profile_config
+  }
+  return out
+}
+
+async function copyPublishedProfileColors(id, avatar, result) {
+  // Existing public bots keep their saved avatar (preserve_avatar), so fill in
+  // missing profile colors with a merge patch that cannot change the character or gear.
+  const wanted = publishedInitialAvatar(avatar)
+  if (!wanted.profile_config && !wanted.seed) return
+  const saved = result && result.data && result.data.bot && result.data.bot.avatar_config
+  const have = saved && typeof saved === 'object' ? saved : {}
+  const patch = {}
+  if (wanted.profile_config && !have.profile_config) patch.profile_config = wanted.profile_config
+  if (wanted.seed && !have.seed) patch.seed = wanted.seed
+  if (!Object.keys(patch).length) return
+  await registryFetch('/v1/bots', {
+    method: 'POST',
+    ownerKey: getOrCreateOwnerKey(id),
+    body: { bot_id: id, update_only: true, avatar_patch: true, avatar_config: patch },
+  })
 }
 
 export async function registerOrUpdateBot({
@@ -399,6 +426,7 @@ export async function registerOrUpdateBot({
       ownershipConflict: false,
       lastError: '',
     })
+    await copyPublishedProfileColors(id, avatar_config, result)
   } else if (result.status === 403) {
     setBotPublishSettings(id, { ownershipConflict: true, lastError: OWNERSHIP_CONFLICT_MESSAGE })
   }

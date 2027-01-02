@@ -351,7 +351,7 @@ function AgentPreviewView() {
         ) : null}
         <span className="voxel-chip bg-white" data-testid="live-avatar-slices">
           <VoxelGlyph id="slice" className="h-4 w-4" />
-          {balanceInfo.balance} slices
+          {balanceInfo.balance} {balanceInfo.balance === 1 ? 'slice' : 'slices'} available
         </span>
         <span className="voxel-chip bg-tile">
           <VoxelGlyph id="cake" className="h-4 w-4" />

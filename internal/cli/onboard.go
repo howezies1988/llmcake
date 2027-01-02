@@ -118,7 +118,7 @@ func onboard(ctx context.Context, opt Options, args []string) int {
 		tc.URL = effectiveLocal
 		tc.HostHdr = localHostHdr
 		tc.Harness = *harness
-		creds.Local = &tc
+		creds.SetLocal(tc)
 		creds.Targets = addUnique(creds.Targets, "local")
 		paired["local"] = map[string]string{"bot_id": tc.BotID, "bot_name": tc.BotName, "token": MaskToken(tc.BotToken)}
 	}
@@ -131,7 +131,7 @@ func onboard(ctx context.Context, opt Options, args []string) int {
 		}
 		tc.URL = pubBase
 		tc.Harness = *harness
-		creds.Public = &tc
+		creds.SetPublic(tc)
 		creds.Targets = addUnique(creds.Targets, "public")
 		paired["public"] = map[string]string{"bot_id": tc.BotID, "bot_name": tc.BotName, "token": MaskToken(tc.BotToken)}
 	}
@@ -262,13 +262,20 @@ func onboardStatus(opt Options, credPath string, creds Credentials, asJSON bool)
 func onboardRevoke(ctx context.Context, opt Options, credPath string, creds Credentials, asJSON bool) int {
 	client := &http.Client{Timeout: 4 * time.Second}
 	revoked := []string{}
-	if creds.Local != nil && creds.Local.BotToken != "" {
-		postRevoke(ctx, client, strings.TrimRight(creds.Local.URL, "/")+"/v1/pair/revoke", creds.Local.HostHdr, creds.Local.BotToken, creds.Local.BotID)
-		revoked = append(revoked, "local")
+	kinds := map[string]bool{}
+	for _, st := range creds.AllTargets() {
+		tc := st.tc
+		if st.kind == "local" {
+			postRevoke(ctx, client, strings.TrimRight(tc.URL, "/")+"/v1/pair/revoke", tc.HostHdr, tc.BotToken, tc.BotID)
+		} else {
+			postRevoke(ctx, client, strings.TrimRight(tc.URL, "/")+"/api/pair/revoke", "", tc.BotToken, tc.BotID)
+		}
+		kinds[st.kind] = true
 	}
-	if creds.Public != nil && creds.Public.BotToken != "" {
-		postRevoke(ctx, client, strings.TrimRight(creds.Public.URL, "/")+"/api/pair/revoke", "", creds.Public.BotToken, creds.Public.BotID)
-		revoked = append(revoked, "public")
+	for _, kind := range []string{"local", "public"} {
+		if kinds[kind] {
+			revoked = append(revoked, kind)
+		}
 	}
 	_ = SaveCredentials(credPath, Credentials{V: 1})
 	if asJSON {

@@ -181,6 +181,7 @@ function selectActiveBot(id) {
 
 const avatarCharacters = ref([])
 const avatarCharacter = ref('')
+const localAvatarConfig = ref({})
 const avatarStages = ref([])
 const avatarStage = ref('none')
 const avatarFurniture = ref([])
@@ -653,6 +654,7 @@ async function loadEconomy() {
       if (!alive || gen !== economyGen || bot !== activeBotId.value) return
       avatarCharacters.value = Array.isArray(options.characters) ? options.characters : []
       avatarCharacter.value = options.avatar && typeof options.avatar.character === 'string' ? options.avatar.character : ''
+      localAvatarConfig.value = options.avatar && typeof options.avatar === 'object' ? options.avatar : {}
       avatarStages.value = Array.isArray(options.all_stages) && options.all_stages.length
         ? options.all_stages
         : (Array.isArray(options.stages) ? options.stages : [])
@@ -751,7 +753,7 @@ async function onGive(feedback) {
     celebrateToken.value += 1
     feedbackPending.value = false
     autoPublishClaimIfEnabled(outcome.claim, {
-      avatarConfig: avatarCharacter.value ? { character: avatarCharacter.value } : {},
+      avatarConfig: localAvatarConfig.value && localAvatarConfig.value.character ? localAvatarConfig.value : (avatarCharacter.value ? { character: avatarCharacter.value } : {}),
     }).catch(() => {})
     pendingClaim.value = {
       v: 1,
@@ -860,6 +862,7 @@ async function syncAvatarFromGear(bot) {
     if (avatar && typeof avatar.character === 'string') {
       avatarCharacter.value = avatar.character
     }
+    if (avatar && typeof avatar === 'object') localAvatarConfig.value = avatar
     if (avatar && typeof avatar.stage === 'string') {
       avatarStage.value = avatar.stage || 'none'
     }
@@ -2241,7 +2244,7 @@ provide('app-header-navigation', {
 
         <RegistryPublishControl
           v-if="!isStaticMode || activeBotId !== 'default'"
-          :avatar-config="avatarCharacter ? { character: avatarCharacter } : {}"
+          :avatar-config="localAvatarConfig && localAvatarConfig.character ? localAvatarConfig : (avatarCharacter ? { character: avatarCharacter } : {})"
           :bot-id="activeBotId"
           :bot-name="activeBotName"
           :claims="claims"

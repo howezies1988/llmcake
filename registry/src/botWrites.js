@@ -73,7 +73,7 @@ export function avatarSql(nextJson, mode = 'replace') {
   if (mode === 'merge') {
     let sql = CURRENT;
     const args = [];
-    for (const key of ['style', 'character', 'stage', 'equipped_items']) {
+    for (const key of ['style', 'character', 'stage', 'equipped_items', 'seed', 'profile_config']) {
       if (Object.prototype.hasOwnProperty.call(next, key)) {
         sql = "json_set(" + sql + ", '$." + key + "', json(?))";
         args.push(JSON.stringify(next[key]));

@@ -490,7 +490,7 @@ onUnmounted(() => {
         class="pill pill-wallet"
         data-testid="live-avatar-ledger"
       >
-        {{ state.ledger.balance_slices }} {{ state.ledger.balance_slices === 1 ? 'slice' : 'slices' }}
+        {{ state.ledger.balance_slices }} {{ state.ledger.balance_slices === 1 ? 'slice' : 'slices' }} available
         · {{ state.ledger.full_cakes }} {{ state.ledger.full_cakes === 1 ? 'Full Cake' : 'Full Cakes' }}
       </span>
     </div>

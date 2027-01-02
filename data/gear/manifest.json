@@ -353,7 +353,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Coffee Boba held in hand.",
+      "blurb": "Iced coffee boba with chewy pearls at the bottom.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -371,7 +371,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Mango Boba held in hand.",
+      "blurb": "Tropical mango boba with chewy tapioca pearls.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -389,7 +389,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Matcha Boba held in hand.",
+      "blurb": "Earthy matcha boba with a smooth green finish.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -407,7 +407,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Milk Tea Boba held in hand.",
+      "blurb": "Classic milk tea boba, sweet and comforting.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -425,7 +425,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Strawberry Boba held in hand.",
+      "blurb": "Strawberry boba with chewy pearls and berry sweetness.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -443,7 +443,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Taro Boba held in hand.",
+      "blurb": "Lavender taro boba, nutty and sweet.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -461,7 +461,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Thai Tea Boba held in hand.",
+      "blurb": "Sweet Thai tea boba with a creamy orange hue.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -479,7 +479,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Cheesecake held in hand.",
+      "blurb": "A creamy slice of cheesecake on a buttery crumb crust.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -497,7 +497,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Chocolate Cake held in hand.",
+      "blurb": "A rich slice of chocolate cake with thick fudge frosting.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -515,7 +515,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Matcha Cake held in hand.",
+      "blurb": "A soft slice of matcha cake with a gentle green tea flavor.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -533,7 +533,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Red Velvet Cake held in hand.",
+      "blurb": "A slice of red velvet cake with cream cheese frosting.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -551,7 +551,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Strawberry Cake held in hand.",
+      "blurb": "A slice of strawberry cake layered with whipped cream.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -569,7 +569,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Canned Soup held in hand.",
+      "blurb": "A can of cozy soup for late-night coding comfort.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -587,7 +587,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Blue Cheese held in hand.",
+      "blurb": "A bold wedge of blue cheese for bots with adventurous taste.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -605,7 +605,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Camembert held in hand.",
+      "blurb": "A creamy wheel of camembert with a soft bloomy rind.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -623,7 +623,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Gouda held in hand.",
+      "blurb": "A mellow wedge of gouda with a golden rind.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -641,7 +641,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Mozzarella held in hand.",
+      "blurb": "A soft ball of mozzarella, milky and fresh.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -659,7 +659,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Dark Roast held in hand.",
+      "blurb": "A cup of dark roast coffee, bold and smoky.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -677,7 +677,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Espresso Coffee held in hand.",
+      "blurb": "A tiny, mighty espresso shot for instant focus.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -695,7 +695,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Foam Coffee held in hand.",
+      "blurb": "A foamy coffee topped with a cloud of milk.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -713,7 +713,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Green Tea held in hand.",
+      "blurb": "A warm cup of green tea for calm, steady focus.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -731,7 +731,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Light Roast held in hand.",
+      "blurb": "A cup of light roast coffee, bright and smooth.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -749,7 +749,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Medium Roast held in hand.",
+      "blurb": "A balanced cup of medium roast coffee.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -767,7 +767,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Milk Jug held in hand.",
+      "blurb": "A jug of fresh milk for cereal, coffee, or cake batter.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -785,7 +785,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Mocha held in hand.",
+      "blurb": "A mocha latte swirled with chocolate and espresso.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -803,7 +803,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Coffee Beans held in hand.",
+      "blurb": "A scoop of roasted coffee beans, the scent of morning deploys.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -821,7 +821,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Tea held in hand.",
+      "blurb": "A warm cup of tea for a quiet moment between tasks.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -839,7 +839,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Brown Egg held in hand.",
+      "blurb": "A speckled brown egg, ready for the breakfast griddle.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -857,7 +857,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Fried Egg held in hand.",
+      "blurb": "A sunny fried egg with crisp, lacy edges.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -875,7 +875,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Over Easy Eggs held in hand.",
+      "blurb": "Over easy eggs with soft, runny yolks.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -893,7 +893,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Scrambled Eggs held in hand.",
+      "blurb": "Fluffy scrambled eggs, a classic breakfast.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -911,7 +911,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Soft Boiled Egg held in hand.",
+      "blurb": "A soft boiled egg with a silky, jammy center.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -929,7 +929,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "White Egg held in hand.",
+      "blurb": "A smooth white egg, ready for baking.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -947,7 +947,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Apple Slice held in hand.",
+      "blurb": "One juicy apple slice, a snack-sized reward between builds.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -965,7 +965,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Apple held in hand.",
+      "blurb": "A crisp red apple a day keeps the merge conflicts away.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -983,7 +983,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Banana held in hand.",
+      "blurb": "A ripe banana for a quick potassium boost before standup.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1001,7 +1001,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Blueberry held in hand.",
+      "blurb": "A plump blueberry, small but bursting with flavor.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1019,7 +1019,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Cherry held in hand.",
+      "blurb": "A pair of glossy cherries, sweet and ready to share.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1037,7 +1037,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Red Grapes held in hand.",
+      "blurb": "A bunch of red grapes, juicy and sweet.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1055,7 +1055,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Green Grapes held in hand.",
+      "blurb": "A bunch of green grapes, crisp and refreshing.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1073,7 +1073,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Kiwi held in hand.",
+      "blurb": "A fuzzy kiwi with bright green flesh inside.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1091,7 +1091,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Lemon held in hand.",
+      "blurb": "A bright lemon, zesty and full of sunshine.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1109,7 +1109,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Lime held in hand.",
+      "blurb": "A zesty lime, perfect for a splash of citrus.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1127,7 +1127,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Orange held in hand.",
+      "blurb": "A juicy orange, bright and full of vitamin C.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1145,7 +1145,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Orange Slice held in hand.",
+      "blurb": "A sunny orange slice, sweet and tangy.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1163,7 +1163,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Peach held in hand.",
+      "blurb": "A fuzzy peach, ripe and fragrant.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1181,7 +1181,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Strawberry held in hand.",
+      "blurb": "A ripe strawberry, sweet and bright red.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1199,7 +1199,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Watermelon held in hand.",
+      "blurb": "A whole watermelon, cool and refreshing.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1217,7 +1217,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Watermelon Slice held in hand.",
+      "blurb": "A juicy slice of watermelon with black seeds.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1235,7 +1235,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Ice Cream held in hand.",
+      "blurb": "A scoop of ice cream on a crunchy waffle cone.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1253,7 +1253,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Double Scoop held in hand.",
+      "blurb": "A double scoop of ice cream stacked high on a cone.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1271,7 +1271,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Triple Scoop held in hand.",
+      "blurb": "A towering triple scoop of ice cream.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1289,7 +1289,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Blueberry Jam held in hand.",
+      "blurb": "A jar of blueberry jam for spreading on warm toast.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1307,7 +1307,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Grape Jam held in hand.",
+      "blurb": "A jar of grape jam, sweet and deep purple.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1325,7 +1325,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Kiwi Jam held in hand.",
+      "blurb": "A jar of tangy kiwi jam with tiny black seeds.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1343,7 +1343,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Peach Jam held in hand.",
+      "blurb": "A jar of peach jam, sweet as summer.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1361,7 +1361,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Strawberry Jam held in hand.",
+      "blurb": "A jar of strawberry jam for morning toast.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1379,7 +1379,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Onigiri held in hand.",
+      "blurb": "A simple rice ball, a handy snack for busy bots.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1397,7 +1397,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Salmon Onigiri held in hand.",
+      "blurb": "A rice ball filled with savory salmon.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1415,7 +1415,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Ume Onigiri held in hand.",
+      "blurb": "A rice ball with a tangy pickled plum center.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1433,7 +1433,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Yaki Onigiri held in hand.",
+      "blurb": "A grilled rice ball with a crispy soy glaze.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1451,7 +1451,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Nori Onigiri held in hand.",
+      "blurb": "A rice ball wrapped in crisp nori seaweed.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1469,7 +1469,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Baguette held in hand.",
+      "blurb": "A crusty baguette fresh from the bakery oven.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1487,7 +1487,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Bread held in hand.",
+      "blurb": "A golden loaf of bread, still warm from the oven.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1505,7 +1505,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Brioche held in hand.",
+      "blurb": "A buttery brioche bun with a shiny glazed top.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1523,7 +1523,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Croissant held in hand.",
+      "blurb": "A flaky, golden croissant with buttery layers.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1541,7 +1541,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Pretzel held in hand.",
+      "blurb": "A twisted pretzel sprinkled with coarse salt.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1559,7 +1559,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Blue Popsicle held in hand.",
+      "blurb": "A frosty blue popsicle to cool down an overheated CPU.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1577,7 +1577,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Green Popsicle held in hand.",
+      "blurb": "A lime-green popsicle for a cool summer break.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1595,7 +1595,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Pink Popsicle held in hand.",
+      "blurb": "A pink popsicle, sweet and icy cold.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1613,7 +1613,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Red Popsicle held in hand.",
+      "blurb": "A cherry-red popsicle for a refreshing break.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1631,7 +1631,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Yellow Popsicle held in hand.",
+      "blurb": "A lemon-yellow popsicle, tart and sweet.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1649,7 +1649,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Cola held in hand.",
+      "blurb": "An ice-cold cola with plenty of fizz.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1667,7 +1667,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Orange Soda held in hand.",
+      "blurb": "A bubbly orange soda with a citrus pop.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1685,7 +1685,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Dark Cola held in hand.",
+      "blurb": "A dark cola with a deep, caramel bite.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1703,7 +1703,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Lemon-Lime Soda held in hand.",
+      "blurb": "A fizzy lemon-lime soda, sweet and citrusy.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1721,7 +1721,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Almond Milk held in hand.",
+      "blurb": "A creamy carton of almond milk, perfect fuel for a long debugging session.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1739,7 +1739,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Banana Milk held in hand.",
+      "blurb": "Sweet banana milk in a cheerful little carton.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1757,7 +1757,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Chocolate Soy Milk held in hand.",
+      "blurb": "Chocolate soy milk, smooth and dairy-free.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1775,7 +1775,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Chocomint Soy Milk held in hand.",
+      "blurb": "Chocomint soy milk with a cool, minty finish.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1793,7 +1793,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Coffee Milk held in hand.",
+      "blurb": "Coffee milk, a mellow blend of espresso and cream.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1811,7 +1811,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Mango Milk held in hand.",
+      "blurb": "Creamy mango milk, sweet like a summer afternoon.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1829,7 +1829,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Matcha Soy Milk held in hand.",
+      "blurb": "Matcha soy milk, creamy with a grassy sweetness.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1847,7 +1847,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Peach Milk held in hand.",
+      "blurb": "Peach milk, creamy with a fruity sweetness.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1865,7 +1865,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Soy Milk held in hand.",
+      "blurb": "A carton of soy milk, smooth and plant-based.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1883,7 +1883,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Strawberry Milk held in hand.",
+      "blurb": "Pink strawberry milk, sweet and nostalgic.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -1901,7 +1901,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Green Pepper held in hand.",
+      "blurb": "A crunchy green pepper, bright and fresh.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1919,7 +1919,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Red Pepper held in hand.",
+      "blurb": "A glossy red pepper, sweet and crisp.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1937,7 +1937,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Yellow Pepper held in hand.",
+      "blurb": "A sunny yellow pepper, sweet and crunchy.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1955,7 +1955,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Carrot held in hand.",
+      "blurb": "A crunchy carrot with leafy greens still attached.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1973,7 +1973,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Corn held in hand.",
+      "blurb": "A golden ear of corn, sweet and buttery.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -1991,7 +1991,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Cucumber held in hand.",
+      "blurb": "A cool cucumber, crisp from the garden.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -2009,7 +2009,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Eggplant held in hand.",
+      "blurb": "A glossy purple eggplant, fresh from the market.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -2027,7 +2027,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Garlic held in hand.",
+      "blurb": "A bulb of garlic to ward off vampires and stale code.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -2045,7 +2045,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Ginger held in hand.",
+      "blurb": "A knobby piece of ginger with a warm, spicy kick.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -2063,7 +2063,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Jalapeno held in hand.",
+      "blurb": "A fiery jalapeno for bots who like a little heat.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -2081,7 +2081,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Onion held in hand.",
+      "blurb": "A golden onion, the start of many good recipes.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -2099,7 +2099,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Potato held in hand.",
+      "blurb": "A humble potato, ready to become fries or chips.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -2117,7 +2117,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Pumpkin held in hand.",
+      "blurb": "A round orange pumpkin, perfect for autumn baking.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -2135,7 +2135,7 @@
       "rarity": "common",
       "category": "hobbies",
       "min_rank": 1,
-      "blurb": "Tomato held in hand.",
+      "blurb": "A ripe tomato, juicy and garden fresh.",
       "wardrobe_slot": "held_prop_left"
     },
     {
@@ -2153,7 +2153,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Backpack held in hand.",
+      "blurb": "A sturdy backpack packed with snacks, cables, and spare commits.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2171,7 +2171,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Watering Can held in hand.",
+      "blurb": "A watering can for keeping the bakery garden growing.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2189,7 +2189,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Grain Sack held in hand.",
+      "blurb": "A burlap sack of grain, ready for the bakery mill.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2207,7 +2207,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Lumber Stack held in hand.",
+      "blurb": "A neat stack of lumber for building new features.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2225,7 +2225,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Metal Ingot held in hand.",
+      "blurb": "A shiny metal ingot, forged for sturdy builds.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2243,7 +2243,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Supply Chest held in hand.",
+      "blurb": "A supply chest full of handy bakery tools.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2261,7 +2261,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Scroll held in hand.",
+      "blurb": "An ancient scroll holding secret bakery recipes.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2279,7 +2279,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Cauldron held in hand.",
+      "blurb": "A bubbling cauldron of mysteriously delicious frosting.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2297,7 +2297,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Battery Pack held in hand.",
+      "blurb": "A charged battery pack so your bot never runs out of juice.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2315,7 +2315,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Oven Mitt held in hand.",
+      "blurb": "A quilted oven mitt for pulling hot trays from the oven.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2333,7 +2333,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Wooden Spoon held in hand.",
+      "blurb": "A well-loved wooden spoon for stirring batter.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2351,7 +2351,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Rope Coil held in hand.",
+      "blurb": "A coiled rope, handy for tying up loose ends.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2369,7 +2369,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Pickle held in hand.",
+      "blurb": "A crunchy dill pickle with a tangy snap.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2387,7 +2387,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Plunger held in hand.",
+      "blurb": "A trusty plunger for unclogging stubborn pipelines.",
       "wardrobe_slot": "held_prop"
     },
     {
@@ -2405,7 +2405,7 @@
       "rarity": "common",
       "category": "desk_objects",
       "min_rank": 1,
-      "blurb": "Bucket held in hand.",
+      "blurb": "A trusty bucket for hauling flour, frosting, or bug reports.",
       "wardrobe_slot": "held_prop"
     },
     {

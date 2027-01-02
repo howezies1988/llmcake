@@ -36,6 +36,7 @@ import {
   jsonResponse,
   MAX_CAKE_ID_LEN,
   MAX_CAKE_NAME_LEN,
+  randomId,
   readJsonBody,
   sanitizeAssistantKind,
   sanitizeAvatarConfig,
@@ -415,6 +416,10 @@ async function handleCreateSlice(request, env, origin) {
     env.DB.prepare(
       'UPDATE bots SET balance = balance + 1, total_earned = total_earned + 1, updated_at = ? WHERE bot_id = ?'
     ).bind(now, botId),
+    // Record the award in the activity ledger, like POST /api/claim does.
+    env.DB.prepare(
+      "INSERT INTO ledger (id, bot_id, event_type, item_id, cost, decided_by, request_id, claim_id, metadata_json, ts) VALUES (?, ?, 'claim', NULL, 0, 'human', NULL, NULL, ?, ?)"
+    ).bind(randomId('ldg'), botId, JSON.stringify({ slice_id: sliceId, cake_id: cakeId, size, source: 'v1-slices' }), now),
   ]);
 
   return jsonResponse({
