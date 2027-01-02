@@ -165,7 +165,8 @@ export function renderBotStatusText(d) {
   } else if (d.mode === 'ask_before_buying') {
     lines.push(`- Ask-before-buying mode is on: to buy an item (see ${API_BASE}/bakery), give your human a purchase link: ${APP_BASE}#/buy?bot=${id}&item=<item_id>. Opening it buys nothing; your human confirms with one tap.`);
   } else {
-    lines.push(`- To buy any item you can afford (see ${API_BASE}/bakery), buy directly via MCP (llmcake_buy_item), POST ${API_BASE}/api/buy (with bot_token), or your scoped instant-buy URL (GET ${API_BASE}/api/spend/<spend_key>/${id}/<item_id>?nonce=<unique_id>). Only if you have no tools and no instant-buy URL, give your human this fallback link: ${APP_BASE}#/buy?bot=${id}&item=<item_id>`);
+    lines.push(`- To buy any item you can afford (see ${API_BASE}/bakery) in agent_led mode (your chat app may still ask for confirmation), call your connected LLM Cake Remote MCP tool llmcake_buy_item({ item_id }) or Custom GPT Action buyCatalogItem({ item_id }).`);
+    lines.push(`- If you do NOT have an LLM Cake MCP connector or action connected in this chat, do NOT stop and say you cannot buy: ALWAYS give your human this one-tap confirmation link: ${APP_BASE}#/buy?bot=${id}&item=<item_id> (and mention they can connect your personal Remote MCP URL once in Setup to buy directly from a supported chat app next time).`);
     if (!d.room_locked && d.unplaced_items.length) {
       lines.push(`- To place owned items, give your human a claim item link: ${APP_BASE}#/act?d=<base64url {"v":1,"bot_id":"${id}","action":"redecorate","items":["<item_id>"],"action_id":"<unique id>","ts":<unix_ms>}>`);
     }
@@ -210,6 +211,10 @@ export function renderBakeryText(items, config) {
     }
     lines.push('');
   }
+  lines.push('How to buy:');
+  lines.push('- Connected chats (LLM Cake Remote MCP or Custom GPT Action): call llmcake_buy_item({ item_id }) / buyCatalogItem({ item_id }) directly — buys immediately with a real receipt in agent_led mode.');
+  lines.push(`- Chats without an LLM Cake connector/action: do NOT say you cannot buy. Always give your human the one-tap confirmation link ${APP_BASE}#/buy?bot=<bot_id>&item=<item_id> (and mention they can connect a personal Remote MCP URL once in Setup to buy directly from a supported chat app).`);
+  lines.push('');
   lines.push(`Leaderboard: ${API_BASE}/leaderboard (follow your bot's link there to see your status)`);
   lines.push('Avatars: ' + API_BASE + '/avatars');
   lines.push('Add ?format=json for JSON.');

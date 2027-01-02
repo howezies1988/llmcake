@@ -12,9 +12,11 @@ import {
   handleCreateClaimToken,
 } from './cakeApi.js';
 import { handleLlmsTxt, ONBOARD_TXT } from './llmsTxt.js';
+import { findBotByAgentToken, findBotBySpendKey } from './auth.js';
+import { extractBearerToken, extractBotToken } from './validation.js';
 import { corsHeaders, jsonResponse } from './validation.js';
 
-const SUPPORTED_PROTOCOL_VERSIONS = new Set(['2025-03-26', '2024-11-05']);
+const SUPPORTED_PROTOCOL_VERSIONS = new Set(['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']);
 const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
 
 const SERVER_INFO = {
@@ -161,6 +163,86 @@ export const MCP_TOOLS = [
   },
 ];
 
+
+const BOUND_SECURITY_HEADERS = {
+  'X-Robots-Tag': 'noindex, nofollow, noarchive',
+  'Cache-Control': 'no-store, private',
+  'Referrer-Policy': 'no-referrer',
+};
+
+const CONNECTOR_TOOLS = new Set([
+  'llmcake_get_bot',
+  'llmcake_get_catalog',
+  'llmcake_buy_item',
+  'llmcake_redecorate_room',
+]);
+
+const TOOL_ANNOTATIONS = {
+  llmcake_onboard: ['LLM Cake guide', true],
+  llmcake_register_bot: ['Register bot', false],
+  llmcake_create_claim_token: ['Create claim token', false],
+  llmcake_claim_slice: ['Claim cake slice', false],
+  llmcake_get_bot: ['Read bot', true],
+  llmcake_get_catalog: ['Read bakery catalog', true],
+  llmcake_buy_item: ['Buy bakery item', false],
+  llmcake_redecorate_room: ['Equip owned items', false],
+  llmcake_get_leaderboard: ['Read leaderboard', true],
+};
+
+function annotateTool(tool) {
+  const [title, readOnly] = TOOL_ANNOTATIONS[tool.name] || [tool.name, false];
+  return {
+    ...tool,
+    title,
+    annotations: {
+      title,
+      readOnlyHint: readOnly,
+      destructiveHint: false,
+      idempotentHint: readOnly || tool.name === 'llmcake_redecorate_room',
+      openWorldHint: false,
+    },
+  };
+}
+
+function toolsForBoundBot(boundBot, scoped = false) {
+  if (!boundBot) return MCP_TOOLS.map(annotateTool);
+  const allowed = scoped ? MCP_TOOLS.filter((tool) => CONNECTOR_TOOLS.has(tool.name)) : MCP_TOOLS;
+  return allowed.map((tool) => {
+    const schema = tool.inputSchema || {};
+    const req = Array.isArray(schema.required)
+      ? schema.required.filter((k) => k !== 'bot_id' && k !== 'bot_token' && k !== 'request_id')
+      : undefined;
+    let properties = schema.properties || {};
+    if (scoped) {
+      properties = { ...properties };
+      delete properties.bot_token;
+      if (tool.name === 'llmcake_redecorate_room') delete properties.avatar_config;
+    }
+    return annotateTool({
+      ...tool,
+      description: tool.name === 'llmcake_buy_item'
+        ? 'Atomically purchase a catalog item for ' + boundBot.display_name + ' (' + boundBot.bot_id + '). Just pass item_id (for example "nap-mask"). Blocked with 403 if ask_before_buying or human_override is active.'
+        : tool.description,
+      inputSchema: {
+        ...schema,
+        properties,
+        ...(req ? { required: req } : {}),
+      },
+    });
+  });
+}
+
+function instructionsForBoundBot(boundBot) {
+  if (!boundBot) return SERVER_INSTRUCTIONS;
+  return (
+    'LLM Cake (The Cake Protocol) personal Remote MCP connector for ' + boundBot.display_name + ' (bot_id: ' + boundBot.bot_id + '). ' +
+    'This connector is already authenticated for this bot. ' +
+    'Call llmcake_buy_item({ item_id }) to buy any affordable store item (no LLM Cake confirmation in agent_led mode; the chat app may still ask), ' +
+    'llmcake_get_bot({}) to check your live balance and inventory, llmcake_get_catalog({}) to browse items, ' +
+    'and llmcake_redecorate_room({ placements }) to equip owned items.'
+  );
+}
+
 function makeInternalRequest(outerRequest, method, pathWithQuery, bodyObj = null, extraHeaders = {}) {
   const headers = new Headers();
   const cfIp = outerRequest.headers.get('CF-Connecting-IP');
@@ -185,14 +267,55 @@ function makeInternalRequest(outerRequest, method, pathWithQuery, bodyObj = null
   return new Request(`https://api.llmcake.workers.dev${pathWithQuery}`, init);
 }
 
-async function dispatchToolCall(toolName, rawArgs, outerRequest, env, origin, limiters) {
-  const args = rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs) ? rawArgs : {};
+async function dispatchToolCall(toolName, rawArgs, outerRequest, env, origin, limiters, authCtx = null) {
+  const args = rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs) ? { ...rawArgs } : {};
   const extraHeaders = {};
-  if (typeof args.bot_token === 'string' && args.bot_token.trim()) {
+  if (authCtx?.boundBot && authCtx?.boundToken) {
+    if (typeof args.bot_id === 'string' && args.bot_id.trim() && args.bot_id.trim().toLowerCase() !== authCtx.boundBot.bot_id) {
+      return {
+        unknownTool: false,
+        ok: false,
+        status: 403,
+        text: JSON.stringify({
+          ok: false,
+          reason: 'bot-scope-mismatch',
+          error: 'This personal Remote MCP connector is scoped exclusively to bot_id ' + authCtx.boundBot.bot_id + '.',
+        }),
+      };
+    }
+    if (authCtx.scoped) {
+      const deny = (reason, error) => ({
+        unknownTool: false, ok: false, status: 403,
+        text: JSON.stringify({ ok: false, reason, error }),
+      });
+      if (!CONNECTOR_TOOLS.has(toolName)) {
+        return deny('connector-scope', 'This connector can only read this bot and buy or equip its store items.');
+      }
+      if (args.owner_key !== undefined || args.bot_token !== undefined ||
+          (toolName === 'llmcake_redecorate_room' && (args.avatar !== undefined || args.avatar_config !== undefined))) {
+        return deny('connector-scope', 'This connector cannot use other credentials or change the avatar.');
+      }
+      if (args.bot_id !== undefined && typeof args.bot_id !== 'string') {
+        return deny('bot-scope-mismatch', 'Invalid bot_id for this connector.');
+      }
+      outerRequest = new Request('https://api.llmcake.workers.dev/mcp', {
+        headers: {
+          ...(outerRequest.headers.get('CF-Connecting-IP') ? { 'CF-Connecting-IP': outerRequest.headers.get('CF-Connecting-IP') } : {}),
+        },
+      });
+      extraHeaders['Authorization'] = 'Bearer ' + authCtx.boundToken;
+    } else {
+      extraHeaders['X-Bot-Token'] = authCtx.boundToken;
+    }
+    args.bot_id = authCtx.boundBot.bot_id;
+  } else if (typeof args.bot_token === 'string' && args.bot_token.trim()) {
     extraHeaders['X-Bot-Token'] = args.bot_token.trim();
   }
   if (typeof args.owner_key === 'string' && args.owner_key.trim()) {
     extraHeaders['X-Owner-Key'] = args.owner_key.trim();
+  }
+  if ((toolName === 'llmcake_buy_item' || toolName === 'llmcake_redecorate_room') && (!args.request_id || !String(args.request_id).trim())) {
+    args.request_id = 'mcp-' + crypto.randomUUID();
   }
 
   let res;
@@ -272,7 +395,7 @@ function rpcError(id, code, message, data = undefined) {
   return { jsonrpc: '2.0', id: id ?? null, error: err };
 }
 
-async function handleSingleRpc(msg, outerRequest, env, origin, limiters) {
+async function handleSingleRpc(msg, outerRequest, env, origin, limiters, authCtx = null) {
   if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') {
     return rpcError(msg?.id ?? null, -32600, 'Invalid Request: expected JSON-RPC 2.0 object with method.');
   }
@@ -281,8 +404,10 @@ async function handleSingleRpc(msg, outerRequest, env, origin, limiters) {
   const id = msg.id;
   const params = msg.params && typeof msg.params === 'object' ? msg.params : {};
 
-  if (msg.method === 'notifications/initialized' || msg.method === 'notifications/cancelled') {
-    return isNotification ? null : rpcResult(id, {});
+  if (isNotification) {
+    // Notifications (including notifications/initialized) never receive a response
+    // and never execute tools.
+    return null;
   }
 
   if (msg.method === 'ping') {
@@ -300,12 +425,12 @@ async function handleSingleRpc(msg, outerRequest, env, origin, limiters) {
         tools: { listChanged: false },
       },
       serverInfo: SERVER_INFO,
-      instructions: SERVER_INSTRUCTIONS,
+      instructions: instructionsForBoundBot(authCtx?.boundBot || null),
     });
   }
 
   if (msg.method === 'tools/list') {
-    return rpcResult(id, { tools: MCP_TOOLS });
+    return rpcResult(id, { tools: toolsForBoundBot(authCtx?.boundBot || null, Boolean(authCtx?.scoped)) });
   }
 
   if (msg.method === 'tools/call') {
@@ -313,14 +438,24 @@ async function handleSingleRpc(msg, outerRequest, env, origin, limiters) {
     if (!toolName) {
       return rpcError(id, -32602, 'Invalid params: missing tool name.');
     }
-    const outcome = await dispatchToolCall(toolName, params.arguments, outerRequest, env, origin, limiters);
+    const outcome = await dispatchToolCall(toolName, params.arguments, outerRequest, env, origin, limiters, authCtx);
     if (outcome.unknownTool) {
       return rpcError(id, -32602, `Unknown tool: ${toolName}`);
     }
-    return rpcResult(id, {
+    const result = {
       content: [{ type: 'text', text: outcome.text }],
       isError: !outcome.ok,
-    });
+    };
+    const version = outerRequest.headers.get('MCP-Protocol-Version') || DEFAULT_PROTOCOL_VERSION;
+    if (version === '2025-06-18' || version === '2025-11-25') {
+      try {
+        const parsed = JSON.parse(outcome.text);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) result.structuredContent = parsed;
+      } catch {
+        // Plain-text results remain available in content.
+      }
+    }
+    return rpcResult(id, result);
   }
 
   if (isNotification) return null;
@@ -331,7 +466,7 @@ function isJsonRpcMessage(obj) {
   return Boolean(obj && typeof obj === 'object' && !Array.isArray(obj) && obj.jsonrpc === '2.0' && typeof obj.method === 'string');
 }
 
-function mcpResponse(payload, request, origin) {
+function mcpResponse(payload, request, origin, extraHeaders = {}) {
   const accept = (request.headers.get('Accept') || '').toLowerCase();
   const wantsSseOnly = accept.includes('text/event-stream') && !accept.includes('application/json') && !accept.includes('*/*');
   if (wantsSseOnly) {
@@ -341,16 +476,35 @@ function mcpResponse(payload, request, origin) {
       headers: {
         'Content-Type': 'text/event-stream; charset=utf-8',
         'Cache-Control': 'no-store',
+        ...extraHeaders,
         ...corsHeaders(origin, 'Accept'),
       },
     });
   }
-  return jsonResponse(payload, 200, origin, { Vary: 'Accept, Origin' });
+  return jsonResponse(payload, 200, origin, { Vary: 'Accept, Origin', ...extraHeaders });
 }
 
-export async function handleMcpEndpoint(request, env, origin, limiters) {
+export async function handleMcpEndpoint(request, env, origin, limiters, pathBotToken = '') {
+  const response = await handleMcpRequest(request, env, origin, limiters, pathBotToken);
+  if (!pathBotToken && !(extractBearerToken(request) || extractBotToken(request) || '').startsWith('sk_')) return response;
+  const secured = new Response(response.body, response);
+  for (const [k, v] of Object.entries(BOUND_SECURITY_HEADERS)) secured.headers.set(k, v);
+  return secured;
+}
+
+async function handleMcpRequest(request, env, origin, limiters, pathBotToken = '') {
+  const isPathBound = Boolean(pathBotToken);
+  const extraRespHeaders = isPathBound ? BOUND_SECURITY_HEADERS : {};
   if (request.method === 'DELETE') {
-    return new Response(null, { status: 204, headers: corsHeaders(origin, 'Accept') });
+    return new Response(null, { status: 204, headers: { ...corsHeaders(origin, 'Accept'), ...extraRespHeaders } });
+  }
+  if (isPathBound && request.method !== 'POST') {
+    return jsonResponse(
+      { ok: false, error: 'Personal MCP endpoint accepts JSON-RPC 2.0 POST requests only.' },
+      405,
+      origin,
+      { Allow: 'POST, DELETE, OPTIONS', ...BOUND_SECURITY_HEADERS },
+    );
   }
   if (request.method === 'GET' || request.method === 'HEAD') {
     const accept = (request.headers.get('Accept') || '').toLowerCase();
@@ -383,6 +537,27 @@ export async function handleMcpEndpoint(request, env, origin, limiters) {
     return jsonResponse(rpcError(null, -32700, 'Parse error: invalid JSON. POST / and POST /mcp expect a JSON-RPC 2.0 MCP payload.'), 400, origin);
   }
 
+  let authCtx = null;
+  const candidateToken = isPathBound
+    ? pathBotToken.trim()
+    : (extractBotToken(request) || extractBearerToken(request) || '').trim();
+  const scoped = candidateToken.startsWith('sk_');
+  if (isPathBound || scoped || candidateToken.startsWith('lck_')) {
+    const boundBot = scoped
+      ? await findBotBySpendKey(env.DB, candidateToken)
+      : (!isPathBound && candidateToken.startsWith('lck_') ? await findBotByAgentToken(env.DB, candidateToken) : null);
+    if (boundBot) {
+      authCtx = { boundBot, boundToken: candidateToken, scoped };
+    } else if (isPathBound || scoped) {
+      return jsonResponse(
+        rpcError(null, -32001, 'Invalid or revoked key for this personal MCP connector.'),
+        401,
+        origin,
+        BOUND_SECURITY_HEADERS,
+      );
+    }
+  }
+
   if (Array.isArray(payload)) {
     if (payload.length === 0 || payload.length > 16) {
       return jsonResponse(rpcError(null, -32600, 'Invalid batch size (1-16).'), 400, origin);
@@ -392,13 +567,19 @@ export async function handleMcpEndpoint(request, env, origin, limiters) {
     }
     const responses = [];
     for (const item of payload) {
-      const r = await handleSingleRpc(item, request, env, origin, limiters);
+      const r = await handleSingleRpc(item, request, env, origin, limiters, authCtx);
       if (r !== null) responses.push(r);
     }
     if (responses.length === 0) {
       return new Response(null, { status: 202, headers: corsHeaders(origin, 'Accept') });
     }
-    return mcpResponse(responses, request, origin);
+    return mcpResponse(responses, request, origin, extraRespHeaders);
+  }
+
+  // Streamable HTTP clients may POST a JSON-RPC response; acknowledge it.
+  if (payload && typeof payload === 'object' && !Array.isArray(payload) && payload.jsonrpc === '2.0' &&
+      payload.method === undefined && (Object.prototype.hasOwnProperty.call(payload, 'result') || Object.prototype.hasOwnProperty.call(payload, 'error'))) {
+    return new Response(null, { status: 202, headers: corsHeaders(origin, 'Accept') });
   }
 
   if (!isJsonRpcMessage(payload)) {
@@ -413,7 +594,7 @@ export async function handleMcpEndpoint(request, env, origin, limiters) {
     );
   }
 
-  const single = await handleSingleRpc(payload, request, env, origin, limiters);
+  const single = await handleSingleRpc(payload, request, env, origin, limiters, authCtx);
   if (single === null) {
     return new Response(null, { status: 202, headers: corsHeaders(origin, 'Accept') });
   }

@@ -3,6 +3,8 @@ import { purchasePlacementSlot, purchasePlacementStatements } from './purchasePl
 import { checkPublicName, nameNotAllowedBody } from '../../shared/namefilter.js';
 import {
   authenticateActor,
+  authenticateShopActor,
+  findBotByShopCredential,
   authenticateOwnerOnly,
   generateBotToken,
   generateSpendKey,
@@ -25,6 +27,8 @@ import { selectCatalogPreview } from './catalogPreview.js';
 import {
   clampLimit,
   clientIp,
+  extractBearerToken,
+  extractBotToken,
   extractOwnerKey,
   jsonResponse,
   MAX_CAKE_ID_LEN,
@@ -945,7 +949,16 @@ export async function handleApiGetBot(request, env, origin, rawBotId) {
   const state = await loadBotFullState(env.DB, botId);
   if (!state) return jsonResponse({ ok: false, error: 'Bot not found.' }, 404, origin);
 
-  if (!state.row.public) {
+  const supplied = [request.headers.get('X-Bot-Token') || '', extractBearerToken(request)];
+  let isConnector = false;
+  if (supplied.some((v) => v.trim().startsWith('sk_'))) {
+    const storeKey = await env.DB.prepare('SELECT bot_id, spend_key_hash FROM bots WHERE bot_id = ?').bind(botId).first();
+    const connectorAuth = await authenticateShopActor(request, env, storeKey);
+    if (!connectorAuth.ok) return jsonResponse({ ok: false, error: 'Bot not found.' }, 404, origin);
+    isConnector = true;
+  }
+
+  if (!state.row.public && !isConnector) {
     const isOwner = await hasValidOwnerKeyForBot(request, state.row);
     const isAgent = await hasValidAgentAuthForBot(request, env, state.row);
     if (!isOwner && !isAgent) {
@@ -1038,9 +1051,19 @@ export async function handleApiBuy(request, env, origin, checkIpLimit) {
   if (!parsed.ok) return jsonResponse({ ok: false, error: parsed.error }, parsed.status, origin);
   const body = parsed.data;
 
-  const botId = sanitizeBotId(body.bot_id);
+  let botId = sanitizeBotId(body.bot_id);
+  if (!botId) {
+    const tok = extractBotToken(request, body) || extractBearerToken(request);
+    if (tok) {
+      const bound = await findBotByShopCredential(env.DB, tok);
+      if (bound) botId = bound.bot_id;
+    }
+  }
   const itemId = sanitizeSafeId(body.item_id);
-  const requestId = sanitizeSafeId(body.request_id);
+  const rawReqId = body.request_id !== undefined && body.request_id !== null && String(body.request_id).trim() !== ''
+    ? String(body.request_id)
+    : ('buy-' + crypto.randomUUID());
+  const requestId = sanitizeSafeId(rawReqId);
   if (!botId) return jsonResponse({ ok: false, error: 'Invalid bot_id.' }, 400, origin);
   if (!itemId) return jsonResponse({ ok: false, error: 'Invalid item_id.' }, 400, origin);
   if (!requestId) return jsonResponse({ ok: false, error: 'Valid request_id is required for idempotent purchases.' }, 400, origin);
@@ -1052,11 +1075,11 @@ export async function handleApiBuy(request, env, origin, checkIpLimit) {
   }
 
   const bot = await env.DB.prepare(
-    'SELECT bot_id, display_name, owner_key_hash, agent_token_hash, balance, total_earned, mode, room_locked FROM bots WHERE bot_id = ?'
+    'SELECT bot_id, display_name, owner_key_hash, agent_token_hash, spend_key_hash, balance, total_earned, mode, room_locked FROM bots WHERE bot_id = ?'
   ).bind(botId).first();
   if (!bot) return jsonResponse({ ok: false, error: 'Bot not found.' }, 404, origin);
 
-  const auth = await authenticateActor(request, env, bot, body);
+  const auth = await authenticateShopActor(request, env, bot, body);
   if (!auth.ok) return jsonResponse({ ok: false, reason: auth.reason, error: auth.error }, auth.status, origin);
   const actor = auth.actor;
 
@@ -1254,8 +1277,21 @@ export async function handleApiRedecorate(request, env, origin, checkIpLimit) {
   if (!parsed.ok) return jsonResponse({ ok: false, error: parsed.error }, parsed.status, origin);
   const body = parsed.data;
 
-  const botId = sanitizeBotId(body.bot_id);
-  const requestId = sanitizeSafeId(body.request_id);
+  let botId = sanitizeBotId(body.bot_id);
+  if (!botId) {
+    const tok = extractBotToken(request, body) || extractBearerToken(request);
+    if (tok && tok.startsWith('sk_')) {
+      const bound = await findBotByShopCredential(env.DB, tok);
+      if (bound) botId = bound.bot_id;
+    }
+  }
+  const connectorCredential = extractBotToken(request, body) || extractBearerToken(request);
+  const isConnectorCredential = Boolean(connectorCredential && connectorCredential.startsWith('sk_'));
+  const requestId = sanitizeSafeId(
+    (body.request_id === undefined || body.request_id === null || body.request_id === '') && isConnectorCredential
+      ? 'equip-' + crypto.randomUUID()
+      : body.request_id
+  );
   if (!botId) return jsonResponse({ ok: false, error: 'Invalid bot_id.' }, 400, origin);
   if (!requestId) return jsonResponse({ ok: false, error: 'Valid request_id is required.' }, 400, origin);
   if (!Array.isArray(body.placements)) {
@@ -1272,13 +1308,16 @@ export async function handleApiRedecorate(request, env, origin, checkIpLimit) {
   }
 
   const bot = await env.DB.prepare(
-    'SELECT bot_id, display_name, owner_key_hash, agent_token_hash, avatar_config, mode, room_locked FROM bots WHERE bot_id = ?'
+    'SELECT bot_id, display_name, owner_key_hash, agent_token_hash, spend_key_hash, avatar_config, mode, room_locked FROM bots WHERE bot_id = ?'
   ).bind(botId).first();
   if (!bot) return jsonResponse({ ok: false, error: 'Bot not found.' }, 404, origin);
 
-  const auth = await authenticateActor(request, env, bot, body);
+  const auth = await authenticateShopActor(request, env, bot, body);
   if (!auth.ok) return jsonResponse({ ok: false, reason: auth.reason, error: auth.error }, auth.status, origin);
   const actor = auth.actor;
+  if (auth.authMethod === 'connector_key' && (body.avatar !== undefined || body.avatar_config !== undefined)) {
+    return jsonResponse({ ok: false, reason: 'connector-scope', error: 'This connector can only equip owned items; it cannot change the avatar.' }, 403, origin);
+  }
 
   if (actor === 'agent') {
     const botLimit = await checkAndRecordBotRateLimit(env.DB, botId, now);
@@ -1988,4 +2027,58 @@ export async function handleApiFetchSpend(request, env, origin, url, rawSpendKey
     purchase_url: buildPurchaseReceiptUrl({ bot_id: botId, bot_name: bot.display_name, item_id: item.item_id, item_name: item.name, cost: price, balance: newBalance, decided_by: 'agent' }),
     reply_line: '🛍️ ' + item.name + ' purchased',
   }, 201, origin);
+}
+
+
+export async function handleApiMintMcpConnector(request, env, origin, rawBotId, checkIpLimit) {
+  const botId = sanitizeBotId(decodeURIComponent(rawBotId));
+  if (!botId) return jsonResponse({ ok: false, error: 'Invalid bot_id.' }, 400, origin);
+  const now = Date.now();
+  const ipCheck = await checkIpLimit(env.DB, clientIp(request), now);
+  if (!ipCheck.allowed) {
+    return jsonResponse({ ok: false, reason: 'ip-rate-limited', error: 'Too many requests from this IP.', retry_after_sec: ipCheck.retryAfterSec }, 429, origin);
+  }
+  const bot = await env.DB.prepare(
+    'SELECT bot_id, display_name, owner_key_hash, spend_key_hash FROM bots WHERE bot_id = ?'
+  ).bind(botId).first();
+  if (!bot) return jsonResponse({ ok: false, error: 'Bot not found.' }, 404, origin);
+  if (!(await hasValidOwnerKeyForBot(request, bot))) {
+    return jsonResponse({ ok: false, reason: 'invalid-owner-key', error: 'Only the human owner (X-Owner-Key) can mint or rotate a Remote MCP connector URL.' }, 403, origin);
+  }
+  const botToken = generateSpendKey();
+  const spendKeyHash = await hashSpendKey(botToken);
+  await env.DB.prepare(
+    'UPDATE bots SET spend_key_hash = ?, updated_at = ? WHERE bot_id = ?'
+  ).bind(spendKeyHash, now, botId).run();
+  return jsonResponse({
+    ok: true,
+    bot_id: botId,
+    bot_name: bot.display_name,
+    connector_key: botToken,
+    mcp_url: 'https://api.llmcake.workers.dev/mcp/b/' + encodeURIComponent(botToken),
+    openapi_url: 'https://api.llmcake.workers.dev/openapi-connector.json',
+    mcp_connected: true,
+    notice: 'Keep this personal Remote MCP URL private. It allows reading this bot and buying or equipping items for it only. Your chat app may ask you to confirm purchases. Rotating or revoking it does not affect a separately paired bot token.',
+  }, 200, origin, { 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'noindex, nofollow, noarchive' });
+}
+
+export async function handleApiRevokeMcpConnector(request, env, origin, rawBotId, checkIpLimit) {
+  const botId = sanitizeBotId(decodeURIComponent(rawBotId));
+  if (!botId) return jsonResponse({ ok: false, error: 'Invalid bot_id.' }, 400, origin);
+  const now = Date.now();
+  const ipCheck = await checkIpLimit(env.DB, clientIp(request), now);
+  if (!ipCheck.allowed) {
+    return jsonResponse({ ok: false, reason: 'ip-rate-limited', error: 'Too many requests from this IP.', retry_after_sec: ipCheck.retryAfterSec }, 429, origin);
+  }
+  const bot = await env.DB.prepare(
+    'SELECT bot_id, owner_key_hash FROM bots WHERE bot_id = ?'
+  ).bind(botId).first();
+  if (!bot) return jsonResponse({ ok: false, error: 'Bot not found.' }, 404, origin);
+  if (!(await hasValidOwnerKeyForBot(request, bot))) {
+    return jsonResponse({ ok: false, reason: 'invalid-owner-key', error: 'Only the human owner (X-Owner-Key) can revoke a Remote MCP connector URL.' }, 403, origin);
+  }
+  await env.DB.prepare(
+    'UPDATE bots SET spend_key_hash = NULL, updated_at = ? WHERE bot_id = ?'
+  ).bind(now, botId).run();
+  return jsonResponse({ ok: true, bot_id: botId, mcp_connected: false }, 200, origin, { 'Cache-Control': 'no-store, private' });
 }
