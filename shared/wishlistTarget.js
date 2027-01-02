@@ -1,5 +1,7 @@
-// Pick a wishlist card from real bakery-store items only.
+// Pick a wishlist card from the same bakery-store list the shop renders.
 // A stale or missing pin falls back to the first unowned store item.
+
+import { bakeryStoreId, bakeryStoreItems } from './bakeryStore.js'
 
 export function canonicalStoreId(id, aliases = {}) {
   const raw = String(id || '').trim()
@@ -9,19 +11,11 @@ export function canonicalStoreId(id, aliases = {}) {
 
 export function pickWishlistTarget(items, wishlistId, options = {}) {
   const aliases = options.aliases || {}
-  const storeIds = Array.isArray(options.storeIds) && options.storeIds.length
-    ? new Set(options.storeIds.map((id) => canonicalStoreId(id, aliases)).filter(Boolean))
-    : null
-  const catalog = Array.isArray(items) ? items : []
-  const real = catalog.filter((item) => {
-    if (!item || !item.id) return false
-    if (!storeIds) return true
-    return storeIds.has(canonicalStoreId(item.id, aliases))
-  })
-  const unowned = real.filter((item) => !item.owned)
-  const pin = canonicalStoreId(wishlistId, aliases)
+  const store = bakeryStoreItems(items, aliases)
+  const unowned = store.filter((item) => !item.owned)
+  const pin = bakeryStoreId({ id: wishlistId }, aliases)
   if (pin) {
-    const pinned = unowned.find((item) => canonicalStoreId(item.id, aliases) === pin)
+    const pinned = unowned.find((item) => bakeryStoreId(item, aliases) === pin)
     if (pinned) return { item: pinned, pinned: true }
   }
   return { item: unowned[0] || null, pinned: false }

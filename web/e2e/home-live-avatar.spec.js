@@ -142,6 +142,21 @@ async function mock(page) {
         body: JSON.stringify({ ok: true, entries: Object.values(bots) }),
       })
     }
+    if (url.pathname === '/api/catalog') {
+      return route.fulfill({
+        status: 200, headers, contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          items: [
+            { item_id: 'nap-mask', name: 'Nap Mask', price: 2, category: 'outfits_hats', slot: 'eyewear', min_rank: 1, active: true },
+            { item_id: 'snowflake-beanie', name: 'Snowflake Beanie', price: 3, category: 'outfits_hats', slot: 'head', min_rank: 1, active: true },
+            { item_id: 'cowboy-hat', name: 'Cowboy Hat', price: 3, category: 'outfits_hats', slot: 'head', min_rank: 1, active: true },
+            { item_id: 'round-glasses', name: 'Round Glasses', price: 2, category: 'outfits_hats', slot: 'eyewear', min_rank: 1, active: true },
+            { item_id: 'kitchen', name: 'Kitchen', price: 7, category: 'rooms', slot: 'room', min_rank: 1, active: true },
+          ],
+        }),
+      })
+    }
     return route.fulfill({ status: 200, headers, contentType: 'application/json', body: JSON.stringify({ ok: true, entries: [], items: [] }) })
   })
   return { requests, writes, bots }
@@ -209,8 +224,8 @@ async function expectDemoEconomy(live) {
   await expect(bowl.locator('.grid > span.bg-cream')).toHaveText(['6', '7'])
   const wish = live.getByTestId('live-avatar-wishlist')
   await expect(wish).toContainText('Suggested Next Unlock')
-  await expect(wish).toContainText('Snowflake Beanie')
-  await expect(wish).toContainText('3/3 slices — Ready!')
+  await expect(wish).toContainText('Nap Mask')
+  await expect(wish).toContainText('2/2 slices — Ready!')
   await expect(wish.locator('.bg-candle')).toHaveAttribute('style', /width: 100%/)
 }
 
@@ -567,10 +582,10 @@ test('avatar card counts follow the wallet and wishlist stays on real store item
         body: JSON.stringify({
           ok: true,
           items: [
-            { item_id: 'baseball-cap', name: 'Baseball Cap', price: 2, category: 'outfits_hats', min_rank: 1, active: true },
             { item_id: 'nap-mask', name: 'Nap Mask', price: 2, category: 'outfits_hats', min_rank: 1, active: true },
             { item_id: 'snowflake-beanie', name: 'Snowflake Beanie', price: 3, category: 'outfits_hats', min_rank: 1, active: true },
             { item_id: 'kitchen', name: 'Kitchen', price: 7, category: 'rooms', min_rank: 1, active: true },
+            { item_id: 'ghost-hat', name: 'Ghost Hat', price: 2, category: 'outfits_hats', min_rank: 1, active: false },
           ],
         }),
       })
@@ -612,7 +627,8 @@ test('avatar card counts follow the wallet and wishlist stays on real store item
   await expect(live.locator('[data-testid="cake-pile-item"][data-kind="slice"]')).toHaveCount(1)
   const wish = live.getByTestId('live-avatar-wishlist')
   await expect(wish).toContainText('Suggested Next Unlock')
-  await expect(wish).toContainText('Baseball Cap')
+  await expect(wish).toContainText('Nap Mask')
+  await expect(wish).not.toContainText('Baseball Cap')
   await expect(wish).not.toContainText('Ghost Hat')
   await expect(wish).toContainText('2/2 slices — Ready!')
   await expect(wish.locator('.bg-candle')).toHaveAttribute('style', /width: 100%/)

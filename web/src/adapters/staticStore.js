@@ -8,8 +8,9 @@ import { previewFurniture } from '../domain/rooms.js'
 import { decodeCakeLinkPayload, hashLinkPayload } from './cakeLinks.js'
 import { evaluatePraise, getWasmCatalog } from './wasm.js'
 import { publishPublicLedger } from './sliceEvents.js'
-import { canonicalGearId } from '../domain/gearAliases.js'
+import { canonicalGearId, GEAR_ALIASES } from '../domain/gearAliases.js'
 import { displayItemStatus } from '../../../shared/displayItems.js'
+import { bakeryStoreItems } from '../../../shared/bakeryStore.js'
 import {
   DECIDED_BY_AGENT,
   DECIDED_BY_HUMAN,
@@ -532,7 +533,7 @@ function findArt(index, id) {
 
 export function normalizeWardrobeCatalog(cat, art = null) {
   if (!cat) return { items: [], metadata: {} }
-  const items = Array.isArray(cat.items) ? cat.items : (Array.isArray(cat) ? cat : [])
+  const items = bakeryStoreItems(Array.isArray(cat.items) ? cat.items : (Array.isArray(cat) ? cat : []), GEAR_ALIASES)
   const index = staticArtIndex(art)
   return {
     items: items.map((it) => {

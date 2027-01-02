@@ -3,7 +3,8 @@ import {
   type GearCombo, type GearItem, type GearManifestItem,
 } from "@/adapters/api";
 import { bakeryPath, isStaticLive as isStaticSite } from "@/lib/utils";
-import { canonicalGearId } from "@/domain/gearAliases";
+import { canonicalGearId, GEAR_ALIASES } from "@/domain/gearAliases";
+import { bakeryStoreItems } from "../../../shared/bakeryStore.js";
 import { canonicalAvatarId } from "@/domain/avatarAliases";
 import { readHomeBotCandidates } from "../../../shared/homeBot.js";
 
@@ -28,6 +29,7 @@ export type LiveData = {
   placed: Row[];
   wishlistId: string;
   storeIds: string[];
+  storeItems: GearItem[];
   locked: boolean;
 };
 
@@ -237,6 +239,7 @@ export async function loadShowcase(): Promise<LiveData> {
     owned: true,
     equipped: true,
   };
+  const storeItems = storeItemsFromCatalog(await loadStoreCatalog().catch(() => []), new Set(), null);
   return {
     botId: "",
     name: "Bakery Rabbit",
@@ -254,7 +257,8 @@ export async function loadShowcase(): Promise<LiveData> {
     combos: [],
     placed: [],
     wishlistId: "",
-    storeIds: await loadStoreIds(items.map((it) => it.id)),
+    storeItems,
+    storeIds: storeItems.map((it) => it.id),
     locked: false,
   };
 }
@@ -277,20 +281,32 @@ function wishlistFrom(config: Row, bot?: Row): string {
   return typeof raw === "string" ? canonicalGearId(raw) : "";
 }
 
-async function loadStoreIds(fallback: string[]): Promise<string[]> {
-  const localIds = [...new Set(fallback.map((id) => canonicalGearId(id)).filter(Boolean))];
-  try {
-    if (isStaticSite) {
-      const data = await cloud("/api/catalog");
-      const ids = (Array.isArray(data.items) ? data.items : [])
-        .map((it: Row) => canonicalGearId(String(it.item_id || it.id || "")))
-        .filter(Boolean);
-      if (ids.length) return [...new Set(ids)];
-    }
-  } catch {
-    // The wardrobe catalog still names the shop when the store list is unavailable.
+function storeItemsFromCatalog(rows: Row[], ownedIds: Set<string>, art: Map<string, GearManifestItem> | null): GearItem[] {
+  return bakeryStoreItems(rows, GEAR_ALIASES).map((row) => {
+    const visual = art?.get(row.id);
+    return {
+      rarity: "common",
+      blurb: "",
+      ...row,
+      id: row.id,
+      name: String(row.name || visual?.label || row.id),
+      category: String(row.category || ""),
+      price: Number(row.price ?? 0),
+      min_rank: Number(row.min_rank || 1),
+      url: asset(String(row.url || visual?.url || "")),
+      owned: ownedIds.has(row.id),
+      equipped: false,
+    } as GearItem;
+  });
+}
+
+async function loadStoreCatalog(): Promise<Row[]> {
+  if (isStaticSite) {
+    const data = await cloud("/api/catalog");
+    return Array.isArray(data.items) ? data.items : [];
   }
-  return localIds;
+  const gear = await local("/v1/gear");
+  return Array.isArray(gear.items) ? gear.items : [];
 }
 
 const ART_SLOTS: Record<string, string> = {
@@ -377,6 +393,7 @@ export async function loadBot(id: string): Promise<LiveData> {
       }
       return m;
     });
+    const storeItems = storeItemsFromCatalog(await loadStoreCatalog().catch(() => []), new Set(ownedMap.keys()), art);
 
     return {
       botId: id,
@@ -394,7 +411,8 @@ export async function loadBot(id: string): Promise<LiveData> {
       combos: cat.combos || [],
       placed,
       wishlistId: wishlistFrom(config, bot),
-      storeIds: await loadStoreIds([...shop.keys()]),
+      storeItems,
+      storeIds: storeItems.map((it) => it.id),
       locked: Boolean(bot.room_locked),
     };
   }
@@ -435,7 +453,8 @@ export async function loadBot(id: string): Promise<LiveData> {
     combos: gearResponse.combos || [],
     placed: [],
     wishlistId: canonicalGearId(gearResponse.wishlist_id || ""),
-    storeIds: items.map((it) => canonicalGearId(it.id)).filter(Boolean),
+    storeItems: bakeryStoreItems(items, GEAR_ALIASES) as GearItem[],
+    storeIds: bakeryStoreItems(items, GEAR_ALIASES).map((it) => it.id),
     locked: Boolean(gearResponse.look_locked),
   };
 }

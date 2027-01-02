@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { ownedPileCounts } from '../../../shared/cakePiles.js'
+import { bakeryStoreItems } from '../../../shared/bakeryStore.js'
 import { pickWishlistTarget } from '../../../shared/wishlistTarget.js'
 
 const aliases = { 'ball-cap': 'baseball-cap', 'chef-hat': 'snowflake-beanie' }
@@ -13,58 +14,55 @@ test('available cake counts follow the spendable wallet, not lifetime slices', (
   assert.equal(ownedPileCounts(25, 7).slices, 4)
 })
 
-test('pinned wishlist keeps a real unowned store item', () => {
-  const items = [
-    { id: 'baseball-cap', name: 'Baseball Cap', owned: false, price: 2 },
-    { id: 'nap-mask', name: 'Nap Mask', owned: false, price: 2 },
-  ]
-  const pick = pickWishlistTarget(items, 'nap-mask', {
-    storeIds: ['baseball-cap', 'nap-mask'],
-    aliases,
-  })
-  assert.equal(pick.pinned, true)
-  assert.equal(pick.item.id, 'nap-mask')
+test('bakery store list keeps active catalog rows and drops inactive ones', () => {
+  const store = bakeryStoreItems([
+    { item_id: 'nap-mask', name: 'Nap Mask', price: 2, active: true },
+    { item_id: 'ghost-hat', name: 'Ghost Hat', price: 2, active: false },
+    { item_id: 'ball-cap', name: 'Baseball Cap', price: 2, active: 0 },
+  ], aliases)
+  assert.deepEqual(store.map((item) => item.id), ['nap-mask'])
 })
 
-test('pinned wishlist rejects ids that are not in the bakery store', () => {
-  const items = [
-    { id: 'ghost-hat', name: 'Ghost Hat', owned: false, price: 2 },
-    { id: 'ball-cap', name: 'Baseball Cap', owned: false, price: 2 },
+test('pinned wishlist keeps a real unowned store item', () => {
+  const items = bakeryStoreItems([
     { id: 'nap-mask', name: 'Nap Mask', owned: false, price: 2 },
+    { id: 'snowflake-beanie', name: 'Snowflake Beanie', owned: false, price: 3 },
+  ], aliases)
+  const pick = pickWishlistTarget(items, 'snowflake-beanie', { aliases })
+  assert.equal(pick.pinned, true)
+  assert.equal(pick.item.id, 'snowflake-beanie')
+})
+
+test('wishlist ignores wardrobe-only items that the bakery store does not sell', () => {
+  const wardrobeOnly = [
+    { id: 'baseball-cap', name: 'Baseball Cap', owned: false, price: 2 },
+    { id: 'ghost-hat', name: 'Ghost Hat', owned: false, price: 2, active: false },
   ]
-  const pick = pickWishlistTarget(items, 'ghost-hat', {
-    storeIds: ['baseball-cap', 'nap-mask'],
-    aliases,
-  })
+  const store = bakeryStoreItems([
+    { item_id: 'nap-mask', name: 'Nap Mask', owned: false, price: 2, active: true },
+    { item_id: 'snowflake-beanie', name: 'Snowflake Beanie', owned: true, price: 3, active: true },
+  ], aliases)
+  const pick = pickWishlistTarget(store, 'ghost-hat', { aliases })
   assert.equal(pick.pinned, false)
-  assert.equal(pick.item.id, 'ball-cap')
+  assert.equal(pick.item.id, 'nap-mask')
+  assert.equal(wardrobeOnly.some((item) => item.id === pick.item.id), false)
 })
 
 test('owned or unknown pins fall back to a real unowned store item', () => {
-  const items = [
+  const items = bakeryStoreItems([
     { id: 'snowflake-beanie', name: 'Snowflake Beanie', owned: true, price: 3 },
-    { id: 'baseball-cap', name: 'Baseball Cap', owned: false, price: 2 },
-  ]
-  const ownedPin = pickWishlistTarget(items, 'snowflake-beanie', {
-    storeIds: ['snowflake-beanie', 'baseball-cap'],
-    aliases,
-  })
+    { id: 'nap-mask', name: 'Nap Mask', owned: false, price: 2 },
+  ], aliases)
+  const ownedPin = pickWishlistTarget(items, 'snowflake-beanie', { aliases })
   assert.equal(ownedPin.pinned, false)
-  assert.equal(ownedPin.item.id, 'baseball-cap')
-
-  const aliasPin = pickWishlistTarget(items, 'ball-cap', {
-    storeIds: ['baseball-cap'],
-    aliases,
-  })
-  assert.equal(aliasPin.pinned, true)
-  assert.equal(aliasPin.item.id, 'baseball-cap')
+  assert.equal(ownedPin.item.id, 'nap-mask')
 })
 
 test('wishlist card hides when no real store item is left', () => {
   const pick = pickWishlistTarget(
-    [{ id: 'ghost-hat', name: 'Ghost Hat', owned: false, price: 2 }],
+    bakeryStoreItems([{ id: 'ghost-hat', name: 'Ghost Hat', owned: false, price: 2, active: false }], aliases),
     'ghost-hat',
-    { storeIds: ['baseball-cap'], aliases },
+    { aliases },
   )
   assert.equal(pick.item, null)
   assert.equal(pick.pinned, false)

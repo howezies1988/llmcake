@@ -43,6 +43,7 @@ import { parseHashRoute } from './adapters/cakeLinks.js'
 import { BAKERY_TABS, readBakeryTab, readHashBot, bakeryTabHash } from './domain/bakeryTabs.js'
 import { ownedPileCounts } from '../../shared/cakePiles.js'
 import { pickWishlistTarget } from '../../shared/wishlistTarget.js'
+import { bakeryStoreItems } from '../../shared/bakeryStore.js'
 import { GEAR_ALIASES } from './domain/gearAliases.js'
 import {
   getBalance,
@@ -562,10 +563,11 @@ function onHoldSlices() {
   shopNotice.value = `${activeBotName.value} is holding slices.`
 }
 
-const wishlistPick = computed(() => pickWishlistTarget(gearItems.value, wishlistId.value, {
-  storeIds: gearItems.value.map((item) => item.id),
-  aliases: GEAR_ALIASES,
-}))
+const wishlistPick = computed(() => pickWishlistTarget(
+  bakeryStoreItems(gearItems.value, GEAR_ALIASES),
+  wishlistId.value,
+  { aliases: GEAR_ALIASES },
+))
 
 const wishlistTarget = computed(() => wishlistPick.value.item)
 

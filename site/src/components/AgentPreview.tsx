@@ -168,8 +168,7 @@ function AgentPreviewView() {
   const currentAvatar = avatarCharacters.find((row) => row.id === avatarCharacter);
   const catalog = items;
   const wallet = ownedPileCounts(balanceInfo.balance, balanceInfo.slices_per_cake);
-  const wish = pickWishlistTarget(catalog, wishlistId, {
-    storeIds: live.data?.storeIds,
+  const wish = pickWishlistTarget(live.data?.storeItems || [], wishlistId, {
     aliases: GEAR_ALIASES,
   });
   const target = wish.item as GearItem | null;
