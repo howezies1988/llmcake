@@ -2131,20 +2131,21 @@ body.arcade-home .avatar-stage {
   position: relative;
   z-index: 1;
   display: flex;
-  flex-direction: row;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   gap: 0.35rem;
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  min-height: 14.5rem;
+  min-height: 21rem;
   margin-top: 0.3rem;
 }
 
 .arcade-hero-rabbit {
   position: relative;
   z-index: 1;
+  order: 2;
   width: 103px;
   height: 151px;
   flex: 0 0 auto;
@@ -2154,38 +2155,14 @@ body.arcade-home .avatar-stage {
 .arcade-hero-scene {
   position: relative;
   z-index: 1;
-  width: auto;
-  height: 228px;
-  flex: 1 1 188px;
+  order: 1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 auto;
   min-width: 0;
-  max-width: calc(100% - 103px - 0.35rem);
+  max-width: 100%;
   overflow: visible;
-}
-
-.hero-burst {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: conic-gradient(
-    from 20deg,
-    transparent 0 8%,
-    rgba(255, 210, 74, 0.42) 10%,
-    transparent 16%,
-    rgba(255, 61, 181, 0.28) 22%,
-    transparent 28%,
-    rgba(60, 224, 255, 0.28) 34%,
-    transparent 42%,
-    rgba(255, 210, 74, 0.38) 48%,
-    transparent 56%,
-    rgba(255, 61, 181, 0.22) 64%,
-    transparent 72%,
-    rgba(60, 224, 255, 0.24) 80%,
-    transparent 100%
-  );
-  filter: blur(0.05rem);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 55%, #000 38%, transparent 78%);
-  mask-image: radial-gradient(ellipse at 50% 55%, #000 38%, transparent 78%);
-  animation: hero-spin-slow 14s linear infinite;
 }
 
 .hero-prop {
@@ -2193,13 +2170,13 @@ body.arcade-home .avatar-stage {
   z-index: 1;
   height: auto;
   pointer-events: none;
-  transform-origin: 50% 50%;
+  transform-origin: 50% 80%;
 }
 
 .hero-prop-logo {
-  left: 19%;
-  top: 22%;
-  width: 62%;
+  left: 12%;
+  top: 32%;
+  width: 76%;
   z-index: 6;
   animation: none;
   transform: none;
@@ -2207,125 +2184,68 @@ body.arcade-home .avatar-stage {
 
 .hero-prop-soda {
   left: 0;
-  top: 18%;
-  width: 28%;
-  --from-rot: -18deg;
-}
-
-.hero-prop-crayon {
-  left: 1%;
-  bottom: 3%;
-  width: 24%;
-  --from-rot: 16deg;
+  top: 20%;
+  width: 30%;
+  z-index: 2;
+  --rest-rot: -24deg;
+  --from-rot: -8deg;
 }
 
 .hero-prop-stick {
-  left: 39%;
-  top: 1%;
-  width: 20%;
-  --from-rot: -10deg;
+  left: 34%;
+  top: 11%;
+  width: 22%;
+  z-index: 2;
+  --rest-rot: -6deg;
+  --from-rot: 6deg;
 }
 
 .hero-prop-bunny {
-  right: 1%;
-  top: 1%;
-  width: 24%;
-  --from-rot: 14deg;
+  right: 22%;
+  top: 0;
+  width: 26%;
+  z-index: 2;
+  --rest-rot: 4deg;
+  --from-rot: 8deg;
 }
 
 .hero-prop-candle {
   right: 0;
-  top: 30%;
+  top: 22%;
   width: 22%;
-  --from-rot: 12deg;
+  z-index: 2;
+  --rest-rot: 10deg;
+  --from-rot: 6deg;
 }
 
 .hero-prop-cloud {
-  right: 0;
-  bottom: 5%;
-  width: 30%;
-  --from-rot: -12deg;
-}
-
-.hero-prop-slice {
-  left: 16%;
-  top: 6%;
-  width: 18%;
-  --from-rot: -22deg;
-}
-
-.hero-prop-cupcake {
-  right: 20%;
+  right: 6%;
   bottom: 18%;
-  width: 18%;
-  --from-rot: 18deg;
-}
-
-.hero-cube {
-  position: absolute;
-  z-index: 3;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 0.12rem;
-  --from-rot: 28deg;
-}
-
-.hero-cube-a {
-  left: 6%;
-  top: 8%;
-  background: #ff4fa3;
-}
-
-.hero-cube-b {
-  right: 8%;
-  top: 18%;
-  background: #3ce0ff;
-}
-
-.hero-cube-c {
-  left: 12%;
-  bottom: 22%;
-  background: #ffd24a;
-}
-
-.hero-cube-d {
-  right: 16%;
-  top: 4%;
-  background: #7c6bff;
+  width: 32%;
+  z-index: 2;
+  --rest-rot: -8deg;
+  --from-rot: -8deg;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .arcade-hero-scene [data-hero-burst] {
     z-index: 2;
-    opacity: calc(0.08 + 0.92 * min(1, max(0, var(--hero-item, 0))));
+    opacity: max(0, min(1, var(--hero-item, 0)));
     transform:
       translate(
         calc(var(--from-x, 0px) * (1 - var(--hero-item, 0))),
-        calc(var(--from-y, 0px) * (1 - var(--hero-item, 0)) + var(--hero-parallax, 0px))
+        calc(var(--from-y, 0px) * (1 - var(--hero-item, 0)))
       )
-      scale(calc(0.38 + 0.62 * min(1.08, max(0, var(--hero-item, 0)))))
-      rotate(calc(var(--from-rot, 0deg) * (1 - min(1, max(0, var(--hero-item, 0))))));
+      scale(calc(0.62 + 0.38 * min(1.06, max(0, var(--hero-item, 0)))))
+      rotate(calc(var(--rest-rot, 0deg) + var(--from-rot, 0deg) * (1 - min(1, max(0, var(--hero-item, 0))))));
     will-change: transform, opacity;
-  }
-
-  .arcade-hero-scene[data-hero-burst="open"] [data-hero-burst] {
-    z-index: 3;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .arcade-hero-scene [data-hero-burst] {
     opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes hero-spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
+    transform: rotate(var(--rest-rot, 0deg));
   }
 }
 
@@ -2611,8 +2531,8 @@ body.arcade-home .avatar-stage {
 
 @media (min-width: 768px) {
   .arcade-stage-cast {
-    min-height: 20rem;
-    gap: 0.25rem;
+    min-height: 28rem;
+    gap: 0.4rem;
   }
 
   .arcade-hero-rabbit {
@@ -2621,25 +2541,15 @@ body.arcade-home .avatar-stage {
   }
 
   .arcade-hero-scene {
-    width: 248px;
-    height: 302px;
-    flex: 1 1 248px;
-    max-width: calc(100% - 206px - 0.25rem);
+    width: 100%;
+    height: auto;
+    max-width: 100%;
   }
 }
 
-@media (min-width: 1024px) {
-  .arcade-stage-cast {
-    gap: 0.55rem;
-  }
-
+@media (min-width: 1280px) {
   .arcade-hero-scene {
-    max-width: calc(100% - 206px - 0.55rem);
-  }
-
-  .hero-cube {
-    width: 0.7rem;
-    height: 0.7rem;
+    height: auto;
   }
 }
 
@@ -2651,9 +2561,7 @@ body.arcade-home .avatar-stage {
 
 @media (prefers-reduced-motion: reduce) {
   .arcade-hero-rabbit,
-  .arcade-hero-scene .hero-prop,
-  .arcade-hero-scene .hero-cube,
-  .arcade-hero-scene .hero-burst {
+  .arcade-hero-scene .hero-prop {
     animation: none;
   }
 }
@@ -2979,11 +2887,6 @@ body.arcade-home .hero-cake-quip {
 
 /* Give the dancing scene more room on large and 4K displays. */
 @media (min-width: 1280px) {
-  .arcade-hero-scene {
-    width: 312px;
-    flex-basis: 312px;
-  }
-
   .arcade-stage-floor {
     width: min(26rem, 88%);
   }
@@ -3001,19 +2904,13 @@ body.arcade-home .hero-cake-quip {
   }
 
   .arcade-hero-scene {
-    width: 620px;
-    height: 604px;
-    flex-basis: 620px;
-    max-width: calc(100% - 412px - 1.5rem);
+    width: 100%;
+    height: auto;
+    max-width: 100%;
   }
 
   .arcade-stage-floor {
     width: min(54rem, 88%);
-  }
-
-  .hero-cube {
-    width: 1rem;
-    height: 1rem;
   }
 }
 

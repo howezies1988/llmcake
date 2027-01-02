@@ -116,7 +116,7 @@ for (const [name, viewport, rabbitWidth] of [
   ['4K', { width: 3840, height: 2160 }, 412],
   ['mobile', { width: 390, height: 844 }, 103],
 ]) {
-  test('landing hero keeps the rabbit size and scene beside it on ' + name, async ({ page }) => {
+  test('landing hero keeps the rabbit size and scene above it on ' + name, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize(viewport)
     await page.goto(ctx.origin + '/')
@@ -135,11 +135,18 @@ for (const [name, viewport, rabbitWidth] of [
 
     const sceneBox = await scene.boundingBox()
     const stageBox = await page.locator('.arcade-stage').boundingBox()
-    expect(sceneBox.x).toBeGreaterThanOrEqual(rabbitBox.x + rabbitBox.width - 8)
-    expect(sceneBox.height).toBeGreaterThanOrEqual(rabbitBox.height - 8)
+    const overlapX = Math.min(sceneBox.x + sceneBox.width, rabbitBox.x + rabbitBox.width) - Math.max(sceneBox.x, rabbitBox.x)
+    const overlapY = Math.min(sceneBox.y + sceneBox.height, rabbitBox.y + rabbitBox.height) - Math.max(sceneBox.y, rabbitBox.y)
+    expect(overlapX <= 0 || overlapY <= 0).toBe(true)
+    expect(rabbitBox.y).toBeGreaterThanOrEqual(sceneBox.y + sceneBox.height - 8)
     expect(sceneBox.x + sceneBox.width).toBeLessThanOrEqual(stageBox.x + stageBox.width + 2)
     expect(rabbitBox.x).toBeGreaterThanOrEqual(stageBox.x - 2)
-    await expect(scene.locator('[data-hero-prop]')).toHaveCount(9)
+    expect(rabbitBox.x + rabbitBox.width).toBeLessThanOrEqual(stageBox.x + stageBox.width + 2)
+    await expect(scene.locator('[data-hero-prop]')).toHaveCount(6)
+    await expect(scene.locator('[data-hero-prop="crayon"]')).toHaveCount(0)
+    await expect(scene.locator('[data-hero-prop="slice"]')).toHaveCount(0)
+    await expect(scene.locator('[data-hero-prop="cupcake"]')).toHaveCount(0)
+    await expect(scene.locator('.hero-cube, .hero-burst')).toHaveCount(0)
     await expect(scene.locator('[data-hero-prop="logo"]')).toHaveAttribute('src', '/arcade/hero/logo.webp')
     await expect(scene.locator('[data-hero-prop="cake"]')).toHaveCount(0)
     if (name !== 'mobile') {
@@ -173,7 +180,7 @@ for (const [name, viewport, reducedMotion] of [
 
     const sample = () => stage.evaluate((el) => {
       const rabbit = el.querySelector('.arcade-hero-rabbit')
-      const props = [...el.querySelectorAll('[data-hero-prop], .hero-cube, .hero-burst')]
+      const props = [...el.querySelectorAll('[data-hero-prop]')]
       const rabbitStyle = getComputedStyle(rabbit)
       return {
         rabbit: {
@@ -201,7 +208,7 @@ for (const [name, viewport, reducedMotion] of [
       expect(initial.scene).toEqual([])
       await expect(page.locator('#top').locator('.hero-cake-badge')).toHaveCSS('animation-name', 'none')
     } else {
-      expect(initial.scene).toEqual(['hero-spin-slow'])
+      expect(initial.scene).toEqual([])
     }
     await page.waitForTimeout(250)
     const current = await sample()
