@@ -2425,10 +2425,10 @@ body.arcade-home .avatar-stage {
   --from-rot: 6deg;
 }
 
-.hero-prop-bunny {
-  right: 20%;
-  top: 3%;
-  width: 26%;
+.hero-prop-cloud {
+  right: 14%;
+  top: 2%;
+  width: 34%;
   z-index: 2;
   --rest-rot: 6deg;
   --from-rot: 8deg;
@@ -2441,15 +2441,6 @@ body.arcade-home .avatar-stage {
   z-index: 2;
   --rest-rot: 10deg;
   --from-rot: 6deg;
-}
-
-.hero-prop-cloud {
-  left: 33%;
-  bottom: 2%;
-  width: 36%;
-  z-index: 7;
-  --rest-rot: -4deg;
-  --from-rot: -8deg;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2465,20 +2456,12 @@ body.arcade-home .avatar-stage {
       rotate(calc(var(--rest-rot, 0deg) + var(--from-rot, 0deg) * (1 - min(1, max(0, var(--hero-item, 0))))));
     will-change: transform, opacity;
   }
-
-  .arcade-hero-scene [data-hero-prop="cloud"] {
-    z-index: 7;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .arcade-hero-scene [data-hero-burst] {
     opacity: 1;
     transform: rotate(var(--rest-rot, 0deg));
-  }
-
-  .arcade-hero-scene [data-hero-prop="cloud"] {
-    z-index: 7;
   }
 }
 
@@ -3144,9 +3127,11 @@ body.arcade-home .hero-cake-quip {
   }
 }
 
-body.arcade-home #top .toy-btn.arcade-btn-cyan {
-  color: #f6ebd4;
-  border-color: #3ce0ff;
+body.arcade-home #top .toy-btn.arcade-btn-gold {
+  background: var(--ui-primary);
+  color: var(--ui-primary-fg);
+  border-color: var(--ui-primary);
+  box-shadow: var(--ui-primary-shadow);
 }
 
 @media (min-width: 1280px) {

@@ -13,8 +13,8 @@ test.afterEach(async () => {
   ctx = null
 })
 
-const PROPS = ['logo', 'soda', 'stick', 'bunny', 'candle', 'cloud']
-const CAST = ['soda', 'stick', 'bunny', 'candle', 'cloud']
+const PROPS = ['logo', 'soda', 'stick', 'cloud', 'candle']
+const CAST = ['soda', 'stick', 'cloud', 'candle']
 
 async function waitForHeroArt(page) {
   await expect(page.getByTestId('hero-scene')).toBeVisible()
@@ -88,13 +88,13 @@ test('hero scene ships the reference cast and keeps the combined logo', async ({
   await expect(scene.locator('[data-hero-prop="crayon"]')).toHaveCount(0)
   await expect(scene.locator('[data-hero-prop="slice"]')).toHaveCount(0)
   await expect(scene.locator('[data-hero-prop="cupcake"]')).toHaveCount(0)
+  await expect(scene.locator('[data-hero-prop="bunny"]')).toHaveCount(0)
   await expect(scene.locator('.hero-cube, .hero-burst')).toHaveCount(0)
   await expect(scene.locator('[data-hero-prop="logo"]')).toHaveAttribute('src', '/arcade/hero/logo.webp')
   await expect(scene.locator('[data-hero-prop="soda"]')).toHaveAttribute('src', '/arcade/hero/soda.webp')
   await expect(scene.locator('[data-hero-prop="cloud"]')).toHaveAttribute('src', '/arcade/hero/cloud.webp')
   await expect(scene.locator('[data-hero-prop="candle"]')).toHaveAttribute('src', '/arcade/hero/candle.webp')
   await expect(scene.locator('[data-hero-prop="stick"]')).toHaveAttribute('src', '/arcade/hero/stick.webp')
-  await expect(scene.locator('[data-hero-prop="bunny"]')).toHaveAttribute('src', '/arcade/hero/bunny.webp')
 })
 
 test('hero logo stays static while the page is idle and while scrolling', async ({ page }) => {
@@ -131,7 +131,7 @@ test('hero characters rise from behind the logo as the page scrolls', async ({ p
   const tucked = await sceneState(page)
   expect(tucked.burst).toBe('tucked')
   expect(Math.max(...tucked.items.map((item) => item.opacity))).toBeLessThan(0.05)
-  expect(tucked.items.filter((item) => item.id !== 'cloud').every((item) => item.z < tucked.logo.z)).toBe(true)
+  expect(tucked.items.every((item) => item.z < tucked.logo.z)).toBe(true)
   const tuckedSpread = CAST.map((id) => distanceFromLogo(tucked, id))
 
   await scrollSceneTo(page, 0.62)
@@ -147,8 +147,7 @@ test('hero characters rise from behind the logo as the page scrolls', async ({ p
   const openSpread = CAST.map((id) => distanceFromLogo(open, id))
   expect(openSpread.reduce((sum, n) => sum + n, 0)).toBeGreaterThan(tuckedSpread.reduce((sum, n) => sum + n, 0) + 40)
   expect(Math.min(...open.items.map((item) => item.opacity))).toBeGreaterThan(0.9)
-  expect(open.items.filter((item) => item.id !== 'cloud').every((item) => item.z < open.logo.z)).toBe(true)
-  expect(open.items.find((item) => item.id === 'cloud').z).toBeGreaterThan(open.logo.z)
+  expect(open.items.every((item) => item.z < open.logo.z)).toBe(true)
 
   const logo = await page.locator('[data-hero-prop="logo"]').boundingBox()
   for (const id of CAST) {
@@ -184,7 +183,7 @@ test('open hero tucks the cast behind the large static logo', async ({ page }) =
     const scene = box('[data-testid="hero-scene"]')
     const start = box('#top a.arcade-btn-gold')
     const headline = box('#top h1')
-    const cast = ['soda', 'stick', 'bunny', 'candle', 'cloud'].map((id) => {
+    const cast = ['soda', 'stick', 'cloud', 'candle'].map((id) => {
       const item = box(`[data-hero-prop="${id}"]`)
       return { id, ...item, overlap: overlap(item, logo), cx: item.x + item.w / 2, cy: item.y + item.h / 2 }
     })
@@ -194,19 +193,50 @@ test('open hero tucks the cast behind the large static logo', async ({ page }) =
   expect(layout.logo.w).toBeGreaterThan(layout.scene.w * 0.68)
   expect(layout.cast.find((item) => item.id === 'soda').cx).toBeLessThan(layout.logo.x + layout.logo.w * 0.35)
   expect(layout.cast.find((item) => item.id === 'stick').cy).toBeLessThan(layout.logo.y + layout.logo.h * 0.28)
-  expect(layout.cast.find((item) => item.id === 'bunny').cy).toBeLessThan(layout.logo.y + layout.logo.h * 0.28)
+  expect(layout.cast.find((item) => item.id === 'cloud').cy).toBeLessThan(layout.logo.y + layout.logo.h * 0.28)
+  expect(layout.cast.find((item) => item.id === 'cloud').cx).toBeGreaterThan(layout.logo.x + layout.logo.w * 0.5)
   expect(layout.cast.find((item) => item.id === 'candle').cx).toBeGreaterThan(layout.logo.x + layout.logo.w * 0.62)
-  const cloud = layout.cast.find((item) => item.id === 'cloud')
-  expect(cloud.cy).toBeGreaterThan(layout.logo.y + layout.logo.h * 0.62)
-  expect(cloud.overlap).toBeLessThan(cloud.w * cloud.h * 0.35)
-  for (const item of layout.cast.filter((entry) => entry.id !== 'cloud')) {
+  for (const item of layout.cast) {
     expect(item.overlap).toBeGreaterThan(item.w * item.h * 0.06)
     expect(item.h).toBeGreaterThan(layout.logo.h * 0.28)
   }
-  expect(cloud.h).toBeGreaterThan(layout.logo.h * 0.28)
   expect(layout.rabbit.x + layout.rabbit.w).toBeLessThanOrEqual(layout.scene.x + 8)
   expect(layout.overflow).toBeLessThanOrEqual(0)
 })
+
+for (const [name, viewport] of [
+  ['mobile', { width: 390, height: 844 }],
+  ['desktop', { width: 1440, height: 900 }],
+]) {
+  test('homepage hero buttons share the pink primary style on ' + name, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.goto(ctx.origin + '/')
+    const start = page.locator('#top').getByRole('link', { name: 'Get Started' })
+    const how = page.locator('#top').getByRole('link', { name: 'See How It Works' })
+    await expect(start).toBeVisible()
+    await expect(how).toBeVisible()
+    const styleOf = (locator) => locator.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return {
+        background: style.backgroundColor,
+        color: style.color,
+        shadow: style.boxShadow,
+        width: el.getBoundingClientRect().width,
+        height: el.getBoundingClientRect().height,
+      }
+    })
+    const startStyle = await styleOf(start)
+    const howStyle = await styleOf(how)
+    expect(howStyle.background).toBe(startStyle.background)
+    expect(howStyle.color).toBe(startStyle.color)
+    expect(howStyle.shadow).toBe(startStyle.shadow)
+    expect(Math.abs(howStyle.height - startStyle.height)).toBeLessThanOrEqual(1)
+    if (name === 'mobile') {
+      expect(Math.abs(howStyle.width - startStyle.width)).toBeLessThanOrEqual(1)
+    }
+    expect(startStyle.background).toBe('rgb(255, 77, 141)')
+  })
+}
 
 test('reduced motion shows the composed hero without waiting for scroll', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

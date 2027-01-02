@@ -7,9 +7,8 @@ const SCENE_PROPS = [
   { id: "logo", src: "arcade/hero/logo.webp", src2x: "arcade/hero/logo-2x.webp", w: 320, h: 251, delay: 0 },
   { id: "soda", src: "arcade/hero/soda.webp", src2x: "arcade/hero/soda-2x.webp", w: 187, h: 256, delay: 0.02 },
   { id: "stick", src: "arcade/hero/stick.webp", src2x: "arcade/hero/stick-2x.webp", w: 190, h: 256, delay: 0 },
-  { id: "bunny", src: "arcade/hero/bunny.webp", w: 151, h: 256, delay: 0.08 },
+  { id: "cloud", src: "arcade/hero/cloud.webp", src2x: "arcade/hero/cloud-2x.webp", w: 246, h: 256, delay: 0.08 },
   { id: "candle", src: "arcade/hero/candle.webp", src2x: "arcade/hero/candle-2x.webp", w: 150, h: 256, delay: 0.12 },
-  { id: "cloud", src: "arcade/hero/cloud.webp", src2x: "arcade/hero/cloud-2x.webp", w: 246, h: 256, delay: 0.16 },
 ] as const;
 
 function clamp(value: number, min = 0, max = 1) {
@@ -134,7 +133,7 @@ export function HeroSection() {
               </a>
               <a
                 href="#how"
-                className="toy-btn arcade-btn-cyan w-full sm:w-auto"
+                className="toy-btn arcade-btn-gold w-full sm:w-auto"
                 onClick={(e) => {
                   const target = document.getElementById("how");
                   if (!target || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
