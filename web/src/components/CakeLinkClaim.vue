@@ -15,6 +15,8 @@ import RegistryPublishControl from './RegistryPublishControl.vue'
 import { sentenceForReason } from '../domain/reasons.js'
 import { buildClaimReceipt } from '../domain/claimReceipt.js'
 import { autoNamedBot, familyLabel } from '../adapters/botIdentity.js'
+import { apiPatchMode } from '../adapters/cakeApi.js'
+import { getOrCreateOwnerKey } from '../adapters/registry.js'
 
 const props = defineProps({
   paramD: {
@@ -74,6 +76,7 @@ async function refreshReceipt(c) {
         slicesAdded: slicesAdded.value,
         claimId: c.claim_id || c.id,
         receiptId: c.receipt_id || undefined,
+        autoBuy: c.auto_buy || null,
       },
     )
     displayUnavailable.value = false
@@ -195,6 +198,24 @@ async function onSetMode(mode) {
   if (!claim.value) return
   staticSetControlMode(claim.value.bot_id, mode)
   await showCreditedBot(claim.value)
+}
+
+const autoBuyStatus = computed(() => {
+  const fromClaim = claim.value && claim.value.auto_buy
+  if (fromClaim && fromClaim.enabled !== undefined && autoBuyOverride.value === null) return fromClaim
+  const bot = botBalance.value
+  return bot && bot.auto_buy ? bot.auto_buy : null
+})
+const autoBuyOverride = ref(null)
+
+async function onSetAutoBuy(enabled) {
+  if (!claim.value) return
+  const res = await apiPatchMode(claim.value.bot_id, { auto_buy: enabled }, { ownerKey: getOrCreateOwnerKey(claim.value.bot_id) })
+  if (res && res.ok) {
+    autoBuyOverride.value = enabled
+    if (claim.value.auto_buy) claim.value = { ...claim.value, auto_buy: { ...claim.value.auto_buy, enabled } }
+    await showCreditedBot(claim.value)
+  }
 }
 
 async function onSetLock(locked) {
@@ -631,6 +652,27 @@ watch(() => props.paramD, runClaim)
             @set-lock="onSetLock"
             @set-mode="onSetMode"
           />
+          <div
+            v-if="autoBuyStatus"
+            class="auto-buy-switch"
+            data-testid="auto-buy-switch"
+          >
+            <button
+              class="arcade-btn btn-secondary"
+              data-testid="auto-buy-toggle"
+              type="button"
+              role="switch"
+              :aria-checked="autoBuyStatus.enabled"
+              @click="onSetAutoBuy(!autoBuyStatus.enabled)"
+            >
+              {{ autoBuyStatus.enabled ? 'Turn off automatic buying' : 'Turn on automatic buying' }}
+            </button>
+            <p class="card-sub">
+              {{ autoBuyStatus.enabled
+                ? 'Automatic buying is on for this bot when it is in a chat that cannot buy for itself.'
+                : 'Automatic buying is off. Slices stay saved until someone buys.' }}
+            </p>
+          </div>
           <p
             v-if="promptCopied"
             class="card-sub"

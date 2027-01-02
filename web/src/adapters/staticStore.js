@@ -271,6 +271,7 @@ export async function staticPostClaim(feedback, botId = '', botName = '') {
     slices_added: d.slices_added,
     balance: d.balance,
     total_earned: d.total_earned,
+    auto_buy: d.auto_buy || null,
     decision_prompt: d.decision_prompt,
     config: d.config,
   }
@@ -331,6 +332,7 @@ export async function claimFromCakeLink(rawParam) {
     size: 'slice',
     size_label: d.duplicate ? 'Already credited' : '+1 slice',
     feedback: payload.praise || '',
+    auto_buy: d.auto_buy || null,
     balance: d.balance,
     total_earned: d.total_earned,
   }
@@ -1112,6 +1114,7 @@ export async function staticGetClaimDisplay(botId = 'default') {
     leaderboard_position: bot.leaderboard_position ?? null,
     mode: bot.mode,
     room_locked: Boolean(bot.room_locked),
+    auto_buy: bot.auto_buy || null,
     stale: false,
     offline: false,
   }

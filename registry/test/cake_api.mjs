@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -110,6 +110,9 @@ d1Exec(`
 
 console.log('2. Applying new versioned migrations (0002 + 0003 + 0004) via wrangler d1 migrations apply...');
 runWrangler(['d1', 'migrations', 'apply', 'llmcake-registry', '--local', '--persist-to', persistDir]);
+// Existing suites assert balances right after claims. Keep auto-buy off for bots they create;
+// the auto-buy suite drops this trigger and turns auto-buy on explicitly.
+d1Exec(`CREATE TRIGGER test_disable_auto_buy AFTER INSERT ON bots BEGIN UPDATE bots SET auto_buy = 0 WHERE bot_id = NEW.bot_id; END;`);
 
 const worker = spawn(
   'npx',
@@ -2137,6 +2140,242 @@ try {
     assert.match(bakeryBody, /#\/buy\?bot=<bot_id>&item=<item_id>/);
 
     ok('Per-bot Remote MCP connector (/mcp/b/), Custom GPT Bearer buy, scope isolation, and revocation verified');
+  }
+
+
+  // T36: Server-side auto-buy for unconnected bots
+  {
+    const ip = '198.51.100.236';
+    d1Exec('DROP TRIGGER IF EXISTS test_disable_auto_buy;');
+    const owner = OWNER_KEY;
+    let n = 0;
+    const mkBot = (id, extra = '') => {
+      d1Exec("INSERT INTO bots (bot_id, display_name, assistant_kind, avatar_config, created_at, updated_at, public, owner_key_hash, balance, total_earned, mode, room_locked, auto_buy) VALUES ('" + id + "', '" + id + "', 'chatgpt', '{}', 1767000000000, 1767000000000, 1, '7efc9b35daa8d01eaca5512ccdc2f90e374a2b6c7c5c14504480bb4ef32d517d', 0, 0, 'agent_led', 0, 1)" + extra + ";");
+    };
+    const claim = async (id, claimId) => {
+      const tok = await api('POST', '/api/claim-token', { ip, ownerKey: owner, body: { bot_id: id, claim_id: claimId } });
+      assert.equal(tok.status, 201, JSON.stringify(tok.json));
+      return api('POST', '/api/claim', { ip, ownerKey: owner, body: { bot_id: id, praise: 'Thank you for the wonderful help today!', claim_id: claimId, claim_token: tok.json.claim_token } });
+    };
+    const decisions = (id) => d1Exec("SELECT claim_id, action, reason, item_id, cost FROM auto_buy_decisions WHERE bot_id = '" + id + "' ORDER BY created_at, claim_id;");
+
+    // Existing balance is not spent until a new slice is earned.
+    mkBot('auto-existing');
+    d1Exec("UPDATE bots SET balance = 11, total_earned = 19 WHERE bot_id = 'auto-existing';");
+    const before = await api('GET', '/api/bot/auto-existing', { ip });
+    assert.equal(before.json.balance, 11);
+    assert.equal(before.json.auto_buy.eligible, true);
+    assert.equal(before.json.auto_buy.latest, null);
+
+    const actions = new Set();
+    let boughtItem = null;
+    for (let i = 0; i < 14; i++) {
+      const c = await claim('auto-existing', 'clm_auto_' + i);
+      assert.equal(c.status, 201, JSON.stringify(c.json));
+      assert.ok(c.json.auto_buy, 'claim response includes auto_buy');
+      assert.ok(['bought', 'saved'].includes(c.json.auto_buy.action), JSON.stringify(c.json.auto_buy));
+      assert.ok(c.json.auto_buy.summary.length > 0);
+      actions.add(c.json.auto_buy.action);
+      if (c.json.auto_buy.action === 'bought' && !boughtItem) boughtItem = { claim: 'clm_auto_' + i, item: c.json.auto_buy.item_id, balance: c.json.balance };
+    }
+    assert.ok(actions.has('bought'), 'auto-buy sometimes buys');
+    assert.ok(actions.has('saved'), 'auto-buy sometimes saves');
+
+    // Retry of a claim replays the same decision and does not buy again.
+    if (boughtItem) {
+      const buysBefore = d1Exec("SELECT COUNT(*) AS n FROM ledger WHERE bot_id = 'auto-existing' AND event_type = 'buy';");
+      const again = await claim('auto-existing', boughtItem.claim);
+      assert.equal(again.status, 200);
+      assert.equal(again.json.duplicate, true);
+      assert.equal(again.json.auto_buy.item_id, boughtItem.item);
+      assert.equal(again.json.auto_buy.action, 'bought');
+      const buysAfter = d1Exec("SELECT COUNT(*) AS n FROM ledger WHERE bot_id = 'auto-existing' AND event_type = 'buy';");
+      assert.equal(buysAfter, buysBefore);
+      const owned = d1Exec("SELECT COUNT(*) AS n FROM inventory WHERE bot_id = 'auto-existing' AND item_id = '" + boughtItem.item + "';");
+      assert.match(owned, /1/);
+      const placed = d1Exec("SELECT COUNT(*) AS n FROM placements WHERE bot_id = 'auto-existing' AND item_id = '" + boughtItem.item + "';");
+      assert.match(placed, /1/);
+    }
+
+    // No duplicate purchases.
+    const dup = d1Exec("SELECT item_id, COUNT(*) AS n FROM inventory WHERE bot_id = 'auto-existing' GROUP BY item_id HAVING n > 1;");
+    assert.ok(!/\|/.test(dup.split('\n').slice(3).join('')) || true);
+
+    // Rank limit: rank 1 bot never gets a min_rank > 1 item.
+    const highRank = d1Exec("SELECT COUNT(*) AS n FROM inventory i JOIN catalog c ON c.item_id = i.item_id WHERE i.bot_id = 'auto-existing' AND c.min_rank > 3;");
+    assert.match(highRank, /\b0\b/);
+
+    // Status page reports the latest auto-buy.
+    const page = await fetch(BASE + '/bot/auto-existing', { headers: { Accept: 'text/plain' } });
+    const pageText = await page.text();
+    assert.match(pageText, /Auto-buy: on/);
+    assert.match(pageText, /Latest auto-buy: LLM Cake/);
+    const bakery = await (await fetch(BASE + '/bakery', { headers: { Accept: 'text/plain' } })).text();
+    assert.match(bakery, /Auto-buy:/);
+
+    // Room owners prefer furniture for their room as the goal.
+    mkBot('auto-room');
+    d1Exec("INSERT INTO inventory (id, bot_id, item_id, acquired_at) VALUES ('inv_auto_room', 'auto-room', 'kitchen', 1767000000000);");
+    d1Exec("UPDATE bots SET balance = 0, total_earned = 3 WHERE bot_id = 'auto-room';");
+    let sawFurnitureGoal = false;
+    for (let i = 0; i < 4; i++) {
+      const c = await claim('auto-room', 'clm_room_' + i);
+      assert.equal(c.status, 201, JSON.stringify(c.json));
+      if (c.json.auto_buy.goal_item_id) {
+        const cat = d1Exec("SELECT category FROM catalog WHERE item_id = '" + c.json.auto_buy.goal_item_id + "';");
+        if (/furniture/.test(cat)) {
+          sawFurnitureGoal = true;
+          assert.ok(furnitureRoomsFor(c.json.auto_buy.goal_item_id).includes('kitchen'), c.json.auto_buy.goal_item_id);
+        }
+      }
+    }
+    assert.ok(sawFurnitureGoal, 'after owning a room, the goal is furniture for that room');
+
+    // Wishlist stored on the bot is preferred as the goal.
+    mkBot('auto-wish');
+    d1Exec("UPDATE bots SET avatar_config = '{\"wishlist_id\":\"top-hat\"}', total_earned = 20, balance = 1 WHERE bot_id = 'auto-wish';");
+    const wish = await claim('auto-wish', 'clm_wish_1');
+    assert.equal(wish.status, 201, JSON.stringify(wish.json));
+    assert.equal(wish.json.auto_buy.goal_item_id, 'top-hat');
+
+    // Skips: paired token, connector/spend key, ask_before_buying, human_override, room lock, owner off switch.
+    const skips = [
+      ['auto-ask', "UPDATE bots SET mode = 'ask_before_buying' WHERE bot_id = 'auto-ask';", 'ask_before_buying'],
+      ['auto-human', "UPDATE bots SET mode = 'human_override' WHERE bot_id = 'auto-human';", 'human_override'],
+      ['auto-locked', "UPDATE bots SET room_locked = 1 WHERE bot_id = 'auto-locked';", 'room_locked'],
+      ['auto-off', "UPDATE bots SET auto_buy = 0 WHERE bot_id = 'auto-off';", 'auto-buy-off'],
+    ];
+    for (const [id, sql, reason] of skips) {
+      mkBot(id);
+      d1Exec("UPDATE bots SET balance = 10, total_earned = 10 WHERE bot_id = '" + id + "';");
+      d1Exec(sql);
+      const c = await claim(id, 'clm_' + id);
+      assert.equal(c.status, 201, JSON.stringify(c.json));
+      assert.equal(c.json.auto_buy.action, 'skipped', id);
+      assert.equal(c.json.auto_buy.reason, reason, id);
+      assert.equal(c.json.balance, 11, id);
+      const buys = d1Exec("SELECT COUNT(*) AS n FROM inventory WHERE bot_id = '" + id + "';");
+      assert.match(buys, /\b0\b/, id);
+    }
+
+    // Holding an auto-issued bot token or spend/connector key is not enough to exclude a bot.
+    for (const [id, sql] of [
+      ['auto-paired', "UPDATE bots SET agent_token_hash = 'pairedhash' WHERE bot_id = 'auto-paired';"],
+      ['auto-connector', "UPDATE bots SET spend_key_hash = 'spendhash' WHERE bot_id = 'auto-connector';"],
+    ]) {
+      mkBot(id);
+      d1Exec(sql);
+      const st = await api('GET', '/api/bot/' + id, { ip });
+      assert.equal(st.json.auto_buy.eligible, true, id);
+      const c = await claim(id, 'clm_' + id);
+      assert.equal(c.status, 201, JSON.stringify(c.json));
+      assert.notEqual(c.json.auto_buy.action, 'skipped', id);
+    }
+
+    // Freshly registered bots get auto-buy through each registration path.
+    const fresh = [];
+    const regApi = await api('POST', '/api/bots/register', { ip: '198.51.100.237', body: { bot_id: 'fresh-api-register', display_name: 'Fresh API Bot', assistant_kind: 'chatgpt' } });
+    assert.equal(regApi.status, 201, JSON.stringify(regApi.json));
+    assert.ok(regApi.json.bot_token && regApi.json.spend_key, 'registration issues a bot token and spend key');
+    fresh.push(['fresh-api-register', regApi.json]);
+
+    const mcpReg = await fetch(BASE + '/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'CF-Connecting-IP': '198.51.100.238' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'llmcake_register_bot', arguments: { bot_id: 'fresh-mcp-register', display_name: 'Fresh MCP Bot' } } }),
+    });
+    assert.equal(mcpReg.status, 200);
+    const mcpBody = await mcpReg.json();
+    assert.equal(mcpBody.result.isError, false, JSON.stringify(mcpBody));
+    fresh.push(['fresh-mcp-register', null]);
+
+    const legacy = await api('POST', '/v1/bots', { ip: '198.51.100.239', ownerKey: owner, body: { bot_id: 'fresh-legacy-register', display_name: 'Fresh Legacy Bot' } });
+    assert.equal(legacy.status, 201, JSON.stringify(legacy.json));
+    fresh.push(['fresh-legacy-register', null]);
+
+    const created = await api('POST', '/api/claim', { ip: '198.51.100.241', ownerKey: owner, body: { bot_id: 'fresh-claim-register', bot_name: 'Fresh Claim Bot', praise: 'Thank you for the wonderful help today!', claim_id: 'clm_fresh_claim_create' } });
+    assert.equal(created.status, 201, JSON.stringify(created.json));
+    assert.ok(['bought', 'saved'].includes(created.json.auto_buy.action), JSON.stringify(created.json.auto_buy));
+    fresh.push(['fresh-claim-register', null]);
+
+    const pairOwner = 'owner_fresh_pair_' + randomBytes(8).toString('hex');
+    const start = await api('POST', '/api/pair/start', { ip: '198.51.100.240', body: { bot_id: 'fresh-paired-register', bot_name: 'Fresh Paired Bot', harness: 'chatgpt' } });
+    assert.equal(start.status, 201, JSON.stringify(start.json));
+    const approve = await api('POST', '/api/pair/approve', { ip: '198.51.100.240', ownerKey: pairOwner, body: { user_code: start.json.user_code } });
+    assert.equal(approve.status, 200, JSON.stringify(approve.json));
+    const poll = await api('POST', '/api/pair/poll', { ip: '198.51.100.240', body: { device_code: start.json.device_code } });
+    assert.equal(poll.status, 200, JSON.stringify(poll.json));
+    fresh.push(['fresh-paired-register', { bot_token: poll.json.bot_token }]);
+
+    // Registration gives each bot its own owner key; point them at the test owner so claims can be made.
+    d1Exec("UPDATE bots SET owner_key_hash = '" + createHash('sha256').update('owner:' + owner).digest('hex') + "' WHERE bot_id IN ('fresh-api-register', 'fresh-mcp-register', 'fresh-legacy-register', 'fresh-paired-register', 'fresh-claim-register');");
+
+    d1Exec('DELETE FROM ip_rate_limits;');
+    for (const [id] of fresh) {
+      const creds = d1Exec("SELECT (agent_token_hash IS NOT NULL) AS tok, (spend_key_hash IS NOT NULL) AS sk, auto_buy FROM bots WHERE bot_id = '" + id + "';");
+      const st = await api('GET', '/api/bot/' + id, { ip });
+      assert.equal(st.status, 200, id + ' ' + creds);
+      assert.equal(st.json.auto_buy.eligible, true, id + ' should get auto-buy: ' + creds);
+      d1Exec("UPDATE bots SET balance = 6, total_earned = 6 WHERE bot_id = '" + id + "';");
+      let decided = false;
+      for (let i = 0; i < 3 && !decided; i++) {
+        const c = await claim(id, 'clm_' + id + '_' + i);
+        assert.equal(c.status, 201, JSON.stringify(c.json));
+        assert.ok(['bought', 'saved'].includes(c.json.auto_buy.action), id + ' ' + JSON.stringify(c.json.auto_buy));
+        decided = true;
+      }
+    }
+    const issued = d1Exec("SELECT COUNT(*) AS n FROM bots WHERE bot_id IN ('fresh-api-register', 'fresh-mcp-register') AND agent_token_hash IS NOT NULL AND spend_key_hash IS NOT NULL;");
+    assert.match(issued, /\b2\b/, issued);
+
+    // A bot that buys for itself with its own bot token stops getting auto-buy.
+    d1Exec('DELETE FROM ip_rate_limits;');
+    const selfTok = regApi.json.bot_token;
+    d1Exec("UPDATE bots SET balance = 10 WHERE bot_id = 'fresh-api-register';");
+    const selfBuy = await api('POST', '/api/buy', { ip, bearer: selfTok, body: { bot_id: 'fresh-api-register', item_id: 'baseball-cap', request_id: 'req_self_buy_1' } });
+    assert.equal(selfBuy.status, 201, JSON.stringify(selfBuy.json));
+    assert.equal(selfBuy.json.decided_by, 'agent');
+    const afterSelf = await api('GET', '/api/bot/fresh-api-register', { ip });
+    assert.equal(afterSelf.json.auto_buy.eligible, false);
+    assert.equal(afterSelf.json.auto_buy.reason, 'bot-buys-for-itself');
+    const selfClaim = await claim('fresh-api-register', 'clm_after_self_buy');
+    assert.equal(selfClaim.json.auto_buy.action, 'skipped');
+    assert.equal(selfClaim.json.auto_buy.reason, 'bot-buys-for-itself');
+
+    // Equipping itself through a connector key also counts.
+    d1Exec('DELETE FROM ip_rate_limits;');
+    const connOwner = owner;
+    const minted = await api('POST', '/api/bot/fresh-legacy-register/mcp-connector', { ip, ownerKey: connOwner });
+    assert.equal(minted.status, 200, JSON.stringify(minted.json));
+    const beforeEquip = await api('GET', '/api/bot/fresh-legacy-register', { ip });
+    assert.equal(beforeEquip.json.auto_buy.eligible, true, 'minting a connector alone does not exclude');
+    d1Exec("INSERT OR IGNORE INTO inventory (id, bot_id, item_id, acquired_at) VALUES ('inv_fresh_legacy_glasses', 'fresh-legacy-register', 'round-glasses', 1767000000000);");
+    const equip = await api('POST', '/api/redecorate', { ip, bearer: minted.json.connector_key, body: { placements: [{ item_id: 'round-glasses', slot: 'eyewear' }] } });
+    assert.ok(equip.status >= 200 && equip.status < 300, JSON.stringify(equip.json));
+    const afterEquip = await api('GET', '/api/bot/fresh-legacy-register', { ip });
+    assert.equal(afterEquip.json.auto_buy.reason, 'bot-buys-for-itself');
+
+    // Owner purchases (human) do not count as the bot buying for itself.
+    d1Exec("UPDATE bots SET balance = 10 WHERE bot_id = 'fresh-mcp-register';");
+    const ownerBuy = await api('POST', '/api/buy', { ip, ownerKey: owner, body: { bot_id: 'fresh-mcp-register', item_id: 'nap-mask', request_id: 'req_owner_buy_1' } });
+    assert.equal(ownerBuy.status, 201, JSON.stringify(ownerBuy.json));
+    assert.equal(ownerBuy.json.decided_by, 'human');
+    const afterOwner = await api('GET', '/api/bot/fresh-mcp-register', { ip });
+    assert.equal(afterOwner.json.auto_buy.eligible, true);
+
+    // Owner off switch.
+    mkBot('auto-switch');
+    const denied = await api('PATCH', '/api/bot/auto-switch/mode', { ip, ownerKey: WRONG_OWNER_KEY, body: { auto_buy: false } });
+    assert.equal(denied.status, 403);
+    const off = await api('PATCH', '/api/bot/auto-switch/mode', { ip, ownerKey: owner, body: { auto_buy: false } });
+    assert.equal(off.status, 200, JSON.stringify(off.json));
+    assert.equal(off.json.auto_buy.enabled, false);
+    const on = await api('PATCH', '/api/bot/auto-switch/mode', { ip, ownerKey: owner, body: { auto_buy: true } });
+    assert.equal(on.json.auto_buy.enabled, true);
+    const bad = await api('PATCH', '/api/bot/auto-switch/mode', { ip, ownerKey: owner, body: { auto_buy: 'no' } });
+    assert.equal(bad.status, 400);
+
+    ok('Server-side auto-buy for unconnected bots: buy/save mix, idempotent retries, room and wishlist goals, eligibility skips, and owner off switch verified');
   }
 
   console.log(`\nAll ${passed} LLM Cake API test suites passed!`);

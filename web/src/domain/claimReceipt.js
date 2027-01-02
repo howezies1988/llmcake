@@ -188,6 +188,17 @@ export function buildClaimReceipt(state = {}, claimResult = {}) {
     line += ' Paste this back to your agent to decide.'
   }
 
+  const autoBuy = claimResult.autoBuy || claim.auto_buy || null
+  if (autoBuy && autoBuy.summary) {
+    payload.auto_buy = {
+      action: String(autoBuy.action || ''),
+      item_id: autoBuy.item_id || null,
+      cost: Number(autoBuy.cost || 0),
+      summary: String(autoBuy.summary),
+    }
+    line += ' ' + String(autoBuy.summary)
+  }
+
   const json = JSON.stringify(payload)
   const encoded = base64UrlEncode(json)
   return {

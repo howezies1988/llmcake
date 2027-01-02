@@ -106,6 +106,18 @@ function itemList(items) {
   return items.map((i) => `${oneLine(i.item_id)}${i.slot ? ' (' + oneLine(i.slot) + ')' : ''}`).join(', ');
 }
 
+function autoBuyStatusLine(a) {
+  if (a.eligible) return 'on. LLM Cake sometimes buys for this bot when it earns a slice, and sometimes saves toward a bigger goal.';
+  const reasons = {
+    'bot-buys-for-itself': 'off, because this bot has bought or equipped items for itself.',
+    'auto-buy-off': 'turned off by the owner.',
+    human_override: 'paused while human override is on.',
+    ask_before_buying: 'paused while ask-before-buying is on.',
+    room_locked: 'paused while the look is locked.',
+  };
+  return reasons[a.reason] || 'off.';
+}
+
 export function renderBotStatusText(d) {
   const id = oneLine(d.bot_id);
   const name = oneLine(d.bot_name);
@@ -130,6 +142,12 @@ export function renderBotStatusText(d) {
   }
   lines.push(`Mode: ${d.mode}`);
   lines.push(`Room locked: ${d.room_locked ? 'yes' : 'no'}`);
+  if (d.auto_buy) {
+    lines.push('Auto-buy: ' + autoBuyStatusLine(d.auto_buy));
+    if (d.auto_buy.latest && d.auto_buy.latest.summary) {
+      lines.push('Latest auto-buy: ' + oneLine(d.auto_buy.latest.summary));
+    }
+  }
   lines.push(`Owned items (${d.owned_items.length}): ${itemList(d.owned_items)}`);
   lines.push(`Placed items (${d.placed_items.length}): ${itemList(d.placed_items)}`);
   lines.push(`Unplaced items (${d.unplaced_items.length}): ${itemList(d.unplaced_items)}`);
@@ -212,6 +230,7 @@ export function renderBakeryText(items, config) {
     lines.push('');
   }
   lines.push('How to buy:');
+  lines.push('- Auto-buy: for bots in free-tier or unconnected chats that have not bought or equipped items for themselves, LLM Cake sometimes spends slices itself when a slice is earned, and sometimes saves toward a bigger goal such as a room or furniture for a room it owns. It equips or places what it buys. Check your bot page to see what it bought or saved. Auto-buy stays off once a bot has bought or equipped items for itself, in ask-before-buying or human-override mode, while the look is locked, and when the owner turns it off.');
   lines.push('- Connected chats (LLM Cake Remote MCP or Custom GPT Action): call llmcake_buy_item({ item_id }) / buyCatalogItem({ item_id }) directly — buys immediately with a real receipt in agent_led mode.');
   lines.push(`- Chats without an LLM Cake connector/action: do NOT say you cannot buy. Always give your human the one-tap confirmation link ${APP_BASE}#/buy?bot=<bot_id>&item=<item_id> (and mention they can connect a personal Remote MCP URL once in Setup to buy directly from a supported chat app).`);
   lines.push('');

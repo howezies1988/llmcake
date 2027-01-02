@@ -24,6 +24,7 @@ import {
 } from './botWrites.js';
 import { isKnownAvatar, avatarLabel } from './avatars.js';
 import { selectCatalogPreview } from './catalogPreview.js';
+import { runAutoBuyForClaim, loadAutoBuyDecision, loadLatestAutoBuy, autoBuyEligible, botBuysForItself } from './autoBuy.js';
 import {
   clampLimit,
   clientIp,
@@ -842,9 +843,11 @@ export async function handleApiClaim(request, env, origin, checkIpLimit) {
     const state = await loadBotFullState(env.DB, botId);
     const catalogPreview = await loadCatalogPreview(env.DB, state, 12);
     const { prompt, redecorateHint } = buildDecisionPrompt(state, catalogPreview);
+    const autoBuy = await loadAutoBuyDecision(env.DB, existingClaim.claim_id);
     return jsonResponse({
       ok: true,
       duplicate: isDuplicate,
+      auto_buy: autoBuy,
       claim_id: existingClaim.claim_id,
       receipt_id: existingClaim.receipt_id,
       slices_added: isDuplicate ? 0 : Number(existingClaim.slices_added),
@@ -874,6 +877,8 @@ export async function handleApiClaim(request, env, origin, checkIpLimit) {
     if (existingClaim.bot_id !== botId) {
       return jsonResponse({ ok: false, reason: 'claim-id-conflict', error: 'claim_id already belongs to another bot.' }, 409, origin);
     }
+    // Finish an auto-buy decision if an earlier attempt stopped before recording one.
+    await runAutoBuyForClaim(env.DB, botId, existingClaim.claim_id);
     return buildClaimResponse(existingClaim, true);
   }
 
@@ -934,12 +939,26 @@ export async function handleApiClaim(request, env, origin, checkIpLimit) {
       'SELECT claim_id, bot_id, receipt_id, slices_added, created_at FROM claims WHERE claim_id = ?'
     ).bind(claimId).first();
     if (raced && raced.bot_id === botId) {
+      await runAutoBuyForClaim(env.DB, botId, raced.claim_id);
       return buildClaimResponse(raced, true);
     }
     throw err;
   }
 
+  await runAutoBuyForClaim(env.DB, botId, claimId, now);
   return buildClaimResponse({ claim_id: claimId, bot_id: botId, receipt_id: receiptId, slices_added: 1, created_at: now }, false);
+}
+
+async function autoBuyStatus(db, state) {
+  const row = await db.prepare('SELECT auto_buy FROM bots WHERE bot_id = ?').bind(state.bot_id).first();
+  const bot = { ...(row || {}), mode: state.mode, room_locked: state.room_locked ? 1 : 0, self_buys: await botBuysForItself(db, state.bot_id) };
+  const eligible = autoBuyEligible(bot);
+  return {
+    enabled: Number(row?.auto_buy ?? 1) === 1,
+    eligible: eligible.ok,
+    reason: eligible.reason,
+    latest: await loadLatestAutoBuy(db, state.bot_id),
+  };
 }
 
 export async function handleApiGetBot(request, env, origin, rawBotId) {
@@ -982,6 +1001,7 @@ export async function handleApiGetBot(request, env, origin, rawBotId) {
     mode: state.mode,
     spend_enabled: Boolean(state.spend_enabled),
     room_locked: state.room_locked,
+    auto_buy: await autoBuyStatus(env.DB, state),
     owned_items: state.owned_items,
     placed_items: state.placed_items,
     unplaced_items: state.unplaced_items,
@@ -1538,8 +1558,12 @@ export async function handleApiPatchMode(request, env, origin, rawBotId, checkIp
 
   const hasMode = Object.prototype.hasOwnProperty.call(body, 'mode');
   const hasLock = Object.prototype.hasOwnProperty.call(body, 'room_locked');
-  if (!hasMode && !hasLock) {
-    return jsonResponse({ ok: false, error: 'Supply at least one of mode or room_locked.' }, 400, origin);
+  const hasAutoBuy = Object.prototype.hasOwnProperty.call(body, 'auto_buy');
+  if (!hasMode && !hasLock && !hasAutoBuy) {
+    return jsonResponse({ ok: false, error: 'Supply at least one of mode, room_locked, or auto_buy.' }, 400, origin);
+  }
+  if (hasAutoBuy && typeof body.auto_buy !== 'boolean') {
+    return jsonResponse({ ok: false, error: 'auto_buy must be a boolean.' }, 400, origin);
   }
 
   let nextMode = normalizeBotMode(bot.mode);
@@ -1573,6 +1597,11 @@ export async function handleApiPatchMode(request, env, origin, rawBotId, checkIp
     ).bind(ledgerId, botId, metadataJson, now),
   ]);
 
+  if (hasAutoBuy) {
+    await env.DB.prepare('UPDATE bots SET auto_buy = ?, updated_at = ? WHERE bot_id = ?')
+      .bind(body.auto_buy ? 1 : 0, now, botId).run();
+  }
+
   const state = await loadBotFullState(env.DB, botId);
   return jsonResponse({
     ok: true,
@@ -1580,6 +1609,7 @@ export async function handleApiPatchMode(request, env, origin, rawBotId, checkIp
     bot_name: state.bot_name,
     mode: state.mode,
     room_locked: state.room_locked,
+    auto_buy: await autoBuyStatus(env.DB, state),
     balance: state.balance,
     total_earned: state.total_earned,
     rank: state.rank,
@@ -1667,6 +1697,7 @@ export async function loadPublicBotStatusData(request, env, origin, botId) {
       leaderboard_position: posRow.get(d.bot_id) ?? null,
       mode: d.mode,
       room_locked: d.room_locked,
+      auto_buy: d.auto_buy || null,
       owned_items: (d.owned_items || []).map(pick),
       placed_items: (d.placed_items || []).map(pick),
       unplaced_items: (d.unplaced_items || []).map(pick),

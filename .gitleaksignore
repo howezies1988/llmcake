@@ -8,3 +8,5 @@ c3a2bea8530721b9ce006742ab79b1c708136672:web/src/adapters/cakeApi.test.js:generi
 f01a9cd1c6c19a02adbd11825f5fba4b7cd85385:web/src/adapters/cakeApi.test.js:generic-api-key:57
 c3a2bea8530721b9ce006742ab79b1c708136672:web/src/adapters/cakeApi.test.js:generic-api-key:131
 f01a9cd1c6c19a02adbd11825f5fba4b7cd85385:web/src/adapters/cakeApi.test.js:generic-api-key:131
+# Synthetic test owner-key hash (sha256 of owner:<test owner key>) added by the auto-buy registration test.
+86be6e45f5d907b4d9c2f08432423478e7b13836:registry/test/cake_api.mjs:generic-api-key:2311
