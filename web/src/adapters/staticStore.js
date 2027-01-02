@@ -629,9 +629,9 @@ export async function staticGetGear(botId = 'default') {
     if (out.stage_id && row.category !== 'rooms') delete out.stage_id
     return out
   })
-  const ownedSet = new Set((bot.owned_items || []).map((i) => i.item_id))
-  const placedSet = new Set((bot.placed_items || []).map((p) => p.item_id))
-  const acquired = new Map((bot.owned_items || []).map((i) => [i.item_id, Number(i.acquired_at) || 0]))
+  const ownedSet = new Set((bot.owned_items || []).map((i) => canonicalGearId(String(i.item_id || i.id || ''))))
+  const placedSet = new Set((bot.placed_items || []).map((p) => canonicalGearId(String(p.item_id || p.id || ''))))
+  const acquired = new Map((bot.owned_items || []).map((i) => [canonicalGearId(String(i.item_id || i.id || '')), Number(i.acquired_at) || 0]))
   const items = (catalog.items || []).map((it) => ({
     ...it,
     owned: ownedSet.has(it.item_id),
@@ -652,6 +652,7 @@ export async function staticGetGear(botId = 'default') {
     look_locked: Boolean(bot.room_locked),
     avatar: bot.avatar_config || {},
     items,
+    wishlistId: canonicalGearId(String((bot.avatar_config && (bot.avatar_config.wishlist_id || bot.avatar_config.wishlist_item_id)) || bot.wishlist_id || '')),
     owned_items: withArt(bot.owned_items),
     placed_items: withArt(bot.placed_items),
     unplaced_items: withArt(bot.unplaced_items),

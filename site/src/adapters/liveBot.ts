@@ -27,6 +27,7 @@ export type LiveData = {
   combos: GearCombo[];
   placed: Row[];
   wishlistId: string;
+  storeIds: string[];
   locked: boolean;
 };
 
@@ -202,13 +203,13 @@ export async function loadShowcase(): Promise<LiveData> {
   if (isStaticSite) {
     cat = await catalog();
     furniture = (cat.furniture || []).map((f: FurniturePiece) => ({ ...f, url: asset(f.url) }));
-    items = (cat.shop_items || []).map((it: GearItem) => ({ ...it, url: asset(it.url), owned: false, equipped: false }));
+    items = (cat.shop_items || []).map((it: GearItem) => ({ ...it, id: canonicalGearId(it.id), url: asset(it.url), owned: false, equipped: false }));
     manifest = [];
   } else {
     const [options, gear] = await Promise.all([local("/v1/avatar/options"), local("/v1/gear")]);
     cat = { ...options, characters: options.characters || [] };
     furniture = options.furniture || [];
-    items = (gear.items || []).map((it: GearItem) => ({ ...it, owned: false, equipped: false }));
+    items = (gear.items || []).map((it: GearItem) => ({ ...it, id: canonicalGearId(it.id), owned: false, equipped: false }));
     manifest = [];
   }
   const pieces = furniture
@@ -253,6 +254,7 @@ export async function loadShowcase(): Promise<LiveData> {
     combos: [],
     placed: [],
     wishlistId: "",
+    storeIds: await loadStoreIds(items.map((it) => it.id)),
     locked: false,
   };
 }
@@ -266,6 +268,29 @@ function parseConfig(value: unknown): Row {
 
 function rowId(row: Row): string {
   return canonicalGearId(String(row.item_id || row.id || ""));
+}
+
+function wishlistFrom(config: Row, bot?: Row): string {
+  const raw = (config && (config.wishlist_id || config.wishlist_item_id))
+    || (bot && (bot.wishlist_id || bot.wishlist))
+    || "";
+  return typeof raw === "string" ? canonicalGearId(raw) : "";
+}
+
+async function loadStoreIds(fallback: string[]): Promise<string[]> {
+  const localIds = [...new Set(fallback.map((id) => canonicalGearId(id)).filter(Boolean))];
+  try {
+    if (isStaticSite) {
+      const data = await cloud("/api/catalog");
+      const ids = (Array.isArray(data.items) ? data.items : [])
+        .map((it: Row) => canonicalGearId(String(it.item_id || it.id || "")))
+        .filter(Boolean);
+      if (ids.length) return [...new Set(ids)];
+    }
+  } catch {
+    // The wardrobe catalog still names the shop when the store list is unavailable.
+  }
+  return localIds;
 }
 
 const ART_SLOTS: Record<string, string> = {
@@ -291,7 +316,11 @@ export async function loadBot(id: string): Promise<LiveData> {
     const manifest: GearManifestItem[] = (cat.manifest || []).map((row: GearManifestItem) => ({ ...row, url: asset(row.url) }));
     const furniture: FurniturePiece[] = (cat.furniture || []).map((f: FurniturePiece) => ({ ...f, url: asset(f.url) }));
     const art = new Map(manifest.map((m) => [m.sku, m]));
-    const shop = new Map<string, Row>((cat.shop_items || []).map((it: Row) => [it.id, it]));
+    const shop = new Map<string, Row>();
+    for (const it of cat.shop_items || []) {
+      const id = canonicalGearId(String(it.id || it.item_id || ""));
+      if (id && !shop.has(id)) shop.set(id, { ...it, id });
+    }
     const ids = new Set<string>([...shop.keys(), ...ownedMap.keys()]);
     const items: GearItem[] = [...ids].map((itemId) => {
       const base = shop.get(itemId) || {};
@@ -364,7 +393,8 @@ export async function loadBot(id: string): Promise<LiveData> {
       balance: balanceOf(count(bot.balance), count(bot.total_earned)),
       combos: cat.combos || [],
       placed,
-      wishlistId: "",
+      wishlistId: wishlistFrom(config, bot),
+      storeIds: await loadStoreIds([...shop.keys()]),
       locked: Boolean(bot.room_locked),
     };
   }
@@ -404,7 +434,8 @@ export async function loadBot(id: string): Promise<LiveData> {
     balance: balanceResponse as Balance,
     combos: gearResponse.combos || [],
     placed: [],
-    wishlistId: gearResponse.wishlist_id || "",
+    wishlistId: canonicalGearId(gearResponse.wishlist_id || ""),
+    storeIds: items.map((it) => canonicalGearId(it.id)).filter(Boolean),
     locked: Boolean(gearResponse.look_locked),
   };
 }

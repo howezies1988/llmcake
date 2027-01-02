@@ -16,6 +16,7 @@ import { lightsFromLayout, todLabel, visibleStageLights } from '../domain/timeOf
 import { useTimeOfDay } from '../domain/useTimeOfDay.js'
 import { getAvatarOptions, getAvatarState, patchAvatar, postGear } from '../adapters/api.js'
 import { presentCombos, readActiveCombo, readAuraOn, writeAuraOn } from '../domain/combos.js'
+import { ownedPileCounts } from '../../../shared/cakePiles.js'
 
 const state = ref(null)
 const characters = ref([])
@@ -77,6 +78,8 @@ const walletSlices = computed(() => {
   if (typeof props.walletBalance === 'number') return props.walletBalance
   return state.value && state.value.ledger ? state.value.ledger.balance_slices : 0
 })
+
+const walletCakes = computed(() => ownedPileCounts(walletSlices.value).cakes)
 
 function shopRoomsHref() {
   const bot = activeBot.value && activeBot.value !== 'default' ? `?bot_id=${encodeURIComponent(activeBot.value)}&` : '?'
@@ -491,7 +494,7 @@ onUnmounted(() => {
         data-testid="live-avatar-ledger"
       >
         {{ state.ledger.balance_slices }} {{ state.ledger.balance_slices === 1 ? 'slice' : 'slices' }} available
-        · {{ state.ledger.full_cakes }} {{ state.ledger.full_cakes === 1 ? 'Full Cake' : 'Full Cakes' }}
+        · {{ walletCakes }} {{ walletCakes === 1 ? 'cake' : 'cakes' }}
       </span>
     </div>
     <div

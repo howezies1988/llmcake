@@ -1,7 +1,6 @@
 // Cake piles are a display of the wallet the page already shows.
 // Seven wallet slices make one cake, matching gear.SlicesPerCake.
-// The slice chip is the wallet. The cake chip is lifetime full cakes, so
-// spending has to shrink the piles from the wallet, not from that chip.
+// The slice chip, cake chip, mixing bowl, and piles all follow that wallet.
 
 export const SLICES_PER_CAKE = 7
 export const PILE_CAP = 3

@@ -198,17 +198,17 @@ async function expectPlain(live, glasses = false) {
 }
 
 async function expectDemoEconomy(live) {
-  const hud = live.locator('.avatar-stage-hud')
   await expect(live.getByTestId('live-avatar-slices')).toHaveText('12 slices available')
-  await expect(hud.locator('.voxel-chip').filter({ hasText: /cakes?$/ })).toHaveText('1 cake')
+  await expect(live.getByTestId('live-avatar-cakes')).toHaveText('1 cake')
   await expect(live.getByTestId('front-set-badge')).toHaveText('Rank 2 · Sous Whisk')
-  const bowl = live.locator('div.mb-4').filter({ hasText: 'Mixing Bowl · Next Full Cake' }).last()
+  const bowl = live.getByTestId('live-avatar-bowl')
   await expect(bowl).toContainText('5/7 slices')
   const pips = bowl.locator('.grid > span')
   await expect(pips).toHaveCount(7)
   await expect(bowl.locator('.grid > span.bg-frosting')).toHaveCount(5)
   await expect(bowl.locator('.grid > span.bg-cream')).toHaveText(['6', '7'])
-  const wish = live.locator('div.mb-4').filter({ has: live.page().getByText('Pinned Wishlist', { exact: true }) }).last()
+  const wish = live.getByTestId('live-avatar-wishlist')
+  await expect(wish).toContainText('Suggested Next Unlock')
   await expect(wish).toContainText('Snowflake Beanie')
   await expect(wish).toContainText('3/3 slices — Ready!')
   await expect(wish.locator('.bg-candle')).toHaveAttribute('style', /width: 100%/)
@@ -277,7 +277,8 @@ test('first visit shows the Bakery Rabbit walking in the kitchen live view with 
   await chooseBot(page, live, 'chatgpt-3kwuyb')
   await expect(live).toHaveAttribute('data-character', 'robothead')
   await expect(live.getByTestId('live-avatar-slices')).toHaveText('4 slices available')
-  await expect(live.getByText('6/7 slices', { exact: true })).toBeVisible()
+  await expect(live.getByTestId('live-avatar-cakes')).toHaveText('0 cakes')
+  await expect(live.getByTestId('live-avatar-bowl')).toContainText('4/7 slices')
   await expect(live.locator('h3')).toHaveText("Flobert's ChatGPT")
   await expectPlain(live, true)
   expect(await page.evaluate(() => localStorage.getItem('llmcake.activeBotId'))).toBe('chatgpt-3kwuyb')
@@ -548,4 +549,80 @@ test('chosen bot renders a plain room with lighting, zoom and fullscreen', async
     await live.getByTestId('stage-fullscreen-exit').click()
     await expect(live.locator('.avatar-stage')).not.toHaveClass(/stage-fullscreen/)
   }
+})
+
+test('avatar card counts follow the wallet and wishlist stays on real store items', async ({ page }) => {
+  await mock(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const beanie = { item_id: 'snowflake-beanie', id: 'snowflake-beanie', name: 'Snowflake Beanie', category: 'outfits_hats', slot: 'head', acquired_at: 1 }
+  const kitchen = { item_id: 'kitchen', id: 'kitchen', name: 'Kitchen', category: 'rooms', slot: 'room', acquired_at: 1 }
+  await page.route((url) => url.origin === API || url.hostname.endsWith('workers.dev'), async (route) => {
+    const req = route.request()
+    const url = new URL(req.url())
+    const headers = { 'access-control-allow-origin': '*' }
+    if (req.method() !== 'GET') return route.fallback()
+    if (url.pathname === '/api/catalog') {
+      return route.fulfill({
+        status: 200, headers, contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          items: [
+            { item_id: 'baseball-cap', name: 'Baseball Cap', price: 2, category: 'outfits_hats', min_rank: 1, active: true },
+            { item_id: 'nap-mask', name: 'Nap Mask', price: 2, category: 'outfits_hats', min_rank: 1, active: true },
+            { item_id: 'snowflake-beanie', name: 'Snowflake Beanie', price: 3, category: 'outfits_hats', min_rank: 1, active: true },
+            { item_id: 'kitchen', name: 'Kitchen', price: 7, category: 'rooms', min_rank: 1, active: true },
+          ],
+        }),
+      })
+    }
+    if (!url.pathname.startsWith('/api/bot/')) return route.fallback()
+    const id = decodeURIComponent(url.pathname.slice('/api/bot/'.length))
+    if (id !== 'count-bot' && id !== 'pin-bot') return route.fallback()
+    const pinned = id === 'pin-bot'
+    return route.fulfill({
+      status: 200, headers, contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        bot_id: id,
+        bot_name: pinned ? 'Pin Bot' : 'Count Bot',
+        display_name: pinned ? 'Pin Bot' : 'Count Bot',
+        avatar_config: {
+          character: 'bacondude',
+          stage: 'kitchen',
+          equipped_items: {},
+          wishlist_id: pinned ? 'nap-mask' : 'ghost-hat',
+        },
+        balance: 8,
+        total_earned: 25,
+        owned_items: [beanie, kitchen],
+        placed_items: [kitchen],
+        unplaced_items: [beanie],
+        recent_ledger: [],
+      }),
+    })
+  })
+  await page.addInitScript(() => localStorage.setItem('llmcake.activeBotId', 'count-bot'))
+  await page.goto(origin + '/')
+  const live = page.locator('#shop').getByTestId('shared-live-avatar')
+  await expect(live).toHaveAttribute('data-bot-id', 'count-bot')
+  await expect(live.getByTestId('live-avatar-slices')).toHaveText('8 slices available')
+  await expect(live.getByTestId('live-avatar-cakes')).toHaveText('1 cake')
+  await expect(live.getByTestId('live-avatar-bowl')).toContainText('1/7 slices')
+  await expect(live.locator('[data-testid="cake-pile-item"][data-kind="cake"]')).toHaveCount(1)
+  await expect(live.locator('[data-testid="cake-pile-item"][data-kind="slice"]')).toHaveCount(1)
+  const wish = live.getByTestId('live-avatar-wishlist')
+  await expect(wish).toContainText('Suggested Next Unlock')
+  await expect(wish).toContainText('Baseball Cap')
+  await expect(wish).not.toContainText('Ghost Hat')
+  await expect(wish).toContainText('2/2 slices — Ready!')
+  await expect(wish.locator('.bg-candle')).toHaveAttribute('style', /width: 100%/)
+
+  await page.addInitScript(() => localStorage.setItem('llmcake.activeBotId', 'pin-bot'))
+  await page.goto(origin + '/?pin=1')
+  const pinned = page.locator('#shop').getByTestId('shared-live-avatar')
+  await expect(pinned).toHaveAttribute('data-bot-id', 'pin-bot')
+  await expect(pinned.getByTestId('live-avatar-bowl')).toContainText('1/7 slices')
+  await expect(pinned.getByTestId('live-avatar-wishlist')).toContainText('Pinned Wishlist')
+  await expect(pinned.getByTestId('live-avatar-wishlist')).toContainText('Nap Mask')
+  await expect(pinned.getByTestId('live-avatar-wishlist')).toContainText('2/2 slices — Ready!')
 })

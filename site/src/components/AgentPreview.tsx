@@ -20,6 +20,9 @@ import { stageFocus } from "@/domain/stageView";
 import { lightsFromLayout, todLabel, visibleStageLights } from "@/domain/timeOfDay";
 import { useTimeOfDay } from "@/domain/useTimeOfDay";
 import { displaySlotOf, resolveDisplayItems } from "../../../shared/displayItems.js";
+import { ownedPileCounts } from "../../../shared/cakePiles.js";
+import { pickWishlistTarget } from "../../../shared/wishlistTarget.js";
+import { GEAR_ALIASES } from "@/domain/gearAliases";
 import {
   arcadeWalkPieces,
   placeArcadeMachines,
@@ -164,11 +167,15 @@ function AgentPreviewView() {
   const { equipped, balanceInfo, items, gearManifest, wishlistId, pinWishlist, toggleItem, online, avatarKey, avatarCharacters, avatarCharacter, avatarStage, avatarFurniture, avatarLayouts, pickCharacter, confettiKey, treatIds, setLook, toggleSetAura } = useCake();
   const currentAvatar = avatarCharacters.find((row) => row.id === avatarCharacter);
   const catalog = items;
-  const unowned = catalog.filter((it) => !it.owned);
-  const target = (wishlistId ? unowned.find((it) => it.id === wishlistId) : undefined) ?? unowned[0] ?? null;
+  const wallet = ownedPileCounts(balanceInfo.balance, balanceInfo.slices_per_cake);
+  const wish = pickWishlistTarget(catalog, wishlistId, {
+    storeIds: live.data?.storeIds,
+    aliases: GEAR_ALIASES,
+  });
+  const target = wish.item as GearItem | null;
   const pct = target && target.price > 0 ? Math.min(100, Math.round((balanceInfo.balance / target.price) * 100)) : 100;
   const remaining = target ? Math.max(0, target.price - balanceInfo.balance) : 0;
-  const slots = Array.from({ length: balanceInfo.slices_per_cake || 7 }, (_, i) => i < balanceInfo.cake_progress);
+  const slots = Array.from({ length: wallet.slicesPerCake }, (_, i) => i < wallet.slices);
   const liveBot = live.data?.botId ?? "";
   const [unlockedCount, setUnlockedCount] = useState(0);
   const [pendingPicks, setPendingPicks] = useState<Record<string, string>>({});
@@ -353,9 +360,9 @@ function AgentPreviewView() {
           <VoxelGlyph id="slice" className="h-4 w-4" />
           {balanceInfo.balance} {balanceInfo.balance === 1 ? 'slice' : 'slices'} available
         </span>
-        <span className="voxel-chip bg-tile">
+        <span className="voxel-chip bg-tile" data-testid="live-avatar-cakes">
           <VoxelGlyph id="cake" className="h-4 w-4" />
-          {balanceInfo.full_cakes} {balanceInfo.full_cakes === 1 ? "cake" : "cakes"}
+          {wallet.cakes} {wallet.cakes === 1 ? "cake" : "cakes"}
         </span>
       </div>
 
@@ -486,13 +493,13 @@ function AgentPreviewView() {
         </div>
       ) : null}
 
-      <div className="mb-4 rounded-[14px] border-[2.5px] border-cocoa bg-white p-3.5 shadow-toy-sm">
+      <div className="mb-4 rounded-[14px] border-[2.5px] border-cocoa bg-white p-3.5 shadow-toy-sm" data-testid="live-avatar-bowl">
         <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase">
           <span className="inline-flex items-center gap-1.5 font-display text-frosting">
             <VoxelGlyph id="bowl" className="h-5 w-5" />
             Mixing Bowl · Next Full Cake
           </span>
-          <span className="font-display">{balanceInfo.cake_progress}/{balanceInfo.slices_per_cake} slices</span>
+          <span className="font-display">{wallet.slices}/{wallet.slicesPerCake} slices</span>
         </div>
         <div className="grid grid-cols-7 gap-1.5">
           {slots.map((filled, idx) => (
@@ -509,10 +516,12 @@ function AgentPreviewView() {
       </div>
 
       {target && (
-        <div className="mb-4 rounded-[14px] border-[2.5px] border-cocoa bg-white p-3.5 shadow-toy-sm">
+        <div className="mb-4 rounded-[14px] border-[2.5px] border-cocoa bg-white p-3.5 shadow-toy-sm" data-testid="live-avatar-wishlist">
           <div className="mb-1 flex items-center justify-between gap-2">
-            <span className="font-display text-xs font-bold uppercase text-frosting">Pinned Wishlist</span>
-            {wishlistId && (
+            <span className="font-display text-xs font-bold uppercase text-frosting">
+              {wish.pinned ? "Pinned Wishlist" : "Suggested Next Unlock"}
+            </span>
+            {wish.pinned && (
               <button
                 type="button"
                 onClick={() => pinWishlist("")}

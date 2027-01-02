@@ -41,6 +41,9 @@ import { WARDROBE_SLOTS, displaySlotItem, extraWardrobeSlots, wardrobeSlotOf } f
 import { portraitSrc as portraitSrcForStatic } from './assets/gear/catalog.js'
 import { parseHashRoute } from './adapters/cakeLinks.js'
 import { BAKERY_TABS, readBakeryTab, readHashBot, bakeryTabHash } from './domain/bakeryTabs.js'
+import { ownedPileCounts } from '../../shared/cakePiles.js'
+import { pickWishlistTarget } from '../../shared/wishlistTarget.js'
+import { GEAR_ALIASES } from './domain/gearAliases.js'
 import {
   getBalance,
   getBots,
@@ -559,20 +562,14 @@ function onHoldSlices() {
   shopNotice.value = `${activeBotName.value} is holding slices.`
 }
 
-const wishlistTarget = computed(() => {
-  const unowned = gearItems.value.filter((item) => !item.owned)
-  if (unowned.length === 0) return null
-  if (wishlistId.value) {
-    const pinned = unowned.find((item) => item.id === wishlistId.value)
-    if (pinned) return pinned
-  }
-  return unowned[0]
-})
+const wishlistPick = computed(() => pickWishlistTarget(gearItems.value, wishlistId.value, {
+  storeIds: gearItems.value.map((item) => item.id),
+  aliases: GEAR_ALIASES,
+}))
 
-const wishlistIsPinned = computed(() => {
-  const target = wishlistTarget.value
-  return Boolean(target && wishlistId.value && target.id === wishlistId.value)
-})
+const wishlistTarget = computed(() => wishlistPick.value.item)
+
+const wishlistIsPinned = computed(() => Boolean(wishlistPick.value.pinned))
 
 const wishlistPercent = computed(() => {
   const target = wishlistTarget.value
@@ -586,9 +583,20 @@ const wishlistRemaining = computed(() => {
   return Math.max(0, target.price - balanceInfo.value.balance)
 })
 
+const availableWallet = computed(() => ownedPileCounts(
+  balanceInfo.value.balance,
+  balanceInfo.value.slices_per_cake,
+))
+
 const mixingSlots = computed(() => {
   const total = balanceInfo.value.slices_per_cake || 7
   const filled = balanceInfo.value.cake_progress || 0
+  return Array.from({ length: total }, (_, idx) => idx < filled)
+})
+
+const availableMixingSlots = computed(() => {
+  const total = availableWallet.value.slicesPerCake
+  const filled = availableWallet.value.slices
   return Array.from({ length: total }, (_, idx) => idx < filled)
 })
 
@@ -1779,12 +1787,12 @@ provide('app-header-navigation', {
           <div class="hero-preview-bowl-head">
             <span>Mixing Bowl · Next Full Cake</span>
             <button v-if="showNoBot" class="quiet-link" type="button" @click="openSetup">No bot yet. Connect your bot</button>
-            <span v-else-if="hasLinkedBot">{{ activeCakeProgress }}/{{ activeSlicesPerCake }} slices</span>
+            <span v-else-if="hasLinkedBot">{{ availableWallet.slices }}/{{ availableWallet.slicesPerCake }} slices</span>
             <span v-else>{{ botUnavailableLabel }}</span>
           </div>
           <div class="hero-preview-slots">
             <span
-              v-for="(filled, idx) in mixingSlots"
+              v-for="(filled, idx) in availableMixingSlots"
               :key="idx"
               :class="['hero-preview-slot', { filled }]"
             >
@@ -1797,7 +1805,7 @@ provide('app-header-navigation', {
           class="hero-preview-wishlist"
         >
           <div class="hero-preview-bowl-head">
-            <span>Pinned Wishlist</span>
+            <span>{{ wishlistIsPinned ? 'Pinned Wishlist' : 'Suggested Next Unlock' }}</span>
             <button
               v-if="wishlistIsPinned"
               class="link-btn"
