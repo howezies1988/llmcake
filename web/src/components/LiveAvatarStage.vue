@@ -519,12 +519,19 @@ onUnmounted(() => {
             data-testid="live-avatar-plate"
             :src="stageSrc"
           >
+          <StageLighting
+            v-if="stageSrc"
+            layer="halos"
+            :layout="state.stage_layout"
+            :pieces="furniture"
+          />
           <RoomFurniture
             :pieces="furniture"
             :room="state.stage"
           />
           <StageLighting
             v-if="stageSrc"
+            layer="scrim"
             :layout="state.stage_layout"
             :pieces="furniture"
           />

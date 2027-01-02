@@ -136,10 +136,17 @@ for (const [name, viewport, rabbitWidth] of [
     const sceneBox = await scene.boundingBox()
     const stageBox = await page.locator('.arcade-stage').boundingBox()
     expect(sceneBox.x).toBeGreaterThanOrEqual(rabbitBox.x + rabbitBox.width - 8)
-    expect(Math.abs(sceneBox.height - rabbitBox.height)).toBeLessThanOrEqual(8)
     expect(sceneBox.x + sceneBox.width).toBeLessThanOrEqual(stageBox.x + stageBox.width + 2)
     expect(rabbitBox.x).toBeGreaterThanOrEqual(stageBox.x - 2)
-    await expect(scene.locator('[data-hero-prop]')).toHaveCount(10)
+    expect(rabbitBox.x + rabbitBox.width).toBeLessThanOrEqual(stageBox.x + stageBox.width + 2)
+    await expect(scene.locator('[data-hero-prop]')).toHaveCount(5)
+    await expect(scene.locator('[data-hero-prop="bunny"]')).toHaveCount(0)
+    await expect(scene.locator('[data-hero-prop="crayon"]')).toHaveCount(0)
+    await expect(scene.locator('[data-hero-prop="slice"]')).toHaveCount(0)
+    await expect(scene.locator('[data-hero-prop="cupcake"]')).toHaveCount(0)
+    await expect(scene.locator('.hero-cube, .hero-burst')).toHaveCount(0)
+    await expect(scene.locator('[data-hero-prop="logo"]')).toHaveAttribute('src', '/arcade/hero/logo.webp')
+    await expect(scene.locator('[data-hero-prop="cake"]')).toHaveCount(0)
     if (name !== 'mobile') {
       const headline = await page.locator('#top h1').boundingBox()
       const stage = await page.locator('.arcade-stage').boundingBox()
@@ -171,7 +178,7 @@ for (const [name, viewport, reducedMotion] of [
 
     const sample = () => stage.evaluate((el) => {
       const rabbit = el.querySelector('.arcade-hero-rabbit')
-      const props = [...el.querySelectorAll('[data-hero-prop], .hero-cube, .hero-burst')]
+      const props = [...el.querySelectorAll('[data-hero-prop]')]
       const rabbitStyle = getComputedStyle(rabbit)
       return {
         rabbit: {
@@ -181,22 +188,31 @@ for (const [name, viewport, reducedMotion] of [
           transform: rabbitStyle.transform,
         },
         scene: props.map((node) => getComputedStyle(node).animationName).filter((name) => name && name !== 'none'),
+        logo: (() => {
+          const logo = el.querySelector('[data-hero-prop="logo"]')
+          const style = getComputedStyle(logo)
+          const box = logo.getBoundingClientRect()
+          return { animation: style.animationName, transform: style.transform, x: box.x, y: box.y, w: box.width, h: box.height }
+        })(),
       }
     })
 
     const initial = await sample()
     expect(initial.rabbit.animation).toBe('none')
     expect(initial.rabbit.transform).toBe('none')
+    expect(initial.logo.animation).toBe('none')
+    expect(initial.logo.transform).toBe('none')
     if (reducedMotion === 'reduce') {
       expect(initial.scene).toEqual([])
       await expect(page.locator('#top').locator('.hero-cake-badge')).toHaveCSS('animation-name', 'none')
     } else {
-      expect(initial.scene.length).toBe(15)
+      expect(initial.scene).toEqual([])
     }
     await page.waitForTimeout(250)
     const current = await sample()
     expect(current.rabbit).toEqual(initial.rabbit)
     expect(current.scene).toEqual(initial.scene)
+    expect(current.logo).toEqual(initial.logo)
   })
 }
 
@@ -225,7 +241,7 @@ test('landing hero links to setup and the cake mascot cycles quips with the keyb
   expect(cakeBox.y).toBeGreaterThanOrEqual(startBox.y + startBox.height)
   expect(cakeBox.x + cakeBox.width).toBeLessThanOrEqual(stageBox.x)
   await expect(cake).toContainText('+1 SLICE')
-  await expect(cake.locator('img')).toHaveAttribute('src', '/voxel-cake-still.png')
+  await expect(cake.locator('img')).toHaveAttribute('src', '/cake-mascot-still.png')
   await expect(cake.locator('.hero-cake-badge')).toHaveCSS('animation-name', 'none')
   const quips = [
     'Shipped clean, earned cream.',
@@ -245,7 +261,7 @@ test('landing hero links to setup and the cake mascot cycles quips with the keyb
   await expect(page.locator('#how')).toBeInViewport()
 
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await expect(cake.locator('img')).toHaveAttribute('src', '/voxel-cake-bounce.gif')
+  await expect(cake.locator('img')).toHaveAttribute('src', '/cake-mascot.gif')
 })
 
 test('mobile hero mascot is visible and cycles quips on click', async ({ page }) => {
@@ -256,7 +272,7 @@ test('mobile hero mascot is visible and cycles quips on click', async ({ page })
   const cake = mascot.getByRole('button', { name: 'Poke the cake mascot for a quip' })
   await expect(mascot).toBeVisible()
   await expect(cake).toBeVisible()
-  await expect(cake.locator('img')).toHaveAttribute('src', '/voxel-cake-bounce.gif')
+  await expect(cake.locator('img')).toHaveAttribute('src', '/cake-mascot.gif')
   await expect(cake.locator('.hero-cake-badge')).toHaveText('+1 SLICE')
   await expect(mascot.getByText('Select the cake for a quip.')).toBeVisible()
   await cake.click()

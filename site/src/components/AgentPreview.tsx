@@ -2,6 +2,8 @@ import { useContext, useEffect, useMemo, useRef, useState, type RefObject } from
 import type { FurniturePiece, GearItem } from "@/adapters/api";
 import { overlaysFromManifest } from "@/assets/gear/catalog";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { ArcadeMachines } from "@/components/ArcadeMachines";
+import { CakePiles } from "@/components/CakePiles";
 import { RoomFurniture } from "@/components/RoomFurniture";
 import { StageLighting } from "@/components/StageLighting";
 import { StageViewport } from "@/components/StageViewport";
@@ -18,6 +20,12 @@ import { stageFocus } from "@/domain/stageView";
 import { lightsFromLayout, todLabel, visibleStageLights } from "@/domain/timeOfDay";
 import { useTimeOfDay } from "@/domain/useTimeOfDay";
 import { displaySlotOf, resolveDisplayItems } from "../../../shared/displayItems.js";
+import {
+  arcadeWalkPieces,
+  placeArcadeMachines,
+  unlockedCountFromCartridges,
+  unlockedCountFromLifetime,
+} from "../../../shared/arcadeMachine.js";
 
 const SELECT_CLASS =
   "voxel-press w-full rounded-[14px] border-[2.5px] border-cocoa bg-white px-2 py-1 shadow-toy-sm";
@@ -162,6 +170,7 @@ function AgentPreviewView() {
   const remaining = target ? Math.max(0, target.price - balanceInfo.balance) : 0;
   const slots = Array.from({ length: balanceInfo.slices_per_cake || 7 }, (_, i) => i < balanceInfo.cake_progress);
   const liveBot = live.data?.botId ?? "";
+  const [unlockedCount, setUnlockedCount] = useState(0);
   const [pendingPicks, setPendingPicks] = useState<Record<string, string>>({});
   const [clearedState, setClearedState] = useState<{ bot: string; slots: Record<string, string> }>({ bot: "", slots: {} });
   const isShowcase = Boolean(live.data?.showcase);
@@ -204,15 +213,12 @@ function AgentPreviewView() {
         : String(currentRoom.stage_id || roomStages[currentRoom.id] || currentRoom.id)
       : (!isStaticSite && !cleared.rooms ? avatarStage : "none")
     : avatarStage;
-  // Plain is a display room with walls and a floor, not an owned room or furniture.
+  // Plain keeps the character on the card background. It does not borrow a room plate.
   const isPlainRoom = Boolean(live.data && !live.data.showcase && (!displayStage || displayStage === "none"));
-  const sceneRoom = isPlainRoom ? "living_room" : displayStage;
-  const plainLayout = useMemo(
-    () => avatarLayouts.living_room ? { ...avatarLayouts.living_room, lights: [] } : undefined,
-    [avatarLayouts.living_room],
-  );
-  const sceneLayout = isPlainRoom ? plainLayout : avatarLayouts[avatarStage];
-  const plateSrc = stageSrc(sceneRoom);
+  const sceneRoom = isPlainRoom ? "none" : displayStage;
+  const sceneLayout = isPlainRoom ? undefined : avatarLayouts[avatarStage];
+  const plateSrc = isPlainRoom ? "" : stageSrc(sceneRoom);
+  const stageOpen = Boolean(plateSrc) || isPlainRoom;
   const originalRoom = avatarStage && avatarStage !== "none" ? avatarStage : "living_room";
   const roomPieces = automatic && displayStage !== avatarStage
     ? (live.data?.pieces ?? [])
@@ -224,6 +230,14 @@ function AgentPreviewView() {
             : piece;
         })
     : (live.data?.pieces ?? []);
+  const arcadeLayout = isPlainRoom ? { avatar: { left: 50, bottom_y: 84 } } : sceneLayout;
+  const arcadeMachines = placeArcadeMachines({
+    room: isPlainRoom ? "none" : sceneRoom,
+    layout: arcadeLayout,
+    pieces: isPlainRoom ? [] : roomPieces,
+    unlockedCount,
+  });
+  const walkPieces = isPlainRoom ? [] : [...roomPieces, ...(arcadeWalkPieces(arcadeMachines, sceneRoom) as FurniturePiece[])];
   const roomName = currentRoom?.name ?? "Room";
   const furnitureChoices = useMemo(
     () => roomObjects(catalog, avatarFurniture, displayStage),
@@ -258,6 +272,29 @@ function AgentPreviewView() {
       });
     });
   };
+
+  useEffect(() => {
+    let alive = true;
+    const lifetime = live.data?.balance?.slices;
+    if (isStaticSite) {
+      setUnlockedCount(unlockedCountFromLifetime(lifetime));
+      return () => { alive = false; };
+    }
+    void fetch("/v1/cartridges?include_hidden=true", { headers: { Accept: "application/json" } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body) => {
+        if (!alive) return;
+        if (body && Array.isArray(body.cartridges)) {
+          setUnlockedCount(unlockedCountFromCartridges(body.cartridges));
+          return;
+        }
+        setUnlockedCount(0);
+      })
+      .catch(() => {
+        if (alive) setUnlockedCount(0);
+      });
+    return () => { alive = false; };
+  }, [live.data?.botId, live.data?.balance?.slices, live.status]);
 
   useStageFullscreen(fullscreen, () => setFullscreen(false), exitRef, previewRef);
   useEffect(() => {
@@ -340,13 +377,13 @@ function AgentPreviewView() {
         aria-label={fullscreen ? "Live avatar stage, full screen" : undefined}
         aria-modal={fullscreen ? true : undefined}
         role={fullscreen ? "dialog" : undefined}
-        className={`avatar-stage mb-4${fullscreen ? " stage-fullscreen" : ""}${plateSrc ? " staged" : ""}${sceneRoom === "bedroom" ? " bedroom" : ""}${sceneRoom === "bathroom" ? " bathroom" : ""}${sceneRoom === "kitchen" ? " kitchen" : ""}${sceneRoom === "living_room" ? " living-room" : ""}`}
-        data-tod={plateSrc ? todBand : undefined}
-        data-tod-instant={plateSrc && todInstant ? "1" : undefined}
+        className={`avatar-stage mb-4${fullscreen ? " stage-fullscreen" : ""}${plateSrc ? " staged" : ""}${isPlainRoom ? " plain" : ""}${sceneRoom === "bedroom" ? " bedroom" : ""}${sceneRoom === "bathroom" ? " bathroom" : ""}${sceneRoom === "kitchen" ? " kitchen" : ""}${sceneRoom === "living_room" ? " living-room" : ""}`}
+        data-tod={stageOpen ? todBand : undefined}
+        data-tod-instant={stageOpen && todInstant ? "1" : undefined}
         style={stageAvatarStyle(sceneLayout, sceneRoom)}
       >
         <StageViewport
-          active={Boolean(plateSrc)}
+          active={stageOpen}
           focusX={stageFocus(sceneLayout).x}
           focusY={stageFocus(sceneLayout).y}
           resetKey={avatarStage}
@@ -356,8 +393,28 @@ function AgentPreviewView() {
           {plateSrc ? (
             <img alt="" className="avatar-stage-plate" data-testid="avatar-stage-plate" src={plateSrc} />
           ) : null}
+          {plateSrc ? <StageLighting layer="halos" layout={sceneLayout} pieces={roomPieces} /> : null}
           {plateSrc ? <RoomFurniture pieces={roomPieces} room={sceneRoom} /> : null}
-          {plateSrc ? <StageLighting layout={sceneLayout} pieces={roomPieces} /> : null}
+          {stageOpen ? (
+            <ArcadeMachines
+              room={isPlainRoom ? "none" : sceneRoom}
+              layout={arcadeLayout}
+              pieces={isPlainRoom ? [] : roomPieces}
+              unlockedCount={unlockedCount}
+            />
+          ) : null}
+          {plateSrc ? <StageLighting layer="scrim" layout={sceneLayout} pieces={roomPieces} /> : null}
+          {online ? (
+            <CakePiles
+              balance={balanceInfo.balance}
+              slicesPerCake={balanceInfo.slices_per_cake}
+              botId={liveBot}
+              room={isPlainRoom ? "none" : sceneRoom}
+              furniture={isPlainRoom ? [] : roomPieces}
+              layout={isPlainRoom ? undefined : sceneLayout}
+              occupied={arcadeMachines}
+            />
+          ) : null}
           {plateSrc ? null : <div className="voxel-contact" aria-hidden="true" />}
           {online && avatarCharacter ? (
             <AgentAvatar
@@ -378,10 +435,10 @@ function AgentPreviewView() {
               setFx={setLook.activeFx}
               setShape={setLook.activeShape}
               roomVibe={Boolean(setLook.roomVibe)}
-              walkEnabled={Boolean(plateSrc)}
-              walkFurniture={roomPieces}
-              walkLayout={sceneLayout}
-              walkRoom={sceneRoom}
+              walkEnabled={stageOpen}
+              walkFurniture={walkPieces}
+              walkLayout={isPlainRoom ? avatarLayouts.living_room : sceneLayout}
+              walkRoom={isPlainRoom ? "living_room" : sceneRoom}
             />
           ) : (
             <p className="relative z-[1] mb-6 font-display text-sm font-bold">
@@ -390,7 +447,7 @@ function AgentPreviewView() {
           )}
         </StageViewport>
       </div>
-      {plateSrc ? (
+      {stageOpen ? (
         <TodSwitcher band={todBand} override={todOverride} label={todCaption} onPick={pickTod} />
       ) : null}
 

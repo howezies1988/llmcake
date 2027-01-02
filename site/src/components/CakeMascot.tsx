@@ -41,10 +41,10 @@ export function CakeMascot() {
           +1 SLICE
         </span>
         <img
-          src={siteAsset(reduceMotion ? "voxel-cake-still.png" : "voxel-cake-bounce.gif")}
+          src={siteAsset(reduceMotion ? "cake-mascot-still.png" : "cake-mascot.gif")}
           alt=""
-          width={439}
-          height={390}
+          width={443}
+          height={394}
           className={reduceMotion ? "hero-cake-image" : "hero-cake-image hero-cake-image-animated"}
           draggable={false}
         />

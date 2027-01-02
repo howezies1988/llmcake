@@ -962,7 +962,8 @@ html.avatar-fullscreen-open body {
   width: 100%;
   max-width: 19.375rem;
   height: auto;
-  image-rendering: pixelated;
+  object-fit: contain;
+  image-rendering: auto;
 }
 
 @keyframes mascot-bob {
@@ -3985,6 +3986,19 @@ textarea:focus-visible {
   isolation: isolate;
 }
 
+.stage-tod-halo-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.living-room .stage-tod-halo-layer,
+.kitchen .stage-tod-halo-layer {
+  z-index: -1;
+}
+
 .stage-tod-layer {
   position: absolute;
   inset: 0;
@@ -4024,8 +4038,6 @@ textarea:focus-visible {
   border-radius: 50%;
   overflow: hidden;
   background-image:
-    repeating-linear-gradient(0deg, rgb(255 236 180 / 10%) 0 2px, transparent 2px 4px),
-    repeating-linear-gradient(90deg, rgb(31 27 24 / 8%) 0 2px, transparent 2px 4px),
     radial-gradient(
       circle closest-side,
       var(--halo-core) 0 16%,
@@ -4036,7 +4048,7 @@ textarea:focus-visible {
       var(--halo-edge) 56% 58%,
       transparent 58% 100%
     );
-  background-size: 4px 4px, 4px 4px, 100% 100%;
+  background-size: 100% 100%;
   transition: opacity 3s steps(6, jump-none);
 }
 
@@ -4050,6 +4062,37 @@ textarea:focus-visible {
   --halo-core: rgb(255 231 168 / 68%);
   --halo-mid: rgb(242 196 92 / 38%);
   --halo-edge: rgb(212 160 58 / 16%);
+}
+
+.stage-tod-floor-pool {
+  --halo-core: rgb(255 176 96 / 70%);
+  --halo-mid: rgb(232 120 56 / 38%);
+  --halo-edge: rgb(168 72 32 / 16%);
+  position: absolute;
+  left: var(--light-x, 50%);
+  top: var(--light-y, 62%);
+  width: calc(var(--light-r, 12%) * 2.6);
+  height: calc(var(--light-r, 12%) * 1.15);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+  image-rendering: pixelated;
+  opacity: var(--tod-halo-opacity, 0);
+  border-radius: 50%;
+  overflow: hidden;
+  background-image:
+    radial-gradient(
+      ellipse closest-side,
+      var(--halo-core) 0 18%,
+      var(--halo-core) 18% 20%,
+      var(--halo-mid) 20% 42%,
+      var(--halo-mid) 42% 44%,
+      var(--halo-edge) 44% 68%,
+      var(--halo-edge) 68% 70%,
+      transparent 70% 100%
+    );
+  transition: opacity 3s steps(6, jump-none);
+  animation: stage-lamp-flicker 1.2s steps(2, jump-none) infinite;
 }
 
 .stage-tod-halo[data-kind="lamp"],
@@ -4078,7 +4121,8 @@ textarea:focus-visible {
 }
 
 [data-tod-instant] .stage-tod-scrim,
-[data-tod-instant] .stage-tod-halo {
+[data-tod-instant] .stage-tod-halo,
+[data-tod-instant] .stage-tod-floor-pool {
   transition: none;
 }
 
@@ -4172,12 +4216,14 @@ textarea:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage-tod-halo {
+  .stage-tod-halo,
+  .stage-tod-floor-pool {
     animation: none !important;
   }
 
   .stage-tod-scrim,
-  .stage-tod-halo {
+  .stage-tod-halo,
+  .stage-tod-floor-pool {
     transition: none;
   }
 }
@@ -5436,7 +5482,8 @@ button.set-chip {
 }
 .bakery-wardrobe-preview .hero-stage .agent-avatar,
 .bakery-wardrobe-preview .hero-stage .agent-avatar *,
-.bakery-wardrobe-preview .hero-stage .stage-tod-layer * {
+.bakery-wardrobe-preview .hero-stage .stage-tod-layer *,
+.bakery-wardrobe-preview .hero-stage .stage-tod-halo-layer * {
   animation: none !important;
   transition: none !important;
 }
