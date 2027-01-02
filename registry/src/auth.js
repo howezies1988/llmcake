@@ -28,6 +28,18 @@ export async function hashBotToken(token) {
   return sha256Hex('agent:' + String(token));
 }
 
+export async function findBotByAgentToken(db, rawToken) {
+  const clean = typeof rawToken === 'string' ? rawToken.trim() : '';
+  if (!clean || !clean.startsWith('lck_')) return null;
+  const hash = await hashBotToken(clean);
+  const row = await db.prepare(
+    'SELECT bot_id, display_name, mode, agent_token_hash FROM bots WHERE agent_token_hash = ?'
+  ).bind(hash).first();
+  if (!row || !row.agent_token_hash) return null;
+  return timingSafeEqualStr(hash, row.agent_token_hash) ? row : null;
+}
+
+
 /**
  * Generate a high-entropy scoped spend key for fetch-only chat apps.
  * Only allows spending this bot's own slices on active store items; never grants owner or claim powers.

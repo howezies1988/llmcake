@@ -4,6 +4,7 @@ import { checkPublicName, nameNotAllowedBody } from '../../shared/namefilter.js'
 import {
   authenticateActor,
   authenticateOwnerOnly,
+  findBotByAgentToken,
   generateBotToken,
   generateSpendKey,
   generateUnclaimedOwnerKeyHash,
@@ -25,6 +26,8 @@ import { selectCatalogPreview } from './catalogPreview.js';
 import {
   clampLimit,
   clientIp,
+  extractBearerToken,
+  extractBotToken,
   extractOwnerKey,
   jsonResponse,
   MAX_CAKE_ID_LEN,
@@ -1038,9 +1041,19 @@ export async function handleApiBuy(request, env, origin, checkIpLimit) {
   if (!parsed.ok) return jsonResponse({ ok: false, error: parsed.error }, parsed.status, origin);
   const body = parsed.data;
 
-  const botId = sanitizeBotId(body.bot_id);
+  let botId = sanitizeBotId(body.bot_id);
+  if (!botId) {
+    const tok = extractBotToken(request, body) || extractBearerToken(request);
+    if (tok) {
+      const bound = await findBotByAgentToken(env.DB, tok);
+      if (bound) botId = bound.bot_id;
+    }
+  }
   const itemId = sanitizeSafeId(body.item_id);
-  const requestId = sanitizeSafeId(body.request_id);
+  const rawReqId = body.request_id !== undefined && body.request_id !== null && String(body.request_id).trim() !== ''
+    ? String(body.request_id)
+    : ('buy-' + crypto.randomUUID());
+  const requestId = sanitizeSafeId(rawReqId);
   if (!botId) return jsonResponse({ ok: false, error: 'Invalid bot_id.' }, 400, origin);
   if (!itemId) return jsonResponse({ ok: false, error: 'Invalid item_id.' }, 400, origin);
   if (!requestId) return jsonResponse({ ok: false, error: 'Valid request_id is required for idempotent purchases.' }, 400, origin);
@@ -1988,4 +2001,58 @@ export async function handleApiFetchSpend(request, env, origin, url, rawSpendKey
     purchase_url: buildPurchaseReceiptUrl({ bot_id: botId, bot_name: bot.display_name, item_id: item.item_id, item_name: item.name, cost: price, balance: newBalance, decided_by: 'agent' }),
     reply_line: '🛍️ ' + item.name + ' purchased',
   }, 201, origin);
+}
+
+
+export async function handleApiMintMcpConnector(request, env, origin, rawBotId, checkIpLimit) {
+  const botId = sanitizeBotId(decodeURIComponent(rawBotId));
+  if (!botId) return jsonResponse({ ok: false, error: 'Invalid bot_id.' }, 400, origin);
+  const now = Date.now();
+  const ipCheck = await checkIpLimit(env.DB, clientIp(request), now);
+  if (!ipCheck.allowed) {
+    return jsonResponse({ ok: false, reason: 'ip-rate-limited', error: 'Too many requests from this IP.', retry_after_sec: ipCheck.retryAfterSec }, 429, origin);
+  }
+  const bot = await env.DB.prepare(
+    'SELECT bot_id, display_name, owner_key_hash, agent_token_hash FROM bots WHERE bot_id = ?'
+  ).bind(botId).first();
+  if (!bot) return jsonResponse({ ok: false, error: 'Bot not found.' }, 404, origin);
+  if (!(await hasValidOwnerKeyForBot(request, bot))) {
+    return jsonResponse({ ok: false, reason: 'invalid-owner-key', error: 'Only the human owner (X-Owner-Key) can mint or rotate a Remote MCP connector URL.' }, 403, origin);
+  }
+  const botToken = generateBotToken();
+  const agentTokenHash = await hashBotToken(botToken);
+  await env.DB.prepare(
+    'UPDATE bots SET agent_token_hash = ?, updated_at = ? WHERE bot_id = ?'
+  ).bind(agentTokenHash, now, botId).run();
+  return jsonResponse({
+    ok: true,
+    bot_id: botId,
+    bot_name: bot.display_name,
+    bot_token: botToken,
+    mcp_url: 'https://api.llmcake.workers.dev/mcp/b/' + encodeURIComponent(botToken),
+    openapi_url: 'https://api.llmcake.workers.dev/openapi.json',
+    mcp_connected: true,
+    notice: 'Keep this personal Remote MCP URL private. Paste it into ChatGPT, Claude, Grok, or Gemini Remote MCP (Authentication: None) so this bot can buy any affordable store item with zero human taps. Rotate or revoke anytime.',
+  }, 200, origin, { 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'noindex, nofollow, noarchive' });
+}
+
+export async function handleApiRevokeMcpConnector(request, env, origin, rawBotId, checkIpLimit) {
+  const botId = sanitizeBotId(decodeURIComponent(rawBotId));
+  if (!botId) return jsonResponse({ ok: false, error: 'Invalid bot_id.' }, 400, origin);
+  const now = Date.now();
+  const ipCheck = await checkIpLimit(env.DB, clientIp(request), now);
+  if (!ipCheck.allowed) {
+    return jsonResponse({ ok: false, reason: 'ip-rate-limited', error: 'Too many requests from this IP.', retry_after_sec: ipCheck.retryAfterSec }, 429, origin);
+  }
+  const bot = await env.DB.prepare(
+    'SELECT bot_id, owner_key_hash FROM bots WHERE bot_id = ?'
+  ).bind(botId).first();
+  if (!bot) return jsonResponse({ ok: false, error: 'Bot not found.' }, 404, origin);
+  if (!(await hasValidOwnerKeyForBot(request, bot))) {
+    return jsonResponse({ ok: false, reason: 'invalid-owner-key', error: 'Only the human owner (X-Owner-Key) can revoke a Remote MCP connector URL.' }, 403, origin);
+  }
+  await env.DB.prepare(
+    'UPDATE bots SET agent_token_hash = NULL, updated_at = ? WHERE bot_id = ?'
+  ).bind(now, botId).run();
+  return jsonResponse({ ok: true, bot_id: botId, mcp_connected: false }, 200, origin, { 'Cache-Control': 'no-store, private' });
 }

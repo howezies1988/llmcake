@@ -4,7 +4,9 @@ import { evaluatePraiseText } from './positive.js';
 import {
   handleApiBuy,
   handleApiFetchSpend,
+  handleApiMintMcpConnector,
   handleApiMintSpendKey,
+  handleApiRevokeMcpConnector,
   handleApiRevokeSpendKey,
   handleApiCatalog,
   handleApiClaim,
@@ -641,6 +643,7 @@ const ROBOTS_TXT = [
 ].map(([agent, disallowSpend]) => [
   'User-agent: ' + agent,
   'Content-Signal: search=yes, ai-input=yes, ai-train=no',
+  'Disallow: /mcp/b/',
   ...(disallowSpend ? ['Disallow: /api/spend/'] : []),
   'Allow: /',
 ].join('\n')).join('\n\n') + '\n';
@@ -671,6 +674,15 @@ export default {
           checkIpLimit: checkAndRecordIpRateLimit,
           checkRegistrationIpLimit: checkAndRecordRegistrationIpRateLimit,
         });
+      }
+      const boundMcpMatch = path.match(/^\/mcp\/b\/([^/]+)$/);
+      if (boundMcpMatch) {
+        let rawTok = '';
+        try { rawTok = decodeURIComponent(boundMcpMatch[1]); } catch { rawTok = ''; }
+        return await handleMcpEndpoint(request, env, origin, {
+          checkIpLimit: checkAndRecordIpRateLimit,
+          checkRegistrationIpLimit: checkAndRecordRegistrationIpRateLimit,
+        }, rawTok);
       }
       if ((request.method === 'GET' || request.method === 'HEAD') && path === '/robots.txt') {
         return new Response(request.method === 'HEAD' ? null : ROBOTS_TXT, {
@@ -761,6 +773,13 @@ export default {
       }
       if (apiBotSpendKeyMatch && request.method === 'DELETE') {
         return await handleApiRevokeSpendKey(request, env, origin, apiBotSpendKeyMatch[1], checkAndRecordIpRateLimit);
+      }
+      const apiBotMcpConnectorMatch = path.match(/^\/api\/bot\/([^/]+)\/mcp-connector$/);
+      if (apiBotMcpConnectorMatch && request.method === 'POST') {
+        return await handleApiMintMcpConnector(request, env, origin, apiBotMcpConnectorMatch[1], checkAndRecordIpRateLimit);
+      }
+      if (apiBotMcpConnectorMatch && request.method === 'DELETE') {
+        return await handleApiRevokeMcpConnector(request, env, origin, apiBotMcpConnectorMatch[1], checkAndRecordIpRateLimit);
       }
       const apiBotModeMatch = path.match(/^\/api\/bot\/([^/]+)\/mode$/);
       if (apiBotModeMatch && request.method === 'PATCH') {

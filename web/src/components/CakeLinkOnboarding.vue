@@ -2,8 +2,8 @@
 import { computed, ref } from 'vue'
 import AppHeader from './AppHeader.vue'
 import { buildSetupPrompt } from '../adapters/setupPrompt.js'
-import { apiMintSpendKey, apiRevokeSpendKey } from '../adapters/cakeApi.js'
-import { getOwnerKey } from '../adapters/registry.js'
+import { apiMintMcpConnector, apiRevokeMcpConnector } from '../adapters/cakeApi.js'
+import { getOwnerKey, getOwnerKeysMap } from '../adapters/registry.js'
 import { isStaticMode } from '../adapters/api.js'
 import {
   buildCakeLinkUrl,
@@ -139,65 +139,75 @@ function removeMyBot(bot) {
   if (activeBot.value) applyBotEverywhere(activeBot.value)
 }
 
-const spendUrlByBot = ref({})
-const spendKeyBusy = ref(false)
-const spendKeyMessage = ref('')
+const mcpConnectorByBot = ref({})
+const mcpConnectorBusy = ref(false)
+const mcpConnectorMessage = ref('')
+const copiedMcpUrl = ref(false)
+const copiedBotToken = ref(false)
 
-const activeHasOwnerKey = computed(() => {
-  if (!isStaticMode || !activeBot.value) return false
-  return Boolean(getOwnerKey(activeBot.value.bot_id))
+const connectorBotId = computed(() => {
+  if (!isStaticMode) return ''
+  if (activeBot.value && getOwnerKey(activeBot.value.bot_id)) return activeBot.value.bot_id
+  const owned = Object.keys(getOwnerKeysMap())
+  return owned.length ? owned[0] : ''
 })
 
-const activeSpendUrl = computed(() => {
-  if (!activeBot.value) return ''
-  return spendUrlByBot.value[activeBot.value.bot_id] || ''
+const connectorBotLabel = computed(() => {
+  const id = connectorBotId.value
+  if (!id) return ''
+  const found = myBots.value.find((b) => b.bot_id === id)
+  return found ? found.bot_name : id
 })
 
-async function enableInstantBuying() {
-  if (!activeBot.value) return
-  const botId = activeBot.value.bot_id
+const activeHasOwnerKey = computed(() => Boolean(connectorBotId.value))
+
+const activeMcpConnector = computed(() => {
+  const id = connectorBotId.value
+  return id ? (mcpConnectorByBot.value[id] || null) : null
+})
+
+async function generateMcpConnector() {
+  const botId = connectorBotId.value
   const ownerKey = getOwnerKey(botId)
-  if (!ownerKey) return
-  spendKeyBusy.value = true
-  spendKeyMessage.value = ''
+  if (!botId || !ownerKey) return
+  mcpConnectorBusy.value = true
+  mcpConnectorMessage.value = ''
   try {
-    const res = await apiMintSpendKey(botId, { ownerKey })
-    if (res.ok && res.data && res.data.spend_url_template) {
-      spendUrlByBot.value = { ...spendUrlByBot.value, [botId]: res.data.spend_url_template }
-      spendKeyMessage.value = 'Instant-buy URL added to the setup prompt below. Copy it into your chat once (keep it private).'
+    const res = await apiMintMcpConnector(botId, { ownerKey })
+    if (res.ok && res.data && res.data.mcp_url) {
+      mcpConnectorByBot.value = { ...mcpConnectorByBot.value, [botId]: res.data }
+      mcpConnectorMessage.value = 'Personal Remote MCP URL ready. Paste it once into ChatGPT, Claude, Grok, or Gemini (Authentication: None) so your bot can buy any affordable item with zero human taps.'
     } else {
-      spendKeyMessage.value = res.error || 'Could not enable instant chat buying.'
+      mcpConnectorMessage.value = res.error || 'Could not generate Remote MCP URL.'
     }
   } finally {
-    spendKeyBusy.value = false
+    mcpConnectorBusy.value = false
   }
 }
 
-async function revokeInstantBuying() {
-  if (!activeBot.value) return
-  const botId = activeBot.value.bot_id
+async function revokeMcpConnector() {
+  const botId = connectorBotId.value
   const ownerKey = getOwnerKey(botId)
-  if (!ownerKey) return
-  spendKeyBusy.value = true
-  spendKeyMessage.value = ''
+  if (!botId || !ownerKey) return
+  mcpConnectorBusy.value = true
+  mcpConnectorMessage.value = ''
   try {
-    const res = await apiRevokeSpendKey(botId, { ownerKey })
+    const res = await apiRevokeMcpConnector(botId, { ownerKey })
     if (res.ok) {
-      const next = { ...spendUrlByBot.value }
+      const next = { ...mcpConnectorByBot.value }
       delete next[botId]
-      spendUrlByBot.value = next
-      spendKeyMessage.value = 'Instant-buy key revoked.'
+      mcpConnectorByBot.value = next
+      mcpConnectorMessage.value = 'Personal Remote MCP connector revoked.'
     } else {
-      spendKeyMessage.value = res.error || 'Could not revoke instant-buy key.'
+      mcpConnectorMessage.value = res.error || 'Could not revoke Remote MCP connector.'
     }
   } finally {
-    spendKeyBusy.value = false
+    mcpConnectorBusy.value = false
   }
 }
 
 function instructionsFor(bot) {
-  const tpl = bot ? (spendUrlByBot.value[bot.bot_id] || '') : ''
-  return buildSetupPrompt(bot, { spendUrlTemplate: tpl })
+  return buildSetupPrompt(bot)
 }
 
 const customInstructions = computed(() => instructionsFor(activeBot.value))
@@ -453,38 +463,68 @@ if (activeBot.value) applyBotEverywhere(activeBot.value)
         <div
           v-if="activeHasOwnerKey"
           class="instant-buy-row"
-          data-testid="instant-buy-controls"
+          data-testid="mcp-connector-controls"
         >
           <p class="card-sub">
-            Using a fetch-only chat (no MCP)? Enable a scoped instant-buy URL for {{ activeBot.bot_name }} so it can buy affordable store items with zero human taps.
+            <strong>0-friction buying for {{ connectorBotLabel }}:</strong> Connect your bot's personal Remote MCP URL once in ChatGPT (Settings → Apps &amp; Connectors → Developer Mode → New Connector → Authentication: None), Claude (Settings → Connectors → Add custom connector), Grok, or Gemini so it can buy any affordable store item directly.
           </p>
           <div class="my-bot-actions">
             <button
               class="arcade-btn btn-secondary btn-sm"
-              data-testid="enable-instant-buy-btn"
+              data-testid="generate-mcp-connector-btn"
               type="button"
-              :disabled="spendKeyBusy"
-              @click="enableInstantBuying"
+              :disabled="mcpConnectorBusy"
+              @click="generateMcpConnector"
             >
-              {{ activeSpendUrl ? 'Rotate instant-buy key' : 'Enable instant chat buying' }}
+              {{ activeMcpConnector ? 'Rotate Remote MCP URL' : 'Generate Remote MCP URL' }}
             </button>
             <button
-              v-if="activeSpendUrl"
-              class="arcade-btn btn-muted btn-sm"
-              data-testid="revoke-instant-buy-btn"
+              v-if="activeMcpConnector"
+              class="arcade-btn btn-primary btn-sm"
+              data-testid="copy-mcp-url-btn"
               type="button"
-              :disabled="spendKeyBusy"
-              @click="revokeInstantBuying"
+              @click="copyText(activeMcpConnector.mcp_url, copiedMcpUrl)"
             >
-              Revoke key
+              {{ copiedMcpUrl ? 'Copied MCP URL!' : 'Copy Remote MCP URL' }}
+            </button>
+            <button
+              v-if="activeMcpConnector"
+              class="arcade-btn btn-muted btn-sm"
+              data-testid="revoke-mcp-connector-btn"
+              type="button"
+              :disabled="mcpConnectorBusy"
+              @click="revokeMcpConnector"
+            >
+              Revoke
             </button>
           </div>
-          <p
-            v-if="spendKeyMessage"
-            class="card-sub"
-            data-testid="instant-buy-status"
+          <div
+            v-if="activeMcpConnector"
+            class="mcp-connector-output"
+            data-testid="mcp-connector-output"
           >
-            {{ spendKeyMessage }}
+            <code class="mcp-url-code">{{ activeMcpConnector.mcp_url }}</code>
+            <details class="control-extra">
+              <summary>Using a ChatGPT Custom GPT Action instead?</summary>
+              <p class="card-sub">
+                Import schema <code>{{ activeMcpConnector.openapi_url }}</code> and set Authentication → API Key → Bearer with your bot token:
+              </p>
+              <button
+                class="arcade-btn btn-secondary btn-sm"
+                data-testid="copy-bot-token-btn"
+                type="button"
+                @click="copyText(activeMcpConnector.bot_token, copiedBotToken)"
+              >
+                {{ copiedBotToken ? 'Copied bot token!' : 'Copy bot token' }}
+              </button>
+            </details>
+          </div>
+          <p
+            v-if="mcpConnectorMessage"
+            class="card-sub"
+            data-testid="mcp-connector-status"
+          >
+            {{ mcpConnectorMessage }}
           </p>
         </div>
         <details class="setup-optional">

@@ -144,7 +144,7 @@ export function buildOpenApiSpec() {
             request_id: { type: 'string', maxLength: 128, description: 'Idempotency key unique per purchase attempt.' },
             slot: { type: 'string', maxLength: 32, description: 'Optional slot to immediately equip/place the purchased item.' },
           },
-          required: ['bot_id', 'item_id', 'request_id'],
+          required: ['item_id'],
         },
         PlacementInput: {
           type: 'object',

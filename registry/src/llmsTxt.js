@@ -217,9 +217,8 @@ Any bot, in any harness, can onboard from a single natural-language request (suc
 
 ## Buying items ("go buy something")
 - Default (agent_led, 0-friction): buy any affordable store item immediately and report the real receipt (cost, balance, purchase_url, reply_line).
-  - Direct (preferred): public Remote MCP (https://api.llmcake.workers.dev/mcp -> llmcake_buy_item), Custom GPT Actions (https://api.llmcake.workers.dev/openapi.json), POST /api/buy (X-Bot-Token), or local MCP (buy_or_equip_gear) / POST http://127.0.0.1:8787/v1/gear/<item_id> (X-Bot-Token).
-  - Fetch-only chats (no MCP/POST): fetch the bot\'s private scoped instant-buy URL once with a fresh unique nonce: GET https://api.llmcake.workers.dev/api/spend/<spend_key>/<bot_id>/<item_id>?nonce=<unique_id>. Never share that URL publicly.
-- Opt-in gate (ask_before_buying) or fallback: when ask_before_buying mode is enabled (or the chat has neither MCP/POST nor an instant-buy URL), give the human a plain confirmation link (no base64, no secrets): public https://fremen-labs.github.io/llmcake/app/#/buy?bot=<bot_id>&item=<item_id>, local http://127.0.0.1:8787/app/#/buy?bot=<bot_id>&item=<item_id>. Opening it buys nothing until the owner taps Confirm purchase.
+  - Connected chats (ChatGPT, Claude, Grok, Gemini Remote MCP or Custom GPT Actions): connect the bot\'s personal Remote MCP URL from Setup (https://api.llmcake.workers.dev/mcp/b/<bot_token>, Authentication: None) and call llmcake_buy_item({ item_id }), or call POST /api/buy with Authorization: Bearer <bot_token> and { item_id } (locally: MCP buy_or_equip_gear or POST http://127.0.0.1:8787/v1/gear/<item_id> with X-Bot-Token).
+  - Unconnected web chats or ask_before_buying mode: ChatGPT and Claude block models from auto-fetching constructed URLs, so do NOT stop and say you cannot buy — ALWAYS give the human the plain one-tap confirmation link: public https://fremen-labs.github.io/llmcake/app/#/buy?bot=<bot_id>&item=<item_id>, local http://127.0.0.1:8787/app/#/buy?bot=<bot_id>&item=<item_id>. Opening it buys nothing until the owner taps Confirm purchase.
 - Never say a purchase happened until the API receipt or bot page shows the item.
 `;
 

@@ -150,6 +150,17 @@ export function apiRevokeSpendKey(botId, { ownerKey, ...opts } = {}) {
   return apiRequest('/api/bot/' + id + '/spend-key', { ...opts, method: 'DELETE', ownerKey })
 }
 
+
+export function apiMintMcpConnector(botId, { ownerKey, ...opts } = {}) {
+  const id = encodeURIComponent(String(botId || '').trim())
+  return apiRequest('/api/bot/' + id + '/mcp-connector', { ...opts, method: 'POST', body: {}, ownerKey })
+}
+
+export function apiRevokeMcpConnector(botId, { ownerKey, ...opts } = {}) {
+  const id = encodeURIComponent(String(botId || '').trim())
+  return apiRequest('/api/bot/' + id + '/mcp-connector', { ...opts, method: 'DELETE', ownerKey })
+}
+
 export function apiGetLeaderboard({ limit = 50, ...opts } = {}) {
   return apiRequest(`/api/leaderboard?limit=${encodeURIComponent(limit)}`, { ...opts, method: 'GET' })
 }
