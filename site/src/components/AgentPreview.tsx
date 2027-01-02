@@ -412,6 +412,7 @@ function AgentPreviewView() {
               room={isPlainRoom ? "none" : sceneRoom}
               furniture={isPlainRoom ? [] : roomPieces}
               layout={isPlainRoom ? undefined : sceneLayout}
+              occupied={arcadeMachines}
             />
           ) : null}
           {plateSrc ? null : <div className="voxel-contact" aria-hidden="true" />}

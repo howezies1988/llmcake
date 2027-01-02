@@ -33,6 +33,7 @@ export function choosePileSpots(
   layout: unknown,
   count: number,
   heights?: number[],
+  occupied?: unknown,
 ): { left: number; bottom: number }[]
 export function buildCakePiles(input?: {
   balance?: number
@@ -41,4 +42,5 @@ export function buildCakePiles(input?: {
   room?: string
   furniture?: unknown
   layout?: unknown
+  occupied?: unknown
 }): CakePile[]

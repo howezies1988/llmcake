@@ -174,6 +174,26 @@ function controlBlocked(spot) {
   return pileRight > 64.2 && spot.bottom > 70
 }
 
+function occupiedBoxes(occupied) {
+  const boxes = []
+  for (const item of occupied || []) {
+    if (!item) continue
+    const left = Number(item.left)
+    const width = Number(item.width)
+    const top = Number(item.top)
+    const height = Number(item.height)
+    const bottom = Number.isFinite(Number(item.bottom)) ? Number(item.bottom) : top + height
+    if (!(width > 0) || !Number.isFinite(left) || !Number.isFinite(top) || !Number.isFinite(bottom)) continue
+    boxes.push({
+      left,
+      right: left + width,
+      top,
+      bottom,
+    })
+  }
+  return boxes
+}
+
 function spotOpen(spot, boxes, layout, height) {
   return !controlBlocked(spot)
     && !walkBlocked(spot, layout, height)
@@ -186,10 +206,10 @@ function farEnough(chosen, spot) {
   ))
 }
 
-export function choosePileSpots(botId, room, furniture, layout, count, heights) {
+export function choosePileSpots(botId, room, furniture, layout, count, heights, occupied) {
   const key = room && ROOM_SPOTS[room] ? room : 'none'
   const spots = ROOM_SPOTS[key]
-  const boxes = furnitureBoxes(furniture, key === 'none' ? '' : key)
+  const boxes = furnitureBoxes(furniture, key === 'none' ? '' : key).concat(occupiedBoxes(occupied))
   const needed = Array.from({ length: Math.max(0, count) }, (_, index) => (
     Array.isArray(heights) && Number.isFinite(heights[index]) ? heights[index] : 34
   ))
@@ -246,7 +266,7 @@ function packPiles(cakeCount, sliceCount, pileLimit = MAX_PILES) {
   return piles
 }
 
-export function buildCakePiles({ balance, slicesPerCake, botId, room, furniture, layout } = {}) {
+export function buildCakePiles({ balance, slicesPerCake, botId, room, furniture, layout, occupied } = {}) {
   const counts = ownedPileCounts(balance, slicesPerCake)
   if (counts.wallet <= 0) return []
   const cakeItems = []
@@ -275,11 +295,11 @@ export function buildCakePiles({ balance, slicesPerCake, botId, room, furniture,
   ))
   // Tall slice-topped towers need a lower floor spot than a plain cake stack.
   packed = packed.slice().sort((a, b) => (b.cakes + b.slices) - (a.cakes + a.slices))
-  let spots = choosePileSpots(botId, room || 'none', furniture, layout, packed.length, heightsFor(packed))
+  let spots = choosePileSpots(botId, room || 'none', furniture, layout, packed.length, heightsFor(packed), occupied)
   if (spots.length < packed.length) {
     packed = packPiles(cakeItems.length, sliceItems.length, spots.length)
     packed = packed.slice().sort((a, b) => (b.cakes + b.slices) - (a.cakes + a.slices))
-    spots = choosePileSpots(botId, room || 'none', furniture, layout, packed.length, heightsFor(packed))
+    spots = choosePileSpots(botId, room || 'none', furniture, layout, packed.length, heightsFor(packed), occupied)
   }
   let cakeAt = 0
   let sliceAt = 0

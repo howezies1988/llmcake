@@ -8,6 +8,7 @@ import {
   itemJitter,
   ownedPileCounts,
 } from '../../../shared/cakePiles.js'
+import { placeArcadeMachines } from '../../../shared/arcadeMachine.js'
 
 function kinds(pile) {
   return pile.items.map((item) => item.kind)
@@ -171,4 +172,80 @@ test('kitchen piles stay off the dining table, chairs, and the walk spot', () =>
 
   const plain = buildCakePiles({ balance: 200, botId: 'default', room: 'none' })
   assert.equal(plain.length, 5)
+})
+
+function pileTowerHeight(pile) {
+  let height = 0
+  pile.items.forEach((item, index) => {
+    const piece = item.kind === 'slice' ? 10 : 15
+    height += index === 0 ? piece : (item.kind === 'slice' ? 4.8 : 8.3)
+  })
+  return Math.max(16, height + 1)
+}
+
+function pileHitsMachine(pile, machine) {
+  const left = pile.left - 4.2
+  const right = pile.left + 4.2
+  const bottom = pile.bottom
+  const top = pile.bottom - pileTowerHeight(pile)
+  const machineRight = machine.left + machine.width
+  const machineBottom = Number.isFinite(machine.bottom) ? machine.bottom : machine.top + machine.height
+  return left < machineRight && right > machine.left && top < machineBottom && bottom > machine.top
+}
+
+test('cake piles stay off arcade machines and keep the 10px zoom gap', () => {
+  const rooms = [
+    { room: 'none', layout: { avatar: { left: 50, bottom_y: 84 } }, furniture: [] },
+    { room: 'kitchen', layout: { avatar: { left: 70, bottom_y: 80 }, datums: { floor_y: 0.395 } }, furniture: [] },
+    { room: 'living_room', layout: { avatar: { left: 50, bottom_y: 84 }, datums: { floor_y: 0.435 } }, furniture: [] },
+  ]
+  for (const scene of rooms) {
+    const machines = placeArcadeMachines({
+      room: scene.room,
+      layout: scene.layout,
+      pieces: scene.furniture,
+      unlockedCount: 2,
+    })
+    assert.ok(machines.length >= 1, `${scene.room} should place an arcade machine`)
+    const kept = placeArcadeMachines({
+      room: scene.room,
+      layout: scene.layout,
+      pieces: scene.furniture,
+      unlockedCount: 2,
+    })
+    assert.deepEqual(kept.map((machine) => machine.spot), machines.map((machine) => machine.spot))
+
+    const uncovered = buildCakePiles({
+      balance: 30,
+      botId: 'default',
+      room: scene.room,
+      furniture: scene.furniture,
+      layout: scene.layout,
+    })
+    if (scene.room === 'none') {
+      assert.equal(
+        uncovered.some((pile) => machines.some((machine) => pileHitsMachine(pile, machine))),
+        true,
+        'plain-room piles cover an arcade machine when placement ignores it',
+      )
+    }
+
+    const piles = buildCakePiles({
+      balance: 30,
+      botId: 'default',
+      room: scene.room,
+      furniture: scene.furniture,
+      layout: scene.layout,
+      occupied: machines,
+    })
+    assert.ok(piles.length >= 1, `${scene.room} should still place cake piles`)
+    for (const pile of piles) {
+      assert.equal(
+        machines.some((machine) => pileHitsMachine(pile, machine)),
+        false,
+        `${scene.room} pile at ${pile.left},${pile.bottom} covers an arcade machine`,
+      )
+      assert.equal(pile.left + 4.4 > 64.2 && pile.bottom > 70, false)
+    }
+  }
 })

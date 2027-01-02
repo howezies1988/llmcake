@@ -38,6 +38,7 @@ export function CakePiles({
   room,
   furniture,
   layout,
+  occupied,
 }: {
   balance: number;
   slicesPerCake: number;
@@ -45,6 +46,7 @@ export function CakePiles({
   room: string;
   furniture: PilePiece[];
   layout?: { avatar?: { left?: number; bottom_y?: number } };
+  occupied?: { left: number; top: number; width: number; height: number; bottom?: number }[];
 }) {
   const piles = buildCakePiles({
     balance,
@@ -53,6 +55,7 @@ export function CakePiles({
     room: room || "none",
     furniture,
     layout,
+    occupied,
   });
   const layerRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
