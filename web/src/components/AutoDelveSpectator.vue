@@ -13,6 +13,27 @@ const canvasRef = ref(null)
 const frameIdx = ref(0)
 const playing = ref(true)
 const speed = ref(2)
+const isFullscreen = ref(false)
+let resumeAfterHidden = false
+
+function onVisibilityChange() {
+  if (globalThis.document?.hidden) {
+    resumeAfterHidden = playing.value
+    if (playing.value) stopLoop()
+  } else if (resumeAfterHidden) {
+    resumeAfterHidden = false
+    startLoop()
+  }
+}
+
+function toggleFullscreen() {
+  isFullscreen.value = !isFullscreen.value
+  const doc = globalThis.document
+  if (!doc) return
+  for (const el of [doc.documentElement, doc.body]) {
+    if (el) el.style.overflow = isFullscreen.value ? 'hidden' : ''
+  }
+}
 let playTimer = null
 
 const TILE = 26
@@ -221,16 +242,20 @@ watch(frameIdx, () => {
 onMounted(() => {
   renderFrame()
   startLoop()
+  globalThis.document?.addEventListener('visibilitychange', onVisibilityChange)
 })
 
 onUnmounted(() => {
   stopLoop()
+  globalThis.document?.removeEventListener('visibilitychange', onVisibilityChange)
+  if (isFullscreen.value) toggleFullscreen()
 })
 </script>
 
 <template>
+  <Teleport to="body" :disabled="!isFullscreen">
   <section
-    class="spectator-tv"
+    :class="['spectator-tv', { 'is-fullscreen': isFullscreen }]"
     data-testid="auto-delve-spectator"
   >
     <div class="tv-topbar">
@@ -261,6 +286,14 @@ onUnmounted(() => {
           @click="emit('run-again', { daily: false, hardcore: Boolean(replay.hardcore) })"
         >
           {{ busy ? 'Simulating…' : '🎲 New Practice Delve' }}
+        </button>
+        <button
+          class="tv-btn"
+          data-testid="spectator-fullscreen-btn"
+          type="button"
+          @click="toggleFullscreen"
+        >
+          {{ isFullscreen ? '✕ Exit Full' : '⛶ Fullscreen' }}
         </button>
         <button
           class="tv-btn tv-btn-cyan"
@@ -381,6 +414,7 @@ onUnmounted(() => {
       </aside>
     </div>
   </section>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -421,4 +455,33 @@ onUnmounted(() => {
 .rar.legendary { background: #b45309; color: #fef08a; }
 .tv-summary { margin-top: 0.6rem; padding-top: 0.55rem; border-top: 0.0625rem dashed var(--ui-border); font-size: 0.75rem; color: #e2e8f0; }
 .tv-summary p { margin: 0.35rem 0 0; color: #94a3b8; }
+
+.spectator-tv.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  width: 100vw;
+  height: 100vh;
+  width: 100dvw;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  box-sizing: border-box;
+  border-radius: 0;
+}
+.tv-canvas {
+  max-width: 100%;
+  height: auto;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .tv-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .tv-transport {
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+}
+
 </style>

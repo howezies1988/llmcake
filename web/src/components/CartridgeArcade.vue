@@ -569,7 +569,7 @@ onUnmounted(() => {
 
 <template>
   <section
-    class="arcade-cabinet"
+    :class="['arcade-cabinet', { 'is-playing': Boolean(activeSession || activeReplay) }]"
     data-testid="cartridge-arcade"
   >
     <header class="cabinet-bezel">
@@ -1741,5 +1741,35 @@ onUnmounted(() => {
 .best-tile strong {
   font-size: 1.05rem;
   color: #ffd166;
+}
+
+/* === Mobile-first arcade lobby tap targets & iOS input zoom prevention === */
+@media (max-width: 900px), (pointer: coarse) {
+  .cartridge-arcade .arcade-btn,
+  .cartridge-arcade .crypt-diff-btn,
+  .cartridge-arcade .secret-term-btn,
+  .cartridge-arcade .avatar-chip,
+  .cartridge-arcade .lb-tab {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .cartridge-arcade input[type="text"],
+  .cartridge-arcade input[type="search"],
+  .cartridge-arcade select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .cartridge-arcade {
+    overflow-x: clip;
+  }
+}
+
+
+/* Phones: once a cartridge is inserted, drop the lobby bezel so the game starts on screen */
+@media (max-width: 760px) {
+  .arcade-cabinet.is-playing > .cabinet-bezel,
+  .arcade-cabinet.is-playing > .secret-banner {
+    display: none;
+  }
 }
 </style>

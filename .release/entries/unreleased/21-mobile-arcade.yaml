@@ -1,0 +1,18 @@
+type: feature
+component: web
+title: Make local and public arcade games mobile-first
+customerImpact: Every arcade game now plays smoothly on iPhone Safari and mobile browsers with dedicated touch controls, working portrait and landscape fullscreen, auto-pause, and 44px+ tap targets.
+author: jonathan
+description: |
+  Redesigned mobile gameplay across Sugar Crypt, The Bakery Below (MUD),
+  Auto-Delve Spectator, and the Cartridge Arcade lobby for both the local and
+  public static builds. Touch devices get a multitouch virtual analog joystick
+  (with a 90s handheld TURBO toggle and Konami direction easter egg), direct
+  canvas swipe movement, large right-thumb action buttons, and a MUD touch
+  compass pad while keeping desktop keyboard controls unchanged. Pseudo-fullscreen
+  uses dynamic viewport units, safe-area insets (viewport-fit=cover), locked
+  page scroll with position restoration, and an always-reachable Exit button on
+  iOS Safari where native element fullscreen is unavailable. Added auto-pause on
+  tab hide and orientation change, mobile audio gesture unlock and background
+  suspend, anti-zoom 16px inputs, and Playwright mobile E2E coverage. A polish pass makes the Sugar Crypt portrait play view fill the screen with a follow camera, replaces the clipped dock with a Gear sheet available in landscape, and tightens the Bakery MUD compass, More drawer, and header menu for touch.
+docs:

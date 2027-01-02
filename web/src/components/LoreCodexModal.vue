@@ -155,4 +155,16 @@ onUnmounted(() => globalThis.window.removeEventListener('keydown', onKey))
   color: var(--muted);
   font-style: italic;
 }
+
+@media (max-width: 900px), (pointer: coarse) {
+  .lore-modal button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .lore-modal {
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+}
+
 </style>

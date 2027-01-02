@@ -291,4 +291,19 @@ function onToggleAuto() {
 .jb-chip-bpm { margin-left: auto; color: #94a3b8; font-size: 0.64rem; }
 .jb-track-chip.active { border-color: var(--ui-border); background: #2b1d4d; color: #ffffff; }
 .jb-dot { width: 0.5rem; height: 0.5rem; border-radius: 62.4375rem; flex-shrink: 0; }
+
+@media (max-width: 900px), (pointer: coarse) {
+  .jukebox-wrap button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+
+/* Phones: keep the track name on one line instead of breaking it letter by letter */
+@media (max-width: 640px), (pointer: coarse) {
+  .jukebox-pill { flex-wrap: wrap; max-width: 100%; row-gap: 0.35rem; }
+  .jb-meta-btn { flex: 1 1 auto; min-width: max-content; }
+  .jb-title, .jb-bpm { white-space: nowrap; }
+}
 </style>

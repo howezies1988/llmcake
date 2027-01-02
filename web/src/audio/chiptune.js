@@ -728,8 +728,26 @@ class ChiptuneEngine {
       if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {})
       this.startPending()
     }
-    for (const ev of ['pointerdown', 'keydown', 'touchstart']) {
+    for (const ev of ['pointerdown', 'keydown', 'touchstart', 'touchend', 'click']) {
       win.addEventListener(ev, unlock, { capture: true, passive: true })
+    }
+    const doc = globalThis.document
+    if (doc && typeof doc.addEventListener === 'function') {
+      doc.addEventListener('visibilitychange', () => {
+        if (doc.hidden) {
+          this._resumeAfterHidden = this.playing && !this.paused && !this.muted
+          if (this._resumeAfterHidden) this.pause()
+          if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {})
+        } else {
+          if (this.ctx && this.ctx.state === 'suspended' && this.gestureUnlocked) {
+            this.ctx.resume().catch(() => {})
+          }
+          if (this._resumeAfterHidden) {
+            this._resumeAfterHidden = false
+            this.resume()
+          }
+        }
+      })
     }
   }
 
