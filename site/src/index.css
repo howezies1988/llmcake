@@ -625,8 +625,13 @@ body.stage-fullscreen-open .arcade-nav {
 .cake-pile-layer {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 1;
   pointer-events: none;
+}
+
+.avatar-stage.staged.kitchen .cake-pile-layer,
+.avatar-stage.staged.living-room .cake-pile-layer {
+  z-index: 0;
 }
 
 .cake-pile {
@@ -655,8 +660,22 @@ body.stage-fullscreen-open .arcade-nav {
   height: auto;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  filter: drop-shadow(0.0625rem 0 0 #2e0a0a);
+  /* Same brown outline as the gear sprites, plus the muted blue-brown grade
+     baked into the tool overlays, dimmed so the cakes sit in the room. */
+  filter: sepia(0.38) hue-rotate(-16deg) saturate(0.36) brightness(0.5) drop-shadow(0.0625rem 0 0 #2e0a0a);
   transform: translateX(var(--cake-jitter, 0px));
+}
+
+.avatar-stage.plain[data-tod="morning"] .cake-pile img {
+  filter: sepia(0.38) hue-rotate(-14deg) saturate(0.36) brightness(0.52) drop-shadow(0.0625rem 0 0 #2e0a0a);
+}
+
+.avatar-stage.plain[data-tod="evening"] .cake-pile img {
+  filter: sepia(0.42) hue-rotate(-12deg) saturate(0.32) brightness(0.42) drop-shadow(0.0625rem 0 0 #2e0a0a);
+}
+
+.avatar-stage.plain[data-tod="night"] .cake-pile img {
+  filter: sepia(0.3) hue-rotate(-10deg) saturate(0.28) brightness(0.32) drop-shadow(0.0625rem 0 0 #2e0a0a);
 }
 
 .cake-pile-cake {
@@ -668,7 +687,7 @@ body.stage-fullscreen-open .arcade-nav {
 }
 
 .cake-pile img + img {
-  margin-bottom: -26%;
+  margin-bottom: -48%;
 }
 
 .avatar-stage-plate {

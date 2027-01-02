@@ -6,10 +6,13 @@
 export const SLICES_PER_CAKE = 7
 export const PILE_CAP = 3
 export const MAX_PILES = 5
+export const MAX_SLICES_ON_CAKE = 2
 
+// Flavors whose source alpha is outline-only or has open body gaps stay out.
 export const CAKE_FLAVORS = [
   'caramel',
   'coffee-walnut',
+  'cookies-and-cream',
   'lemon',
   'raspberry',
   'raspberry-vanilla',
@@ -20,35 +23,33 @@ export const CAKE_FLAVORS = [
 ]
 
 const ROOM_SPOTS = {
-  // Kitchen floor in the open corridor, clear of the dining set, fridge,
-  // back counters, character stand, and the zoom/fullscreen controls.
   kitchen: [
-    { left: 45, bottom: 97 },
-    { left: 53, bottom: 97 },
-    { left: 45, bottom: 94 },
-    { left: 53, bottom: 94 },
-    { left: 49, bottom: 96 },
+    { left: 46, bottom: 99 },
+    { left: 58, bottom: 99 },
+    { left: 12, bottom: 98 },
+    { left: 52, bottom: 96 },
+    { left: 62, bottom: 94 },
   ],
   living_room: [
-    { left: 42, bottom: 96 },
-    { left: 54, bottom: 96 },
-    { left: 48, bottom: 86 },
-    { left: 60, bottom: 88 },
-    { left: 38, bottom: 90 },
+    { left: 36, bottom: 98 },
+    { left: 58, bottom: 98 },
+    { left: 46, bottom: 97 },
+    { left: 34, bottom: 92 },
+    { left: 60, bottom: 92 },
   ],
   bedroom: [
-    { left: 16, bottom: 92 },
-    { left: 28, bottom: 94 },
-    { left: 18, bottom: 80 },
-    { left: 70, bottom: 92 },
-    { left: 66, bottom: 78 },
+    { left: 16, bottom: 90 },
+    { left: 18, bottom: 78 },
+    { left: 30, bottom: 72 },
+    { left: 70, bottom: 70 },
+    { left: 66, bottom: 92 },
   ],
   bathroom: [
-    { left: 18, bottom: 94 },
+    { left: 18, bottom: 92 },
+    { left: 22, bottom: 80 },
+    { left: 34, bottom: 74 },
     { left: 30, bottom: 96 },
-    { left: 22, bottom: 84 },
-    { left: 36, bottom: 88 },
-    { left: 64, bottom: 92 },
+    { left: 66, bottom: 92 },
   ],
   none: [
     { left: 20, bottom: 78 },
@@ -98,143 +99,144 @@ function furnitureBoxes(furniture, room) {
   for (const piece of furniture || []) {
     if (piece && piece.fixture) continue
     const slot = piece && piece.slots && room ? piece.slots[room] : null
-    if (!slot || !(slot.width > 0) || !(slot.height > 0)) continue
-    const bottomY = Number(slot.bottom_y)
-    const bottom = slot.anchor === 'bottom' && Number.isFinite(bottomY)
-      ? bottomY
-      : (Number.isFinite(bottomY) ? bottomY : Number(slot.top) + Number(slot.height))
-    const top = slot.anchor === 'bottom' && Number.isFinite(bottomY)
-      ? bottomY - Number(slot.height)
-      : Number(slot.top)
-    const spriteAspect = Number(piece.width) > 0 && Number(piece.height) > 0
-      ? Number(piece.width) / Number(piece.height)
-      : 0
-    const fitted = room === 'kitchen' || room === 'living_room' || room === 'bedroom' || room === 'bathroom'
-    const width = fitted && spriteAspect > 0
-      ? Number(slot.height) * spriteAspect / stageAspect
-      : Number(slot.width)
-    const left = fitted && spriteAspect > 0
-      ? Number(slot.left) + (Number(slot.width) - width) / 2
-      : Number(slot.left)
-    boxes.push({ left, right: left + width, top, bottom })
+    if (slot && slot.width > 0 && slot.height > 0) {
+      const bottomY = Number(slot.bottom_y)
+      const bottom = slot.anchor === 'bottom' && Number.isFinite(bottomY)
+        ? bottomY
+        : (Number.isFinite(bottomY) ? bottomY : Number(slot.top) + Number(slot.height))
+      const top = slot.anchor === 'bottom' && Number.isFinite(bottomY)
+        ? bottomY - Number(slot.height)
+        : Number(slot.top)
+      const spriteAspect = Number(piece.width) > 0 && Number(piece.height) > 0
+        ? Number(piece.width) / Number(piece.height)
+        : 0
+      const fitted = room === 'kitchen' || room === 'living_room' || room === 'bedroom' || room === 'bathroom'
+      const width = fitted && spriteAspect > 0
+        ? Number(slot.height) * spriteAspect / stageAspect
+        : Number(slot.width)
+      const left = fitted && spriteAspect > 0
+        ? Number(slot.left) + (Number(slot.width) - width) / 2
+        : Number(slot.left)
+      boxes.push({ left, right: left + width, top, bottom })
+      continue
+    }
+    // Match the live furniture fallback when a piece has no room slot.
+    const srcW = Number(piece && piece.width) > 0 ? Number(piece.width) : 96
+    const srcH = Number(piece && piece.height) > 0 ? Number(piece.height) : 96
+    const height = Math.min(100, (srcH / 512) * 0.82 * 100)
+    const width = height * (srcW / srcH) / stageAspect
+    const left = Math.max(0, Math.min(Number(piece && piece.x) || 0, 100 - width))
+    const top = Math.max(0, Math.min(Number(piece && piece.y) || 0, 100 - height))
+    boxes.push({ left, right: left + width, top, bottom: top + height })
   }
   return boxes
 }
 
-function overlaps(spot, box) {
-  // Piles are 8% wide and can rise through a 3-cake tower plus slices.
-  const left = spot.left - 6
-  const right = spot.left + 6
-  const bottom = spot.bottom + 1
-  const top = spot.bottom - 30
+function pileHeight(items) {
+  let height = 0
+  items.forEach((item, index) => {
+    const piece = item && item.kind === 'slice' ? 10 : 15
+    height += index === 0 ? piece : (item && item.kind === 'slice' ? 4.8 : 8.3)
+  })
+  return Math.max(16, height + 1)
+}
+
+function overlaps(spot, box, height = 34) {
+  // Collide the whole tower, not just the floor contact, so a pile cannot
+  // stand in front of a chair and still cover it.
+  const left = spot.left - 4.8
+  const right = spot.left + 4.8
+  const bottom = spot.bottom
+  const top = spot.bottom - height
   return left < box.right && right > box.left && top < box.bottom && bottom > box.top
 }
 
-function walkBlocked(spot, layout) {
+function walkBlocked(spot, layout, height = 16) {
   const home = Number(layout && layout.avatar && layout.avatar.left)
   const stand = Number(layout && layout.avatar && layout.avatar.bottom_y)
   if (!Number.isFinite(home) || !Number.isFinite(stand)) return false
-  return Math.abs(spot.left - home) < 16 && Math.abs(spot.bottom - stand) < 20
+  // Keep the tower off the character's body. A pile in the foreground can sit
+  // nearer the feet than one standing at the same depth as the avatar.
+  const pileTop = spot.bottom - height
+  const bodyTop = stand - 28
+  const bodyBottom = stand + 2
+  if (!(spot.bottom > bodyTop && pileTop < bodyBottom)) return false
+  const inFront = spot.bottom >= stand + 10
+  return Math.abs(spot.left - home) < (inFront ? 8 : 12)
 }
 
 function controlBlocked(spot) {
   return spot.left > 70 && spot.bottom > 74
 }
 
-export function choosePileSpots(botId, room, furniture, layout, count) {
+function spotOpen(spot, boxes, layout, height) {
+  return !controlBlocked(spot)
+    && !walkBlocked(spot, layout, height)
+    && !boxes.some((box) => overlaps(spot, box, height))
+}
+
+function farEnough(chosen, spot) {
+  return chosen.every((prev) => (
+    Math.abs(prev.left - spot.left) >= 9 || Math.abs(prev.bottom - spot.bottom) >= 18
+  ))
+}
+
+export function choosePileSpots(botId, room, furniture, layout, count, heights) {
   const key = room && ROOM_SPOTS[room] ? room : 'none'
   const spots = ROOM_SPOTS[key]
   const boxes = furnitureBoxes(furniture, key === 'none' ? '' : key)
-  const open = spots.filter((spot) => (
-    !controlBlocked(spot)
-    && !walkBlocked(spot, layout)
-    && !boxes.some((box) => overlaps(spot, box))
+  const needed = Array.from({ length: Math.max(0, count) }, (_, index) => (
+    Array.isArray(heights) && Number.isFinite(heights[index]) ? heights[index] : 34
   ))
-  const pool = open
-  const start = pool.length ? hashSeed(botId || 'baker') % pool.length : 0
-  const chosen = []
-  const farEnough = (spot) => chosen.every((prev) => (
-    Math.abs(prev.left - spot.left) >= 4 || Math.abs(prev.bottom - spot.bottom) >= 3
-  ))
-  for (let n = 0; n < pool.length && chosen.length < count; n += 1) {
-    const spot = pool[(start + n) % pool.length]
-    if (farEnough(spot)) chosen.push(spot)
-  }
-  const extras = spots.filter((spot) => (
-    !controlBlocked(spot)
-    && !walkBlocked(spot, layout)
-    && !boxes.some((box) => overlaps(spot, box))
-  ))
-  for (let n = 0; n < extras.length && chosen.length < count; n += 1) {
-    const spot = extras[n]
-    if (farEnough(spot) && !chosen.includes(spot)) chosen.push(spot)
-  }
   const candidates = []
-  const leftMin = key === 'kitchen' ? 45 : 16
-  const leftMax = key === 'kitchen' ? 54 : 68
-  const leftStep = key === 'kitchen' ? 2 : 4
-  const bottoms = key === 'kitchen' ? [94, 96, 97] : [72, 76, 80, 84, 88, 92, 96]
-  for (let left = leftMin; left <= leftMax; left += leftStep) {
-    for (const bottom of bottoms) {
+  const start = spots.length ? hashSeed(botId || 'baker') % spots.length : 0
+  for (let n = 0; n < spots.length; n += 1) candidates.push(spots[(start + n) % spots.length])
+  for (let left = 10; left <= 66; left += 2) {
+    for (const bottom of [72, 76, 80, 84, 88, 90, 92, 94, 96, 97, 98, 99]) {
       candidates.push({ left, bottom })
     }
   }
-  for (const spot of candidates) {
-    if (chosen.length >= count) break
-    if (controlBlocked(spot) || walkBlocked(spot, layout)) continue
-    if (boxes.some((box) => overlaps(spot, box))) continue
-    if (!farEnough(spot) || chosen.includes(spot)) continue
+  const chosen = []
+  for (const height of needed) {
+    const spot = candidates.find((candidate) => (
+      spotOpen(candidate, boxes, layout, height)
+      && farEnough(chosen, candidate)
+      && !chosen.some((prev) => prev.left === candidate.left && prev.bottom === candidate.bottom)
+    ))
+    if (!spot) break
     chosen.push(spot)
   }
   return chosen
 }
 
-const MAX_SLICES_ON_CAKE = 2
-
-function packPiles(cakeCount, sliceCount) {
+function packPiles(cakeCount, sliceCount, pileLimit = MAX_PILES) {
+  const limit = Math.max(0, Math.min(MAX_PILES, pileLimit))
   const piles = []
+  if (limit <= 0) return piles
   if (cakeCount <= 0) {
-    let remainSlices = Math.min(sliceCount, PILE_CAP * MAX_PILES)
-    while (remainSlices > 0 && piles.length < MAX_PILES) {
+    let remainSlices = sliceCount
+    while (remainSlices > 0 && piles.length < limit) {
       const n = Math.min(PILE_CAP, remainSlices)
       piles.push({ cakes: 0, slices: n })
       remainSlices -= n
     }
     return piles
   }
-
-  const remainCakes = Math.min(cakeCount, PILE_CAP * MAX_PILES)
-  let remainSlices = sliceCount
-  if (remainSlices <= 0) {
-    let left = remainCakes
-    while (left > 0 && piles.length < MAX_PILES) {
-      const n = Math.min(PILE_CAP, left)
-      piles.push({ cakes: n, slices: 0 })
-      left -= n
-    }
-    return piles
+  let remainCakes = Math.min(cakeCount, PILE_CAP * limit)
+  while (remainCakes > 0 && piles.length < limit) {
+    const n = Math.min(PILE_CAP, remainCakes)
+    piles.push({ cakes: n, slices: 0 })
+    remainCakes -= n
   }
-
-  const minTowers = Math.ceil(remainCakes / PILE_CAP)
-  const sliceTowers = Math.ceil(Math.min(remainSlices, MAX_SLICES_ON_CAKE * MAX_PILES) / MAX_SLICES_ON_CAKE)
-  const towers = Math.min(MAX_PILES, remainCakes, Math.max(minTowers, sliceTowers))
-  const counts = Array(towers).fill(1)
-  let left = remainCakes - towers
-  let at = 0
-  while (left > 0) {
-    if (counts[at] < PILE_CAP) {
-      counts[at] += 1
-      left -= 1
+  // Leftover slices sit on the shortest cake tower, and on the last one if tied.
+  // They may rise above the 3-cake cap, but at most two slices show.
+  const showSlices = Math.min(sliceCount, MAX_SLICES_ON_CAKE)
+  if (showSlices > 0 && piles.length) {
+    let host = 0
+    for (let i = 1; i < piles.length; i += 1) {
+      if (piles[i].cakes <= piles[host].cakes) host = i
     }
-    at = (at + 1) % towers
-  }
-  for (const n of counts) piles.push({ cakes: n, slices: 0 })
-
-  for (const pile of piles) {
-    if (remainSlices <= 0) break
-    const n = Math.min(MAX_SLICES_ON_CAKE, remainSlices)
-    pile.slices = n
-    remainSlices -= n
+    piles[host].slices = showSlices
   }
   return piles
 }
@@ -261,7 +263,19 @@ export function buildCakePiles({ balance, slicesPerCake, botId, room, furniture,
       jitter: itemJitter(botId, index),
     })
   }
-  const packed = packPiles(cakeItems.length, sliceItems.length)
+  let packed = packPiles(cakeItems.length, sliceItems.length)
+  const heightsFor = (groups) => groups.map((pile) => pileHeight(
+    Array.from({ length: pile.cakes }, () => ({ kind: 'cake' }))
+      .concat(Array.from({ length: pile.slices }, () => ({ kind: 'slice' }))),
+  ))
+  // Tall slice-topped towers need a lower floor spot than a plain cake stack.
+  packed = packed.slice().sort((a, b) => (b.cakes + b.slices) - (a.cakes + a.slices))
+  let spots = choosePileSpots(botId, room || 'none', furniture, layout, packed.length, heightsFor(packed))
+  if (spots.length < packed.length) {
+    packed = packPiles(cakeItems.length, sliceItems.length, spots.length)
+    packed = packed.slice().sort((a, b) => (b.cakes + b.slices) - (a.cakes + a.slices))
+    spots = choosePileSpots(botId, room || 'none', furniture, layout, packed.length, heightsFor(packed))
+  }
   let cakeAt = 0
   let sliceAt = 0
   const groups = packed.map((pile) => {
@@ -270,14 +284,9 @@ export function buildCakePiles({ balance, slicesPerCake, botId, room, furniture,
     for (let i = 0; i < pile.slices; i += 1) items.push(sliceItems[sliceAt++])
     return items
   }).filter((items) => items.length)
-  const spots = choosePileSpots(botId, room || 'none', furniture, layout, groups.length)
-  return groups.flatMap((pileItems, index) => {
-    const spot = spots[index]
-    if (!spot) return []
-    return [{
-      items: pileItems,
-      left: spot.left,
-      bottom: spot.bottom,
-    }]
-  })
+  return groups.slice(0, spots.length).map((pileItems, index) => ({
+    items: pileItems,
+    left: spots[index].left,
+    bottom: spots[index].bottom,
+  }))
 }
