@@ -622,6 +622,38 @@ body.stage-fullscreen-open .arcade-nav {
   z-index: 4;
 }
 
+.cake-pile-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cake-pile {
+  position: absolute;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  width: 8%;
+  transform: translateX(-50%);
+}
+
+.cake-pile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.cake-pile-slice {
+  margin-bottom: -18%;
+}
+
+.cake-pile-cake {
+  margin-bottom: -12%;
+}
+
 .avatar-stage-plate {
   position: absolute;
   inset: 0;

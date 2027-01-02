@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo, useRef, useState, type RefObject } from
 import type { FurniturePiece, GearItem } from "@/adapters/api";
 import { overlaysFromManifest } from "@/assets/gear/catalog";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { CakePiles } from "@/components/CakePiles";
 import { RoomFurniture } from "@/components/RoomFurniture";
 import { StageLighting } from "@/components/StageLighting";
 import { StageViewport } from "@/components/StageViewport";
@@ -355,6 +356,16 @@ function AgentPreviewView() {
           ) : null}
           {plateSrc ? <RoomFurniture pieces={roomPieces} room={sceneRoom} /> : null}
           {plateSrc ? <StageLighting layout={sceneLayout} pieces={roomPieces} /> : null}
+          {online ? (
+            <CakePiles
+              balance={balanceInfo.balance}
+              slicesPerCake={balanceInfo.slices_per_cake}
+              botId={liveBot}
+              room={isPlainRoom ? "none" : sceneRoom}
+              furniture={isPlainRoom ? [] : roomPieces}
+              layout={isPlainRoom ? undefined : sceneLayout}
+            />
+          ) : null}
           {plateSrc ? null : <div className="voxel-contact" aria-hidden="true" />}
           {online && avatarCharacter ? (
             <AgentAvatar
