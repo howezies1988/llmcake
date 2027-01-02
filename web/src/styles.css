@@ -962,7 +962,8 @@ html.avatar-fullscreen-open body {
   width: 100%;
   max-width: 19.375rem;
   height: auto;
-  image-rendering: pixelated;
+  object-fit: contain;
+  image-rendering: auto;
 }
 
 @keyframes mascot-bob {

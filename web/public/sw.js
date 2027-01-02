@@ -8,7 +8,7 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './voxel-cake-still.png',
+  './cake-mascot-still.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './wasm/wasm_exec.js',

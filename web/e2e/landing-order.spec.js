@@ -225,7 +225,7 @@ test('landing hero links to setup and the cake mascot cycles quips with the keyb
   expect(cakeBox.y).toBeGreaterThanOrEqual(startBox.y + startBox.height)
   expect(cakeBox.x + cakeBox.width).toBeLessThanOrEqual(stageBox.x)
   await expect(cake).toContainText('+1 SLICE')
-  await expect(cake.locator('img')).toHaveAttribute('src', '/voxel-cake-still.png')
+  await expect(cake.locator('img')).toHaveAttribute('src', '/cake-mascot-still.png')
   await expect(cake.locator('.hero-cake-badge')).toHaveCSS('animation-name', 'none')
   const quips = [
     'Shipped clean, earned cream.',
@@ -245,7 +245,7 @@ test('landing hero links to setup and the cake mascot cycles quips with the keyb
   await expect(page.locator('#how')).toBeInViewport()
 
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await expect(cake.locator('img')).toHaveAttribute('src', '/voxel-cake-bounce.gif')
+  await expect(cake.locator('img')).toHaveAttribute('src', '/cake-mascot.gif')
 })
 
 test('mobile hero mascot is visible and cycles quips on click', async ({ page }) => {
@@ -256,7 +256,7 @@ test('mobile hero mascot is visible and cycles quips on click', async ({ page })
   const cake = mascot.getByRole('button', { name: 'Poke the cake mascot for a quip' })
   await expect(mascot).toBeVisible()
   await expect(cake).toBeVisible()
-  await expect(cake.locator('img')).toHaveAttribute('src', '/voxel-cake-bounce.gif')
+  await expect(cake.locator('img')).toHaveAttribute('src', '/cake-mascot.gif')
   await expect(cake.locator('.hero-cake-badge')).toHaveText('+1 SLICE')
   await expect(mascot.getByText('Select the cake for a quip.')).toBeVisible()
   await cake.click()
