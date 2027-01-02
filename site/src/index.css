@@ -638,20 +638,37 @@ body.stage-fullscreen-open .arcade-nav {
   transform: translateX(-50%);
 }
 
+.cake-pile-shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -1%;
+  z-index: 0;
+  height: 7%;
+  border-radius: 50%;
+  background: rgb(31 27 24 / 32%);
+}
+
 .cake-pile img {
+  position: relative;
   display: block;
-  width: 100%;
   height: auto;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-}
-
-.cake-pile-slice {
-  margin-bottom: -18%;
+  filter: drop-shadow(0.0625rem 0 0 #2e0a0a);
+  transform: translateX(var(--cake-jitter, 0px));
 }
 
 .cake-pile-cake {
-  margin-bottom: -12%;
+  width: 100%;
+}
+
+.cake-pile-slice {
+  width: 65%;
+}
+
+.cake-pile img + img {
+  margin-bottom: -26%;
 }
 
 .avatar-stage-plate {

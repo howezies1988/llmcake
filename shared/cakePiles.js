@@ -4,8 +4,8 @@
 // spending has to shrink the piles from the wallet, not from that chip.
 
 export const SLICES_PER_CAKE = 7
-export const PILE_CAP = 5
-export const MAX_PILES = 4
+export const PILE_CAP = 3
+export const MAX_PILES = 5
 
 export const CAKE_FLAVORS = [
   'blueberry-cheesecake',
@@ -32,34 +32,39 @@ export const CAKE_FLAVORS = [
 
 const ROOM_SPOTS = {
   kitchen: [
-    { left: 44, bottom: 96 },
-    { left: 54, bottom: 96 },
-    { left: 44, bottom: 84 },
-    { left: 54, bottom: 84 },
+    { left: 18, bottom: 96 },
+    { left: 32, bottom: 96 },
+    { left: 46, bottom: 96 },
+    { left: 54, bottom: 76 },
+    { left: 44, bottom: 68 },
   ],
   living_room: [
-    { left: 18, bottom: 92 },
-    { left: 78, bottom: 90 },
-    { left: 36, bottom: 74 },
-    { left: 64, bottom: 72 },
+    { left: 18, bottom: 96 },
+    { left: 30, bottom: 96 },
+    { left: 18, bottom: 68 },
+    { left: 30, bottom: 68 },
+    { left: 66, bottom: 92 },
   ],
   bedroom: [
     { left: 16, bottom: 90 },
-    { left: 82, bottom: 88 },
+    { left: 18, bottom: 78 },
     { left: 30, bottom: 72 },
     { left: 70, bottom: 70 },
+    { left: 66, bottom: 92 },
   ],
   bathroom: [
     { left: 18, bottom: 92 },
-    { left: 80, bottom: 90 },
+    { left: 22, bottom: 80 },
     { left: 34, bottom: 74 },
-    { left: 66, bottom: 72 },
+    { left: 30, bottom: 96 },
+    { left: 66, bottom: 92 },
   ],
   none: [
     { left: 20, bottom: 78 },
     { left: 34, bottom: 80 },
     { left: 64, bottom: 66 },
     { left: 74, bottom: 56 },
+    { left: 28, bottom: 64 },
   ],
 }
 
@@ -87,6 +92,13 @@ export function ownedPileCounts(balance, slicesPerCake = SLICES_PER_CAKE) {
 export function flavorFor(botId, index) {
   const flavors = CAKE_FLAVORS
   return flavors[hashSeed(`${botId || 'baker'}:${index}`) % flavors.length]
+}
+
+export function itemJitter(botId, index) {
+  const h = hashSeed(`${botId || 'baker'}:jitter:${index}`)
+  const mag = 1 + (h % 3)
+  const sign = ((h >>> 3) + index) % 2 === 0 ? -1 : 1
+  return sign * mag
 }
 
 function furnitureBoxes(furniture, room) {
@@ -150,7 +162,7 @@ export function choosePileSpots(botId, room, furniture, layout, count) {
   const start = pool.length ? hashSeed(botId || 'baker') % pool.length : 0
   const chosen = []
   const farEnough = (spot) => chosen.every((prev) => (
-    Math.abs(prev.left - spot.left) >= 10 || Math.abs(prev.bottom - spot.bottom) >= 12
+    Math.abs(prev.left - spot.left) >= 10 || Math.abs(prev.bottom - spot.bottom) >= 18
   ))
   for (let n = 0; n < pool.length && chosen.length < count; n += 1) {
     const spot = pool[(start + n) % pool.length]
@@ -165,32 +177,94 @@ export function choosePileSpots(botId, room, furniture, layout, count) {
     const spot = extras[n]
     if (farEnough(spot) && !chosen.includes(spot)) chosen.push(spot)
   }
-  while (chosen.length < count) {
-    const base = chosen[chosen.length - 1] || { left: 28, bottom: 92 }
-    const left = Math.min(68, base.left + 11)
-    const next = { left: left === base.left ? Math.max(16, base.left - 11) : left, bottom: base.bottom }
-    if (!boxes.some((box) => overlaps(next, box)) && farEnough(next) && !controlBlocked(next)) chosen.push(next)
-    else chosen.push({ left: Math.max(16, base.left - 11), bottom: Math.min(96, base.bottom) })
+  const candidates = []
+  for (let left = 16; left <= 68; left += 4) {
+    for (const bottom of [68, 72, 76, 80, 84, 88, 92, 96]) {
+      candidates.push({ left, bottom })
+    }
+  }
+  for (const spot of candidates) {
+    if (chosen.length >= count) break
+    if (controlBlocked(spot) || walkBlocked(spot, layout)) continue
+    if (boxes.some((box) => overlaps(spot, box))) continue
+    if (!farEnough(spot) || chosen.includes(spot)) continue
+    chosen.push(spot)
   }
   return chosen
+}
+
+function packPiles(cakeCount, sliceCount) {
+  const maxItems = PILE_CAP * MAX_PILES
+  let remainCakes = Math.min(cakeCount, maxItems)
+  let remainSlices = Math.min(sliceCount, Math.max(0, maxItems - remainCakes))
+  const piles = []
+  while (remainCakes > 0 && piles.length < MAX_PILES) {
+    const n = Math.min(PILE_CAP, remainCakes)
+    piles.push({ cakes: n, slices: 0 })
+    remainCakes -= n
+  }
+  if (remainSlices > 0 && remainSlices <= PILE_CAP) {
+    let host = -1
+    for (let i = piles.length - 1; i >= 0; i -= 1) {
+      if (piles[i].cakes + remainSlices <= PILE_CAP) {
+        host = i
+        break
+      }
+    }
+    if (host >= 0) {
+      piles[host].slices = remainSlices
+      remainSlices = 0
+    } else if (piles.length < MAX_PILES) {
+      piles.push({ cakes: 0, slices: remainSlices })
+      remainSlices = 0
+    }
+  }
+  while (remainSlices > 0 && piles.length < MAX_PILES) {
+    const n = Math.min(PILE_CAP, remainSlices)
+    piles.push({ cakes: 0, slices: n })
+    remainSlices -= n
+  }
+  for (let i = piles.length - 1; i >= 0 && remainSlices > 0; i -= 1) {
+    const room = PILE_CAP - piles[i].cakes - piles[i].slices
+    if (room <= 0) continue
+    const n = Math.min(room, remainSlices)
+    piles[i].slices += n
+    remainSlices -= n
+  }
+  return piles
 }
 
 export function buildCakePiles({ balance, slicesPerCake, botId, room, furniture, layout } = {}) {
   const counts = ownedPileCounts(balance, slicesPerCake)
   if (counts.wallet <= 0) return []
-  const items = []
+  const cakeItems = []
   for (let i = 0; i < counts.cakes; i += 1) {
-    items.push({ kind: 'cake', flavor: flavorFor(botId, i), index: i })
+    cakeItems.push({
+      kind: 'cake',
+      flavor: flavorFor(botId, i),
+      index: i,
+      jitter: itemJitter(botId, i),
+    })
   }
+  const sliceItems = []
   for (let i = 0; i < counts.slices; i += 1) {
     const index = counts.cakes + i
-    items.push({ kind: 'slice', flavor: flavorFor(botId, index), index })
+    sliceItems.push({
+      kind: 'slice',
+      flavor: flavorFor(botId, index),
+      index,
+      jitter: itemJitter(botId, index),
+    })
   }
-  const visible = items.slice(0, PILE_CAP * MAX_PILES)
-  const groups = []
-  for (let i = 0; i < visible.length; i += PILE_CAP) {
-    groups.push(visible.slice(i, i + PILE_CAP))
-  }
+  const packed = packPiles(cakeItems.length, sliceItems.length)
+  let cakeAt = 0
+  let sliceAt = 0
+  const groups = packed.map((pile) => {
+    const items = []
+    for (let i = 0; i < pile.cakes; i += 1) items.push(cakeItems[cakeAt++])
+    for (let i = 0; i < pile.slices; i += 1) items.push(sliceItems[sliceAt++])
+    return items
+  }).filter((items) => items.length)
   const spots = choosePileSpots(botId, room || 'none', furniture, layout, groups.length)
   return groups.map((pileItems, index) => ({
     items: pileItems,

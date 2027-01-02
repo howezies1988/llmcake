@@ -41,7 +41,8 @@ export function CakePiles({
           data-testid="cake-pile"
           style={{ left: `${pile.left}%`, bottom: `${100 - pile.bottom}%` }}
         >
-          {pile.items.map((item) => (
+          <span className="cake-pile-shadow" />
+          {pile.items.map((item, itemIndex) => (
             <img
               key={item.index}
               alt=""
@@ -49,7 +50,12 @@ export function CakePiles({
               data-testid="cake-pile-item"
               data-kind={item.kind}
               data-flavor={item.flavor}
+              data-jitter={item.jitter}
               src={siteAsset(`/cake-sprites/${item.flavor}_${item.kind === "cake" ? "whole-cake" : "slice"}.png`)}
+              style={{
+                zIndex: itemIndex + 1,
+                ["--cake-jitter" as string]: `${item.jitter}px`,
+              }}
             />
           ))}
         </div>

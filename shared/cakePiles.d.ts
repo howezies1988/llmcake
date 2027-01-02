@@ -7,6 +7,7 @@ export type CakePileItem = {
   kind: 'cake' | 'slice'
   flavor: string
   index: number
+  jitter: number
 }
 
 export type CakePile = {
@@ -23,6 +24,7 @@ export function ownedPileCounts(balance: number, slicesPerCake?: number): {
   slicesPerCake: number
 }
 export function flavorFor(botId: string, index: number): string
+export function itemJitter(botId: string, index: number): number
 export function choosePileSpots(
   botId: string,
   room: string,
