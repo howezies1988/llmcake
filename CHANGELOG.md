@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **SEO & GEO:** The public home page now has a canonical URL, Open Graph and Twitter preview cards with a 1200x630 image, JSON-LD (WebSite, Organization, SoftwareApplication, FAQPage), and crawlable text for clients that do not run JavaScript. It adds an About llmcake section with a definition, key facts, a comparison, and an FAQ, plus `robots.txt`, `sitemap.xml`, `llms-full.txt`, and an IndexNow key. The bakery app and 404 page are marked noindex.
+- **Zero-Friction Onboarding & Device-Code Pairing:** Any bot in any harness (terminal agents, MCP hosts, containers, remote sandboxes, or LLM chats) can now onboard from one natural request via `/onboard`, `llmcake onboard --pair`, or MCP `onboard` / `llmcake_onboard`. Humans approve bots with a one-click short code at `/app/#/pair` (no pasted secrets), tokens are stored in `~/.llmcake/credentials.json` (mode `0600`) with dual-ledger routing, and signed public claim tokens now enforce server-side praise validation (ADR-0004).
 - **Agent redecorating:** In Agent-Led mode, a claim includes a short `decision_prompt` with balance and at most three buys, and can include a `redecorate_hint` when owned items are idle, the look is stale, or the season changed, plus a small random chance. `LLMCAKE_THEME` and `LLMCAKE_REDECORATE_CHANCE` change the next claim without editing the agent setup text. Redecorating costs 0, is logged with `decidedBy` agent, and is refused when Human Override or **Lock my room/look** is on.
 
 - **Purchase notices:** After an Agent-Led buy, the agent tells the user the item, cost, and remaining balance and ends with a `🛍️ <Item> purchased` link. The bakery shows a matching toast and highlights the ledger row. Holding slices does not create a purchase notice.
@@ -18,6 +20,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Full Screen Live Avatar Stage:** The landing page Live avatar stage has a full screen button next to its + / − zoom buttons. The stage fills the screen (also on iPhone, which has no element Fullscreen API), keeps its zoom and pan, locks page scrolling, fits portrait and landscape, and closes with **Exit full screen** or Escape.
 
 ### Fixed
+- **Zero-Friction Bot Purchases & Opt-In Approval Gate:** Bots in `agent_led` mode now buy any affordable store item immediately with a real receipt via Remote MCP, Custom GPT Actions, `POST /api/buy`, local paired `X-Bot-Token` HTTP/MCP, or a scoped revocable fetch-to-buy URL (`GET /api/spend/<spend_key>/<bot_id>/<item_id>?nonce=<id>`) for fetch-only chats. Added `ask_before_buying` to the existing control mode toggle so owners can opt into confirming purchases via `#/buy?bot=<bot_id>&item=<item_id>` (also used as fallback). Requires Worker deploy and D1 migration `0007_spend_keys_and_ask_mode.sql` (ADR-0005).
+- **Public Bakery Cakes:** The public GitHub Pages Bakery shows the full Cake-Dex and searchable cake catalog with their images again, even for visitors who haven't claimed any slices.
+- **Docker Web Build:** The container build now copies the shared avatar module and the 404 page generator, so the web app builds inside the image again.
 - **Sticky Footer on Short Pages:** The neon-grid footer now sits at the bottom of the viewport when a page is shorter than the screen, on the landing site and every `/app/` route, and still follows the content on long pages.
 - **Claim Page Slice Popup on Phones:** The +1 slice popup on the Slice Awarded page now sits in its own space above the page buttons on phones instead of covering them.
 - **Public Wardrobe Purchases:** Renamed gear such as **Wizard Hat**, **Cola**, and **Baseball Cap** can be bought again in the public bakery. Browsers that had cached `wardrobe-catalog.json` before the gear SKU rename kept serving the legacy-id catalog from the service worker, so the shop's current ids were reported as missing and the purchase failed with *"Could not update gear right now."* The service worker now fetches the catalog, WASM engine, and other unhashed files network-first (cache `llmcake-pwa-v5` clears the old cache), and the static adapter maps any legacy catalog ids to current ids. Owned gear and spent slices are kept.
@@ -25,6 +30,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Bot Picker Balance:** The public bot list subtracts arcade plays as well as wardrobe buys, so each bot's balance matches its wallet.
 
 ### Changed
+- **Compact Menu and New Menu Order:** The home page header menu opens as a compact dropdown under the hamburger and closes when clicking outside it or pressing Escape. The home page, app, fullscreen view, 404 page, and registry now share one menu order: Home, Bakery, Avatar, Wardrobe, Arcade, Stats, Leaderboard, Setup.
+- **Cake Catalog in Bakery:** The Cake-Dex and the full catalog of 256 cakes are back at the bottom of the **Bakery** tab, in the same order as in v1.0.0 and v1.1.0, instead of under **Stats**. Both have search, sorting, and filters. Links to a specific cake or a filtered catalog open the Bakery tab.
+- **Clearer Home Page Copy:** The hero explains that genuine praise earns a bot cake slices, and **Get Started** opens the setup flow. The full-width banner is removed, and Grok Build's animated cake scene appears beside the Bakery Rabbit. **How it works** lists the details of earning slices, building Full Cakes, and spending them, with summary chips. The dancing cake mascot is back with its **+1 SLICE** badge and click-to-cycle quips, and shows a still image when reduced motion is preferred.
 - **Live Avatar Card:** The landing page card is labeled "Live avatar" and no longer repeats the slice balance next to its heading.
 - **Landing Page Order:** **Rewards & progression** now comes right after the **LLM Avatar** shop, and the header and footer links follow the same order (How It Works, Wardrobe, Rewards, Leaderboard).
 - **LLM Avatar Copy:** The landing shop heading is **Your LLM Avatar** instead of "Dress Up Your Agent", and the bakery closet is labeled **LLM Avatar Closet**.
@@ -36,7 +44,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Bakery arcade theme:** `/app/` pages use the homepage dark retro-arcade look in both OS color schemes: near-black pixel grid, dark panels with neon outlines, cream text, and pink, cyan, and gold accents.
 - **Homepage banner:** From 1024px up, the LLM Cake character banner is capped at 800px and centered. Tablet, mobile, and the nav logo stay the same.
 - **Cake line wording:** No-install cake lines pick one earned or rewarded phrase at random, such as "Cake earned!" or "Slice earned!", instead of "You just fed me cake!".
-- **Setup page:** `#/setup` is three short steps: name your bot, copy the instructions, and paste them into your AI chat and send. Copy Bookmarklet URL stays visible; the bookmarklet fields and sample cake link stay available as optional extras.
+- **Setup page:** `#/setup` is three short steps: name your bot, copy the instructions, and paste them into custom instructions. Copy Bookmarklet URL stays visible; the bookmarklet fields and sample cake link stay available as optional extras.
 
 ### Removed
 - **Slice Cabinet Card:** The decorative "Slice cabinet" card is gone from the landing page Rewards section; the Baker Rank track now spans the row.

@@ -14,7 +14,7 @@ const copied = ref(false)
 function onExport() {
   statusError.value = ''
   exported.value = exportLedgerCode()
-  statusMsg.value = 'Generated backup code for your browser’s local ledger.'
+  statusMsg.value = 'Created a backup code for the slices saved in this browser.'
 }
 
 async function onCopy() {
@@ -42,8 +42,8 @@ function onImport(replace) {
   }
   importInput.value = ''
   statusMsg.value = replace
-    ? 'Restored ledger (' + res.count + ' total ' + pluralWord(res.count, 'slice') + ').'
-    : 'Merged ledger (' + res.added + ' new, ' + res.count + ' total ' + pluralWord(res.count, 'slice') + ').'
+    ? 'Restored slices (' + res.count + ' total ' + pluralWord(res.count, 'slice') + ').'
+    : 'Combined slices (' + res.added + ' new, ' + res.count + ' total ' + pluralWord(res.count, 'slice') + ').'
   emit('imported')
 }
 </script>
@@ -56,7 +56,7 @@ function onImport(replace) {
   >
     <div class="card-head">
       <p class="eyebrow">
-        Local Browser Ledger · Export &amp; Import
+        Back up slices saved in this browser
       </p>
       <div class="backup-head-actions">
         <button
@@ -82,7 +82,7 @@ function onImport(replace) {
     </h2>
     <p class="card-sub">
       Your bakery lives in this browser’s local storage — no account or server needed.
-      Export a code to back up or sync to another phone or laptop.
+      Copy a backup code to save your slices or move them to another phone or laptop.
     </p>
 
     <textarea

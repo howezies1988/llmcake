@@ -1,0 +1,11 @@
+type: fix
+component: web
+title: Restore cakes in the public Bakery
+customerImpact: The public GitHub Pages Bakery shows the full Cake-Dex and searchable cake catalog with their images again, including for first-time visitors.
+author: jonathan
+description: |
+  The static adapter returns the cake array from the bundled WASM catalog, as
+  the local API adapter does, instead of the wrapped catalog object. The Stats
+  gallery continues to receive the same catalog. A Playwright test builds the
+  static app with the /llmcake/ base path and checks both sections and their
+  images.

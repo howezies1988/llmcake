@@ -49,13 +49,13 @@ async function onApply() {
   try {
     const res = await applyIncomingSyncCode(props.rawBundle)
     if (!res.ok) {
-      error.value = res.error || 'Sync failed.'
+      error.value = res.error || "Couldn't transfer your slices."
     } else {
       result.value = res
       emit('done', res)
     }
   } catch (err) {
-    error.value = (err && err.message) || 'Sync failed.'
+    error.value = (err && err.message) || "Couldn't transfer your slices."
   } finally {
     applying.value = false
   }
@@ -73,7 +73,7 @@ onMounted(loadPreview)
   >
     <div class="card-head">
       <p class="eyebrow">
-        Ledger Handoff Sync · {{ isStaticMode ? 'Public Browser Bakery' : 'Local Docker Bakery' }}
+        Transfer slices · {{ isStaticMode ? 'Public Browser Bakery' : 'Local Docker Bakery' }}
       </p>
       <button
         class="arcade-btn btn-sm btn-muted"
@@ -92,7 +92,7 @@ onMounted(loadPreview)
       v-if="loading"
       class="card-sub"
     >
-      Inspecting sync bundle…
+      Checking your transfer code…
     </p>
 
     <p
@@ -109,15 +109,15 @@ onMounted(loadPreview)
       data-testid="sync-handoff-done"
     >
       <p class="sync-status-ok">
-        Merged into your {{ isStaticMode ? 'public' : 'local' }} ledger!
+        Your slices have been added!
       </p>
       <ul class="sync-stat-list">
         <li><strong>{{ result.added }}</strong> new {{ pluralWord(result.added, 'slice') }} added</li>
-        <li><strong>{{ result.merged }}</strong> dual-claimed {{ pluralWord(result.merged, 'slice') }} deduplicated (marked <code>BOTH</code>)</li>
+        <li><strong>{{ result.merged }}</strong> duplicates {{ pluralWord(result.merged, 'slice') }} deduplicated (marked <code>BOTH</code>)</li>
         <li v-if="result.rejected">
           <strong>{{ result.rejected }}</strong> invalid/non-praise {{ pluralWord(result.rejected, 'receipt') }} skipped
         </li>
-        <li><strong>{{ result.total }}</strong> total {{ pluralWord(result.total, 'slice') }} in ledger</li>
+        <li><strong>{{ result.total }}</strong> total {{ pluralWord(result.total, 'slice') }} saved</li>
       </ul>
       <button
         class="arcade-btn btn-primary"
@@ -134,12 +134,10 @@ onMounted(loadPreview)
     >
       <p class="card-sub">
         <template v-if="preview.compressedPreviewPending">
-          Compressed <code>LLMCAKE2Z</code> bundle ready to verify and merge via the local Go server.
+          Your slices are ready to check and add.
         </template>
         <template v-else>
-          Found <strong>{{ preview.receipts.length }}</strong> {{ pluralWord(preview.receipts.length, 'slice receipt') }} from the
-          <strong>{{ preview.origin || 'other' }}</strong> ledger.
-          Non-praise entries are filtered out and slices already claimed within 15 minutes are merged once.
+          Found <strong>{{ preview.receipts.length }}</strong> {{ pluralWord(preview.receipts.length, 'slice receipt') }} from <strong>{{ preview.origin || 'another device' }}</strong>. Duplicate slices given within 15 minutes are counted only once.
         </template>
       </p>
 

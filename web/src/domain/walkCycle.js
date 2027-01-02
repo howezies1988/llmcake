@@ -438,11 +438,10 @@ export function handSwing(stride, face) {
   }
 }
 
-export function handArtCounterFlip(face) {
-  return face < 0 ? -1 : 1
+export function handArtCounterFlip() {
+  return 1
 }
 
 export function visualHandSide(anchorLeftPct, face) {
-  void face
-  return anchorLeftPct
+  return face < 0 ? 100 - anchorLeftPct : anchorLeftPct
 }

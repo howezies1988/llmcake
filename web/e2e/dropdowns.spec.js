@@ -63,7 +63,7 @@ for (const scheme of ['light', 'dark']) {
       data: { feedback: 'thank you' },
     })
     expect(seeded.ok()).toBeTruthy()
-    await page.goto(ctx.origin + '/app/')
+    await page.goto(ctx.origin + '/app/#/?tab=stats')
     await expect(page.locator('select')).toHaveCount(0)
 
     const sort = page.getByTestId('case-sort')
@@ -109,6 +109,9 @@ for (const scheme of ['light', 'dark']) {
 
     // Other dropdowns on the bench.
     for (const id of ['dex-sort', 'dex-origin', 'catalog-sort', 'avatar-character', 'avatar-stage-pick']) {
+      const tab = id.startsWith('avatar-') ? 'wardrobe' : 'bakery'
+      await page.evaluate((tab) => { globalThis.location.hash = '#/?tab=' + tab }, tab)
+      await expect(page.getByTestId('bakery-tab-' + tab)).toHaveAttribute('aria-selected', 'true')
       if ((await page.getByTestId(id).count()) === 0) continue
       const opened = await openAndCheckMenu(page, id)
       expect(opened.styles.bg).toBe(styles.bg)
@@ -119,22 +122,16 @@ for (const scheme of ['light', 'dark']) {
     // Bakery menus stay on the arcade panel color in both OS schemes.
     expect(styles.bg).toBe('rgb(22, 16, 34)')
 
-    // Live stage dropdowns, including the controls drawer.
+    // Legacy live avatar links open the shared Avatar tab.
     await page.goto(ctx.origin + '/app/avatar')
-    await expect(page.getByTestId('live-avatar-stage')).toBeVisible()
+    await expect(page.getByTestId('shared-live-avatar')).toBeVisible()
     await expect(page.locator('select')).toHaveCount(0)
-    for (const id of ['live-bot-select', 'live-avatar-stage-pick']) {
-      if ((await page.getByTestId(id).count()) === 0) continue
-      await openAndCheckMenu(page, id)
-      await page.keyboard.press('Escape')
-    }
-    await page.locator('.live-avatar-drawer summary').click()
-    const character = await openAndCheckMenu(page, 'live-avatar-character')
+    await page.evaluate(() => { globalThis.location.hash = '#/?tab=wardrobe' })
+    const character = await openAndCheckMenu(page, 'avatar-character')
     expect(character.styles.bg).toBe(styles.bg)
     const before = await character.trigger.getAttribute('data-value')
     const target = before === 'jimmy' ? 'zombie' : 'jimmy'
-    await page.getByTestId('live-avatar-character-option').locator('[data-value="' + target + '"]').count()
-    await page.locator('[data-testid="live-avatar-character-option"][data-value="' + target + '"]').click()
+    await page.locator('[data-testid="avatar-character-option"][data-value="' + target + '"]').click()
     await expect(character.trigger).toHaveAttribute('data-value', target)
 
     // Landing page (React) dropdowns.

@@ -305,7 +305,7 @@ watch(
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow: inset 0 0 0 0.125rem rgba(255, 250, 243, 0.35), inset 0 -0.625rem 1.125rem rgba(42, 27, 46, 0.18);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .wardrobe-art-pixel {
@@ -330,7 +330,7 @@ watch(
     rgba(77, 226, 255, 0.12) 0 0.875rem,
     rgba(255, 250, 243, 0.16) 0.875rem 1.75rem
   );
-  border: 0.09375rem dashed rgba(42, 27, 46, 0.25);
+  border: 0.09375rem dashed var(--ui-border);
 }
 
 .wardrobe-art-pixel.is-rod {
@@ -347,7 +347,7 @@ watch(
   height: 1rem;
   border-radius: 0.1875rem;
   background: #5c3b2e;
-  border: 0.125rem solid #241824;
+  border: 0.125rem solid var(--ui-border);
   flex-shrink: 0;
 }
 

@@ -4,7 +4,7 @@ import { boundsOK, groundShiftPct, handSideForSku, measureAvatarFit, measureSpri
 import { GearLayers } from "@/components/GearLayers";
 import { advanceWalk, createWalkState, walkFace, walkShiftPx, walkableRange, type WalkFurniture, type WalkLayout, type WalkState } from "@/domain/walk";
 import { handSwing } from "@/domain/walkCycle";
-import { isStaticSite } from "@/lib/utils";
+import { isStaticLive as isStaticSite } from "@/lib/utils";
 import { buildWalkSprites, drawWalkSprite, type WalkSpritePack } from "@/domain/walkSprite";
 
 type SpriteClip = "idle" | "celebrate" | "floss" | "shuffle" | "victory";
@@ -552,8 +552,10 @@ export function AgentAvatar({
         data-walk-pose={walkPose}
         data-walk-stride={String(walkStride)}
         data-testid="agent-avatar"
+        style={groundStyle}
       >
         <div className="agent-avatar-motion">
+      <div className="agent-avatar-ground">
           <GearLayers clip="idle" equippedIds={equippedIds} fit={fit} baseline={baseline} offsets={anchorOffsets} skipIds={pngSkipIds} treatIds={treatIds} setAura={setAura} setFx={setFx} setShape={setShape} roomVibe={roomVibe} face={walkFacing} />
           <div className="gear-layer gear-layer-hands">
             {pngGear.filter((row) => (row.anchor || row.slot) === "hand" || (row.anchor || row.slot) === "hand_left").map((row) => (
@@ -579,11 +581,12 @@ export function AgentAvatar({
             />
           ))}
           <img
-            alt="Agent avatar"
+            alt="Bot avatar"
             className="agent-avatar-fallback [image-rendering:pixelated]"
             src={portraitSrc(character, cacheKey)}
           />
         </div>
+      </div>
       </div>
     );
   }
@@ -591,7 +594,7 @@ export function AgentAvatar({
   return (
     <div
       ref={rootEl}
-      aria-label="Agent avatar"
+      aria-label="Bot avatar"
       className={`agent-avatar ${className}`}
       data-clip={clip}
       data-idle-rest={idleHolding ? "1" : "0"}

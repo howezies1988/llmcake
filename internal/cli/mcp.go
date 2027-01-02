@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"llmcake/internal/botident"
 	"llmcake/internal/cartridge"
 	"llmcake/internal/gear"
 	"llmcake/internal/mcp"
@@ -47,7 +48,12 @@ func (opt Options) claimLocal(ctx context.Context, home, text, botID, botName st
 	if err != nil {
 		return "", 0, false, false
 	}
-	res, err := eng.ClaimAsBot(ctx, text, botID, botName)
+	who := botident.Normalize(botID, botName)
+	if botID == "" && botName == "" {
+		who = botident.Identity{}
+	}
+	who = assignClaimIdentity(ctx, eng, who)
+	res, err := eng.ClaimAsBot(ctx, text, who.ID, who.Name)
 	if err != nil {
 		return "", 0, false, false
 	}
@@ -58,7 +64,7 @@ func (opt Options) claimLocal(ctx context.Context, home, text, botID, botName st
 	// Report the claiming bot's own wallet: its slices minus its own gear
 	// spend (plus arcade expansion spend, which belongs to the default baker),
 	// matching GET /v1/balance?bot_id=.
-	key := gear.NormalizeBotID(botID)
+	key := gear.NormalizeBotID(who.ID)
 	gs, err := gear.LoadForBot(home, key)
 	if err != nil {
 		return res.CakeName, 0, false, true

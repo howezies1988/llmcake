@@ -17,21 +17,22 @@ test.afterEach(async () => {
 })
 
 test('wardrobe defaults to Agent-Led and Human Override unlocks buying', async ({ page }) => {
-  await page.goto(ctx.origin + '/app/')
+  await page.goto(ctx.origin + '/app/#/?tab=bakery')
   const toggle = page.getByTestId('control-mode-toggle')
   await expect(toggle).toBeVisible()
   await expect(page.getByTestId('mode-agent-led')).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByTestId('control-mode-copy')).toContainText('Agent-Led')
+  await expect(page.getByTestId('control-mode-copy')).toContainText('Your bot buys store items it can afford right away with no extra tap.')
+  await expect(page.getByTestId('mode-ask-before-buying')).toBeVisible()
   await expect(page.getByTestId('prompt-agent-decide')).toBeVisible()
 
-  const buy = page.locator('.wardrobe-primary-btn').filter({ hasText: 'Agent decides' }).first()
+  const buy = page.locator('.wardrobe-primary-btn').filter({ hasText: 'Bot decides' }).first()
   await expect(buy).toBeVisible()
   await expect(buy).toBeDisabled()
 
   await page.getByTestId('mode-human-override').click()
   await expect(page.getByTestId('mode-human-override')).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByTestId('control-mode-copy')).toContainText('Human Override')
-  await expect(page.locator('.wardrobe-primary-btn').filter({ hasText: 'Agent decides' })).toHaveCount(0)
+  await expect(page.getByTestId('control-mode-copy')).toContainText('You choose what to buy and what your bot wears.')
+  await expect(page.locator('.wardrobe-primary-btn').filter({ hasText: 'Bot decides' })).toHaveCount(0)
   await expect(page.locator('.wardrobe-primary-btn').filter({ hasText: /Need \d+ more|Buy & Equip/ }).first()).toBeVisible()
 })
 
@@ -52,11 +53,11 @@ test('purchase ledger shows decidedBy tags', async ({ page }) => {
       },
     }) + '\n',
   )
-  await page.goto(ctx.origin + '/app/')
+  await page.goto(ctx.origin + '/app/#/?tab=bakery')
   const ledger = page.getByTestId('purchase-ledger')
   await expect(ledger).toBeVisible()
-  await expect(ledger).toContainText('Human override')
-  await expect(ledger).toContainText('Agent chose')
+  await expect(ledger).toContainText('You chose')
+  await expect(ledger).toContainText('Bot chose')
   await expect(page.locator('[data-testid="purchase-ledger-row"][data-decided-by="human"]')).toHaveCount(1)
   await expect(page.locator('[data-testid="purchase-ledger-row"][data-decided-by="agent"]')).toHaveCount(1)
 })

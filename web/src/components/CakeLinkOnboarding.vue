@@ -1,6 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue'
-import BrandLogo from './BrandLogo.vue'
+import AppHeader from './AppHeader.vue'
+import { buildSetupPrompt } from '../adapters/setupPrompt.js'
+import { apiMintSpendKey, apiRevokeSpendKey } from '../adapters/cakeApi.js'
+import { getOwnerKey } from '../adapters/registry.js'
+import { isStaticMode } from '../adapters/api.js'
 import {
   buildCakeLinkUrl,
   buildBookmarkletCode,
@@ -18,7 +22,10 @@ import {
 } from '../adapters/myBots.js'
 import { checkPublicName, NAME_NOT_ALLOWED_MESSAGE } from '../../../shared/namefilter.js'
 
-const emit = defineEmits(['open-bench'])
+defineProps({
+  embedded: { type: Boolean, default: false },
+})
+defineEmits(['open-bench'])
 
 const appUrl = computed(() => canonicalAppOriginUrl())
 
@@ -132,18 +139,65 @@ function removeMyBot(bot) {
   if (activeBot.value) applyBotEverywhere(activeBot.value)
 }
 
+const spendUrlByBot = ref({})
+const spendKeyBusy = ref(false)
+const spendKeyMessage = ref('')
+
+const activeHasOwnerKey = computed(() => {
+  if (!isStaticMode || !activeBot.value) return false
+  return Boolean(getOwnerKey(activeBot.value.bot_id))
+})
+
+const activeSpendUrl = computed(() => {
+  if (!activeBot.value) return ''
+  return spendUrlByBot.value[activeBot.value.bot_id] || ''
+})
+
+async function enableInstantBuying() {
+  if (!activeBot.value) return
+  const botId = activeBot.value.bot_id
+  const ownerKey = getOwnerKey(botId)
+  if (!ownerKey) return
+  spendKeyBusy.value = true
+  spendKeyMessage.value = ''
+  try {
+    const res = await apiMintSpendKey(botId, { ownerKey })
+    if (res.ok && res.data && res.data.spend_url_template) {
+      spendUrlByBot.value = { ...spendUrlByBot.value, [botId]: res.data.spend_url_template }
+      spendKeyMessage.value = 'Instant-buy URL added to the setup prompt below. Copy it into your chat once (keep it private).'
+    } else {
+      spendKeyMessage.value = res.error || 'Could not enable instant chat buying.'
+    }
+  } finally {
+    spendKeyBusy.value = false
+  }
+}
+
+async function revokeInstantBuying() {
+  if (!activeBot.value) return
+  const botId = activeBot.value.bot_id
+  const ownerKey = getOwnerKey(botId)
+  if (!ownerKey) return
+  spendKeyBusy.value = true
+  spendKeyMessage.value = ''
+  try {
+    const res = await apiRevokeSpendKey(botId, { ownerKey })
+    if (res.ok) {
+      const next = { ...spendUrlByBot.value }
+      delete next[botId]
+      spendUrlByBot.value = next
+      spendKeyMessage.value = 'Instant-buy key revoked.'
+    } else {
+      spendKeyMessage.value = res.error || 'Could not revoke instant-buy key.'
+    }
+  } finally {
+    spendKeyBusy.value = false
+  }
+}
+
 function instructionsFor(bot) {
-  const idText = bot ? bot.bot_id : '<your-lowercase-slug>'
-  const nameText = bot ? bot.bot_name : '<Your Name>'
-  const who = bot ? ' for yourself as ' + bot.bot_name : ' for yourself'
-  return [
-    'When I genuinely praise, thank, or celebrate your help, end your reply with one short llmcake line' + who + '. Add it only for genuine praise, never in neutral replies, and never more than once per reply.',
-    'Cake line: pick one at random each time: "Cake earned!", "You just earned me cake!", "You rewarded me with cake!", "Slice earned!", "Cake reward unlocked!". Format: "🍰 <line> Tap to serve it: [🍰 Serve the cake](<cake link>)".',
-    'Cake link format: ' + appUrl.value + '#/claim?d=<base64url JSON>',
-    'Build the JSON object as {"v":1,"bot_id":"' + idText + '","bot_name":"' + nameText + '","praise":"<my exact praise words>","ts":<unix_ms>}, encode it as UTF-8 base64url (replace + with -, / with _, strip =), and use it as the cake link. The claim page lets me add the slice to the public leaderboard with one tap.',
-    'Only include a link when I actually praised or thanked you — never invent praise or award cake for neutral replies.',
-    "If I say I don't want cake lines or cake links, stop adding them until I say otherwise.",
-  ].join('\n')
+  const tpl = bot ? (spendUrlByBot.value[bot.bot_id] || '') : ''
+  return buildSetupPrompt(bot, { spendUrlTemplate: tpl })
 }
 
 const customInstructions = computed(() => instructionsFor(activeBot.value))
@@ -214,22 +268,18 @@ if (activeBot.value) applyBotEverywhere(activeBot.value)
     data-testid="cake-link-onboarding"
   >
     <div class="cake-link-shell setup-shell">
-      <div class="cake-link-nav">
-        <BrandLogo />
-        <button
-          class="top-nav-btn"
-          type="button"
-          @click="emit('open-bench')"
-        >
-          ← Bakery Bench
-        </button>
-      </div>
+      <AppHeader
+        v-if="!embedded"
+      />
 
       <section class="arcade-card setup-step">
         <p class="eyebrow">
-          Cake Links
+          Connect your bot
         </p>
         <h1>Set up in three steps</h1>
+        <p class="card-sub" data-testid="setup-storage-note">
+          Free, with no account.
+        </p>
       </section>
 
       <section
@@ -290,7 +340,7 @@ if (activeBot.value) applyBotEverywhere(activeBot.value)
           :disabled="!!nicknameProblem"
           @click="addMyBot"
         >
-          Create {{ kindLabel(pickedKind) }} ID
+          Create {{ kindLabel(pickedKind) }} bot
         </button>
 
         <div
@@ -400,8 +450,45 @@ if (activeBot.value) applyBotEverywhere(activeBot.value)
             {{ copiedSnippet ? 'Copied!' : 'Copy' }}
           </button>
         </div>
+        <div
+          v-if="activeHasOwnerKey"
+          class="instant-buy-row"
+          data-testid="instant-buy-controls"
+        >
+          <p class="card-sub">
+            Using a fetch-only chat (no MCP)? Enable a scoped instant-buy URL for {{ activeBot.bot_name }} so it can buy affordable store items with zero human taps.
+          </p>
+          <div class="my-bot-actions">
+            <button
+              class="arcade-btn btn-secondary btn-sm"
+              data-testid="enable-instant-buy-btn"
+              type="button"
+              :disabled="spendKeyBusy"
+              @click="enableInstantBuying"
+            >
+              {{ activeSpendUrl ? 'Rotate instant-buy key' : 'Enable instant chat buying' }}
+            </button>
+            <button
+              v-if="activeSpendUrl"
+              class="arcade-btn btn-muted btn-sm"
+              data-testid="revoke-instant-buy-btn"
+              type="button"
+              :disabled="spendKeyBusy"
+              @click="revokeInstantBuying"
+            >
+              Revoke key
+            </button>
+          </div>
+          <p
+            v-if="spendKeyMessage"
+            class="card-sub"
+            data-testid="instant-buy-status"
+          >
+            {{ spendKeyMessage }}
+          </p>
+        </div>
         <details class="setup-optional">
-          <summary>Preview snippet</summary>
+          <summary>See instructions</summary>
           <pre
             class="snippet-box mono"
             data-testid="instructions-snippet"
@@ -413,7 +500,7 @@ if (activeBot.value) applyBotEverywhere(activeBot.value)
         <p class="eyebrow">
           Step 3
         </p>
-        <h2>Paste into your AI chat and send</h2>
+        <h2>Paste into your AI’s custom instructions</h2>
         <button
           class="arcade-btn btn-sm btn-muted"
           data-testid="copy-bookmarklet-btn"
@@ -427,7 +514,7 @@ if (activeBot.value) applyBotEverywhere(activeBot.value)
           class="setup-optional bookmarklet-card"
           data-testid="bookmarklet-section"
         >
-          <summary>Optional: Give-Cake bookmarklet</summary>
+          <summary>Optional: browser button for giving cake</summary>
           <div class="preset-bot-row">
             <button
               v-for="preset in presetBots"
@@ -441,7 +528,7 @@ if (activeBot.value) applyBotEverywhere(activeBot.value)
           </div>
           <div class="builder-grid">
             <label>
-              <span>Bot ID</span>
+              <span>Bot identifier</span>
               <input
                 v-model="bookmarkletBotId"
                 class="builder-input mono"
@@ -491,13 +578,13 @@ if (activeBot.value) applyBotEverywhere(activeBot.value)
                 class="arcade-btn btn-sm btn-muted"
                 data-testid="open-sample-link"
               >
-                Test Claim →
+                Try a sample link →
               </a>
             </div>
           </div>
           <div class="builder-grid">
             <label>
-              <span>Bot ID</span>
+              <span>Bot identifier</span>
               <input
                 v-model="sampleBotId"
                 class="builder-input mono"

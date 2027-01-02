@@ -21,6 +21,7 @@ import (
 	"llmcake/internal/engine"
 	"llmcake/internal/jsonx"
 	"llmcake/internal/ledger"
+	"llmcake/internal/pairing"
 )
 
 const (
@@ -56,6 +57,7 @@ type Server struct {
 	cartridges   *cartridge.Registry
 	cartridgeSvc *cartridgesvc.Service
 	ledger       ledgerWatch
+	pairing      *pairing.Store
 }
 
 // New builds the routes. A missing web directory does not disable /v1.
@@ -72,6 +74,7 @@ func New(b Backend, webDir string, logw io.Writer) *Server {
 		mux:        http.NewServeMux(),
 		broker:     newEventBroker(),
 		cartridges: cartridgesvc.NewDefaultRegistry(b.Home()),
+		pairing:    pairing.New(b.Home()),
 	}
 	s.cartridgeSvc = cartridgesvc.New(s.cartridges, cartridgesvc.Options{
 		AwardPuzzleCake: s.awardPuzzleCake,

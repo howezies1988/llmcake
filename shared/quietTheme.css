@@ -1,0 +1,70 @@
+/* Shared quiet surfaces for the app, homepage and embedded live avatar. */
+:root {
+  --ui-border: rgba(255, 255, 255, 0.1);
+  --ui-surface: #161022;
+  --ui-surface-raised: #211830;
+  --ui-card-shadow: none;
+  --ui-floating-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
+  --ui-focus: #3ce0ff;
+  --ui-primary: #ff4d8d;
+  --ui-primary-fg: #12081c;
+  --ui-primary-shadow: 0.1875rem 0.1875rem 0 #a83272;
+}
+
+:is(.arcade-card, .arcade-section, .cake-link-card, .wardrobe-case, .shop-panel, .toy-card):not(.arcade-stage, .arcade-stage *) {
+  border-color: var(--ui-border);
+  box-shadow: var(--ui-card-shadow);
+}
+
+:is(.arcade-card, .arcade-section, .cake-link-card, .wardrobe-case, .shop-panel, .toy-card)
+  :is(.arcade-card, .arcade-section, .cake-link-card, .wardrobe-case, .shop-card, .shop-panel, .toy-card, .voxel-chip, .state-pill, pre, details, .cake-link-meta):not(.arcade-stage, .arcade-stage *) {
+  border-color: transparent;
+  box-shadow: var(--ui-card-shadow);
+  background-color: var(--ui-surface-raised);
+}
+
+:is(.border-cocoa, .border-cyan-400\/70, [class*="border-[2.5px]"]):not(.arcade-stage, .arcade-stage *) {
+  border-color: var(--ui-border);
+}
+:is(.shadow-toy, .shadow-toy-sm, .shadow-toy-lift, .shadow-toy-press, .voxel-chip):not(.arcade-stage, .arcade-stage *) {
+  box-shadow: var(--ui-card-shadow);
+}
+
+:is(.btn-primary, .btn-gold, .arcade-btn-gold):not(:disabled):not(.arcade-stage *) {
+  border-color: var(--ui-primary);
+  background: var(--ui-primary);
+  color: var(--ui-primary-fg);
+  box-shadow: var(--ui-primary-shadow);
+}
+:is(.btn-primary, .btn-gold, .arcade-btn-gold):active:not(:disabled) {
+  box-shadow: none;
+}
+.arcade-btn-cyan {
+  border-color: var(--ui-border);
+  background: var(--ui-surface-raised);
+  color: #f6ebd4;
+  box-shadow: var(--ui-card-shadow);
+}
+
+:is(.arcade-kicker, .live-avatar-label):not(.arcade-stage *) {
+  color: #cbbad0;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 0.1875rem solid var(--ui-focus);
+  outline-offset: 0.125rem;
+}
+
+.setup-shell.setup-shell > :is(.arcade-card, .setup-step),
+.claim-flow .claim-award,
+.claim-flow :is(.arcade-card, .setup-step) {
+  border: 1px solid var(--ui-border);
+  border-radius: 0.875rem;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-card-shadow);
+}

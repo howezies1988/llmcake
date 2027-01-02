@@ -1,6 +1,7 @@
 <script setup>
+import { bakeryTabHash } from '../domain/bakeryTabs.js'
 import { computed, onMounted, ref, watch } from 'vue'
-import BrandLogo from './BrandLogo.vue'
+import AppHeader from './AppHeader.vue'
 import RegistryAvatarThumb from './RegistryAvatarThumb.vue'
 import { buildCakeLinkUrl, cakeSvgUrl } from '../adapters/cakeLinks.js'
 import { isStaticMode } from '../adapters/mode.js'
@@ -67,7 +68,7 @@ async function loadProfile(background = false) {
   }
   if (!isRegistryConfigured()) {
     loading.value = false
-    errorMsg.value = 'Public bot registry is not configured on this build yet.'
+    errorMsg.value = "Public profiles aren't available here yet."
     return
   }
   const res = await fetchPublicBotProfile(props.botId)
@@ -77,7 +78,7 @@ async function loadProfile(background = false) {
     if (background && bot.value && res.status !== 404) return
     bot.value = null
     slices.value = []
-    errorMsg.value = res.error || 'Bot not found in the public registry.'
+    errorMsg.value = res.error || "Couldn't find this bot's public profile."
     return
   }
   errorMsg.value = ''
@@ -124,30 +125,7 @@ useRegistryRefresh(() => loadProfile(true))
     data-testid="registry-bot-profile-page"
   >
     <div class="cake-link-shell reg-shell">
-      <div class="intro-top">
-        <BrandLogo />
-        <button
-          class="top-nav-btn"
-          type="button"
-          @click="emit('open-bench')"
-        >
-          ← Bakery Bench
-        </button>
-        <button
-          class="top-nav-btn"
-          type="button"
-          @click="emit('open-leaderboard')"
-        >
-          🏆 Leaderboard
-        </button>
-        <button
-          class="top-nav-btn"
-          type="button"
-          @click="emit('open-gallery')"
-        >
-          🤖 Bot Gallery
-        </button>
-      </div>
+      <AppHeader />
 
       <section
         v-if="loading"
@@ -165,7 +143,7 @@ useRegistryRefresh(() => loadProfile(true))
       >
         <h1>Bot Not Found</h1>
         <p class="card-sub">
-          {{ errorMsg || 'This bot is not published in the public registry.' }}
+          {{ errorMsg || "This bot doesn't have a public profile." }}
         </p>
       </section>
 
@@ -226,6 +204,7 @@ useRegistryRefresh(() => loadProfile(true))
           </div>
 
           <div class="reg-profile-actions">
+            <a class="arcade-btn btn-muted btn-sm" :href="bakeryTabHash('avatar', bot.bot_id)" data-testid="public-profile-live-avatar">Open live avatar</a>
             <button
               class="arcade-btn btn-primary btn-sm"
               type="button"
@@ -247,7 +226,7 @@ useRegistryRefresh(() => loadProfile(true))
               type="button"
               @click="onDelete"
             >
-              {{ deleting ? 'Removing…' : 'Remove from Public Registry' }}
+              {{ deleting ? 'Removing…' : 'Remove public profile' }}
             </button>
           </div>
         </section>
@@ -264,7 +243,7 @@ useRegistryRefresh(() => loadProfile(true))
             v-if="!slices.length"
             class="card-sub"
           >
-            No slices synced to the public registry yet.
+            No slices have been shared on this public profile yet.
           </p>
           <div
             v-else
@@ -369,7 +348,7 @@ useRegistryRefresh(() => loadProfile(true))
   padding: 0.75rem;
   border-radius: 0.75rem;
   background: rgba(255, 255, 255, 0.05);
-  border: 0.0625rem solid rgba(255, 255, 255, 0.12);
+  border: 0.0625rem solid var(--ui-border);
 }
 .reg-cake-svg {
   flex-shrink: 0;

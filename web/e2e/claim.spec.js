@@ -27,12 +27,16 @@ test('CLI thank you shows that cake card and the cake name in the log', async ({
   await expect(
     page.getByTestId('cake-card').and(page.locator(`[data-cake-id="${cakeId}"]`)),
   ).toBeVisible()
+  await expect(
+    page.locator('#bakery-panel-bakery').getByTestId('cake-card').and(page.locator('[data-cake-id="' + cakeId + '"]')),
+  ).toBeVisible()
+  await page.goto(ctx.origin + '/app/#/?tab=stats')
   await expect(page.getByTestId('claim-log')).toContainText(cakeName)
 })
 
 test('a non-positive sentence is refused and the log gains no row', async ({ page }) => {
   const claims = page.waitForResponse(isClaimsGet)
-  await page.goto(`${ctx.origin}/app/`)
+  await page.goto(`${ctx.origin}/app/#/?tab=stats`)
   await claims
   const log = page.getByTestId('claim-log')
   await expect(log).toBeVisible()
@@ -58,7 +62,7 @@ test('a non-positive sentence is refused and the log gains no row', async ({ pag
 })
 
 test('an empty field keeps Give cake disabled', async ({ page }) => {
-  await page.goto(`${ctx.origin}/app/`)
+  await page.goto(`${ctx.origin}/app/#/?tab=stats`)
   const submit = page.getByTestId('claim-submit')
   await expect(submit).toBeVisible()
   await expect(submit).toHaveText('Give cake')

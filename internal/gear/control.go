@@ -11,14 +11,18 @@ import (
 
 // Control modes for who decides wardrobe purchases.
 const (
-	ModeAgentLed      = "agent_led"
-	ModeHumanOverride = "human_override"
-	DecidedByAgent    = "agent"
-	DecidedByHuman    = "human"
+	ModeAgentLed        = "agent_led"
+	ModeAskBeforeBuying = "ask_before_buying"
+	ModeHumanOverride   = "human_override"
+	DecidedByAgent      = "agent"
+	DecidedByHuman      = "human"
 )
 
 // ErrAgentLed means a human HTTP purchase was attempted while the bot is Agent-Led.
 var ErrAgentLed = fmt.Errorf("gear: agent-led")
+
+// ErrAskBeforeBuying means an agent purchase requires human confirmation first.
+var ErrAskBeforeBuying = fmt.Errorf("gear: ask-before-buying")
 
 // ErrHumanOverride means an agent purchase was attempted while Human Override is on.
 var ErrHumanOverride = fmt.Errorf("gear: human-override")
@@ -37,10 +41,14 @@ type Purchase struct {
 
 // NormalizeMode maps empty or unknown values to Agent-Led.
 func NormalizeMode(mode string) string {
-	if strings.TrimSpace(mode) == ModeHumanOverride {
+	switch strings.TrimSpace(mode) {
+	case ModeHumanOverride:
 		return ModeHumanOverride
+	case ModeAskBeforeBuying:
+		return ModeAskBeforeBuying
+	default:
+		return ModeAgentLed
 	}
-	return ModeAgentLed
 }
 
 // NormalizeDecidedBy maps empty or unknown tags to human. Legacy shop buys
@@ -53,7 +61,7 @@ func NormalizeDecidedBy(v string) string {
 }
 
 func purchaseAuditPending(b botDoc) bool {
-	if b.ControlMode != "" && b.ControlMode != ModeAgentLed && b.ControlMode != ModeHumanOverride {
+	if b.ControlMode != "" && b.ControlMode != ModeAgentLed && b.ControlMode != ModeAskBeforeBuying && b.ControlMode != ModeHumanOverride {
 		return true
 	}
 	if b.ControlMode == "" && len(b.Buys) > 0 {
@@ -122,7 +130,7 @@ func LoadControlMode(home, botID string) (string, error) {
 // SetControlModeForBot stores Agent-Led or Human Override for botID.
 func SetControlModeForBot(ctx context.Context, home, botID, mode string) (State, error) {
 	mode = strings.TrimSpace(mode)
-	if mode != ModeAgentLed && mode != ModeHumanOverride {
+	if mode != ModeAgentLed && mode != ModeAskBeforeBuying && mode != ModeHumanOverride {
 		return State{}, fmt.Errorf("%w", ErrInvalid)
 	}
 	if home == "" {
@@ -150,8 +158,11 @@ func newPurchaseID(itemID string) string {
 func GuardPurchase(mode, decidedBy string) error {
 	mode = NormalizeMode(mode)
 	decidedBy = NormalizeDecidedBy(decidedBy)
-	if decidedBy == DecidedByHuman && mode != ModeHumanOverride {
+	if decidedBy == DecidedByHuman && mode != ModeHumanOverride && mode != ModeAskBeforeBuying {
 		return ErrAgentLed
+	}
+	if decidedBy == DecidedByAgent && mode == ModeAskBeforeBuying {
+		return ErrAskBeforeBuying
 	}
 	if decidedBy == DecidedByAgent && mode == ModeHumanOverride {
 		return ErrHumanOverride

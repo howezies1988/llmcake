@@ -100,12 +100,12 @@ function avatarIds() {
 }
 
 describe('hand anchors under flip', () => {
-  it('keeps each hand anchor on the same screen side when the body turns', () => {
+  it('mirrors each hand anchor to the other side when the body turns', () => {
     assert.equal(visualHandSide(78, 1), 78)
-    assert.equal(visualHandSide(78, -1), 78)
+    assert.equal(visualHandSide(78, -1), 22)
     assert.equal(visualHandSide(22, 1), 22)
-    assert.equal(visualHandSide(22, -1), 22)
-    assert.equal(handArtCounterFlip(-1), -1)
+    assert.equal(visualHandSide(22, -1), 78)
+    assert.equal(handArtCounterFlip(-1), 1)
     assert.equal(handArtCounterFlip(1), 1)
   })
 
@@ -128,7 +128,7 @@ describe('hand anchors under flip', () => {
     }
   })
 
-  it('keeps static portrait hand overlays on the same anchors when facing left', () => {
+  it('mirrors static portrait overlays together with the body when facing left', () => {
     const root = dirname(fileURLToPath(import.meta.url))
     const css = readFileSync(join(root, '../styles.css'), 'utf8')
     const siteCss = readFileSync(join(root, '../../../site/src/index.css'), 'utf8')
@@ -137,7 +137,8 @@ describe('hand anchors under flip', () => {
     const webCatalog = readFileSync(join(root, '../assets/gear/catalog.js'), 'utf8')
     const siteCatalog = readFileSync(join(root, '../../../site/src/assets/gear/catalog.ts'), 'utf8')
     for (const sheet of [css, siteCss]) {
-      assert.match(sheet, /\.agent-avatar\[data-walk-face="left"\] \.gear-layer-hands,\s*\.agent-avatar-sprite\[data-walk-face="left"\] \.gear-layer-hands \{\s*transform: scaleX\(-1\);/)
+      assert.match(sheet, /\.agent-avatar-ground \{\s*transform: translateY\(var\(--ground-shift, 0%\)\) scaleX\(var\(--walk-face, 1\)\);/)
+      assert.match(sheet, /\.agent-avatar \.gear-layer-hands,\s*\.agent-avatar-sprite \.gear-layer-hands \{\s*transform: none;/)
     }
     assert.match(vueAvatar, /isStaticMode[\s\S]*portraitSrc\(props\.character, props\.cacheKey\)/)
     assert.match(vueAvatar, /class="gear-layer gear-layer-hands"/)
@@ -163,8 +164,8 @@ describe('hand anchors under flip', () => {
     const cakeLeft = pngOverlayStyle(cakeItem, null, null, null, -1)
     assert.equal(String(coffeeLeft.transform || '').includes('scaleX(-1)'), false)
     assert.equal(String(cakeLeft.transform || '').includes('scaleX(-1)'), true)
-    assert.equal(visualHandSide(78, -1), 78)
-    assert.equal(visualHandSide(22, -1), 22)
+    assert.equal(visualHandSide(78, -1), 22)
+    assert.equal(visualHandSide(22, -1), 78)
   })
 })
 

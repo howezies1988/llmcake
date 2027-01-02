@@ -30,7 +30,7 @@ function activeBotId(override) {
   if (typeof override === 'string' && override.trim()) return override.trim()
   try {
     const saved = globalThis.localStorage.getItem(ACTIVE_BOT_KEY)
-    if (saved && saved.trim()) return saved.trim()
+    if (saved && saved.trim() && saved !== ':showcase:') return saved.trim()
   } catch {
     // ignore storage read errors
   }
@@ -142,7 +142,7 @@ function writeStorageEnvelope(env) {
         err.code === 1014 ||
         String(err.message || '').toLowerCase().includes('quota'))
     const msg = isQuota
-      ? 'Browser storage quota exceeded: could not save arcade progress to localStorage. Clear some site data or finish older runs to keep saving.'
+      ? "This browser is out of space and couldn't save your game progress. Clear some site data to keep saving."
       : 'Could not save arcade progress to browser storage: ' + (err?.message || String(err))
     notifyStorageError(msg)
     return false
@@ -155,7 +155,7 @@ function persistFromBridge(bridge, mutator) {
     const rawState = bridge.exportState()
     env.state = JSON.parse(rawState)
   } catch (err) {
-    notifyStorageError('Could not export arcade state: ' + (err?.message || String(err)))
+    notifyStorageError("Couldn't export your game progress: " + (err?.message || String(err)))
     return
   }
   if (typeof mutator === 'function') mutator(env)

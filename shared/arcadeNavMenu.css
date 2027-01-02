@@ -1,0 +1,73 @@
+.arcade-nav.is-scrolled {
+  background: #0b0614;
+  border-bottom: 0.125rem solid var(--ui-border);
+  box-shadow: var(--ui-card-shadow);
+}
+
+.arcade-menu-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.arcade-mobile-nav {
+  position: absolute;
+  z-index: 70;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  box-sizing: border-box;
+  width: min(16rem, calc(100vw - 2rem));
+  padding: 0.6rem;
+  background: #0b0614;
+  border: 0.125rem solid var(--ui-border);
+  border-radius: 0.35rem;
+  box-shadow: var(--ui-floating-shadow, 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35));
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.arcade-mobile-nav nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.arcade-mobile-nav .arcade-nav-link {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.35rem;
+  text-align: left;
+}
+
+.arcade-mobile-nav .arcade-nav-link:first-child {
+  border-bottom: 1px solid var(--ui-border);
+  border-radius: 0;
+}
+
+.arcade-nav-items {
+  display: contents;
+}
+
+.arcade-nav-link {
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f6ebd4;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.arcade-nav-link:hover {
+  color: #3ce0ff;
+  text-shadow: 0 0 0.6rem rgba(60, 224, 255, 0.8);
+}
+
+.arcade-menu-btn {
+  border: 0.125rem solid var(--ui-border);
+  background: #161022;
+  color: #f6ebd4;
+  border-radius: 0.35rem;
+}
+
+.stage-fullscreen-bar:has(.fullscreen-site-menu) { padding-right: calc(4.25rem + env(safe-area-inset-right, 0px)); }
+.fullscreen-site-menu summary::-webkit-details-marker { display: none; }
+.fullscreen-site-menu summary:focus-visible { outline: 3px solid #3ce0ff; outline-offset: 2px; }

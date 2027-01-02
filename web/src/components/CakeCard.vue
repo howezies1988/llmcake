@@ -158,11 +158,11 @@ function onNameClick(event) {
   gap: 0.75rem;
   height: 100%;
   padding: 1.1rem 1rem 1rem;
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 1.35rem;
   background: var(--surface);
   color: var(--fg);
-  box-shadow: 0.25rem 0.25rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
   overflow: hidden;
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
@@ -181,13 +181,13 @@ function onNameClick(event) {
 
 .catalog-card:hover {
   transform: translate(-0.0625rem, -0.125rem);
-  box-shadow: 0.375rem 0.375rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .catalog-card.is-selected {
   background: var(--surface-alt);
-  box-shadow: 0.25rem 0.25rem 0 var(--primary);
-  outline: 0.1875rem solid var(--primary);
+  box-shadow: var(--ui-card-shadow);
+  outline: 0.1875rem solid var(--ui-border);
   outline-offset: 0.125rem;
 }
 
@@ -200,10 +200,10 @@ function onNameClick(event) {
   height: 7.5rem;
   margin-top: 0.2rem;
   padding: 0.35rem;
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 1.15rem;
   background: radial-gradient(circle at 50% 40%, var(--surface) 0 55%, var(--surface-alt) 100%);
-  box-shadow: 0.1875rem 0.1875rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .catalog-card .cake-art {
@@ -222,11 +222,11 @@ function onNameClick(event) {
   top: -0.5rem;
   right: -0.7rem;
   padding: 0.02rem 0.5rem;
-  border: 0.125rem solid #2a1b2e;
+  border: 0.125rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--accent-gold);
   color: #2a1b2e;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 900;
   font-size: 0.72rem;
 }
@@ -259,11 +259,11 @@ function onNameClick(event) {
 .selected-flag {
   display: inline-block;
   padding: 0.02rem 0.5rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--primary);
   color: var(--primary-fg);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -271,7 +271,7 @@ function onNameClick(event) {
 .catalog-untasted {
   display: inline-block;
   padding: 0.02rem 0.5rem;
-  border: 0.09375rem dashed var(--border);
+  border: 0.09375rem dashed var(--ui-border);
   border-radius: 62.4375rem;
   color: var(--muted);
   font-size: 0.72rem;
@@ -299,7 +299,7 @@ function onNameClick(event) {
   align-self: flex-start;
   margin: 0.1rem 0 0;
   padding: 0.05rem 0.55rem;
-  border: 0.09375rem dashed var(--border);
+  border: 0.09375rem dashed var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface-alt);
   color: var(--fg);
@@ -321,7 +321,7 @@ function onNameClick(event) {
 .catalog-lore {
   margin: 0.15rem 0 0;
   padding: 0.55rem 0.75rem;
-  border-left: 0.25rem solid var(--primary);
+  border-left: 0.25rem solid var(--ui-border);
   border-radius: 0.35rem 0.8rem 0.8rem 0.35rem;
   background: var(--surface-alt);
   color: var(--fg);
@@ -356,7 +356,7 @@ function onNameClick(event) {
   margin-top: 0;
   border-width: 0.125rem;
   border-radius: 0.85rem;
-  box-shadow: 0.125rem 0.125rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .catalog-card.is-index .catalog-lore {

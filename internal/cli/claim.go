@@ -7,6 +7,7 @@ import (
 	"io"
 	"strings"
 
+	"llmcake/internal/botassign"
 	"llmcake/internal/botident"
 	"llmcake/internal/engine"
 	"llmcake/internal/gear"
@@ -31,8 +32,9 @@ func claim(ctx context.Context, opt Options, p parsed) int {
 		return 4
 	}
 	// LLMCAKE_BOT_ID / LLMCAKE_BOT_NAME win; otherwise a claim run by an agent
-	// host (Cursor, Claude Code, Grok) is credited to that host.
-	who := botident.ResolveCLI(opt.LookupEnv)
+	// host (Cursor, Claude Code, Grok) is credited to that host. Shared host
+	// names become a unique cake-themed bot on this install.
+	who := assignClaimIdentity(ctx, eng, botident.ResolveCLI(opt.LookupEnv))
 	res, err := eng.ClaimAsBot(ctx, feedback, who.ID, who.Name)
 	if err != nil {
 		return claimError(opt.Stderr, err)
@@ -43,6 +45,21 @@ func claim(ctx context.Context, opt Options, p parsed) int {
 		return 4
 	}
 	line := fmt.Sprintf("ok cake=%s size=%s name=%s", res.CakeID, res.Size, name)
+	if opt.LookupEnv("LLMCAKE_SKIP_PUBLIC") != "1" {
+		if cp, err := CredentialsPath(opt.LookupEnv); err == nil {
+			if creds, err := LoadCredentials(cp); err == nil && creds.Public != nil && creds.Public.BotToken != "" {
+				if pubStatus := forwardPublicClaim(ctx, creds.Public, feedback); pubStatus != "" {
+					line += " public=" + pubStatus
+				}
+			}
+		}
+	}
+	if who.ID != "" {
+		quoted, qerr := jsonString(who.Name)
+		if qerr == nil {
+			line += " bot_id=" + who.ID + " bot_name=" + quoted
+		}
+	}
 	if profileURL, replyLine, published := publicprofile.Lookup(ctx, opt.LookupEnv, who.ID); published {
 		line += publicprofile.Suffix(profileURL, replyLine)
 	}
@@ -114,6 +131,41 @@ func claimError(stderr io.Writer, err error) int {
 	}
 	fmt.Fprintf(stderr, "llmcake: %s\n", err)
 	return 3
+}
+
+func assignClaimIdentity(ctx context.Context, eng *engine.Engine, who botident.Identity) botident.Identity {
+	if eng == nil {
+		return who
+	}
+	got, err := botassign.Resolve(eng.Home(), who, botassign.Names(eng.Catalog()), takenBotIDs(ctx, eng), false)
+	if err != nil {
+		return who
+	}
+	return got
+}
+
+func takenBotIDs(ctx context.Context, eng *engine.Engine) []string {
+	if eng == nil {
+		return nil
+	}
+	list, err := eng.List(ctx)
+	if err != nil {
+		return nil
+	}
+	out := make([]string, 0)
+	seen := map[string]struct{}{}
+	for _, rec := range list.Records {
+		id := strings.TrimSpace(rec.BotID)
+		if id == "" {
+			continue
+		}
+		if _, ok := seen[id]; ok {
+			continue
+		}
+		seen[id] = struct{}{}
+		out = append(out, id)
+	}
+	return out
 }
 
 func jsonString(s string) (string, error) {

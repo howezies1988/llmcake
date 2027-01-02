@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   MODE_AGENT_LED,
+  MODE_ASK_BEFORE_BUYING,
   MODE_HUMAN_OVERRIDE,
   buildDecisionPrompt,
   canHumanPurchase,
@@ -50,4 +51,10 @@ test('decision prompt asks for hold or buy and lists prices', () => {
   assert.match(text, /hold, buy, or redecorate/)
   assert.match(text, /browse_shop/)
   assert.doesNotMatch(text, /redecorate:/)
+})
+
+test('ask_before_buying mode is preserved by normalizeMode', () => {
+  assert.equal(normalizeMode(MODE_ASK_BEFORE_BUYING), MODE_ASK_BEFORE_BUYING)
+  assert.equal(normalizeMode('ask_before_buying'), 'ask_before_buying')
+  assert.equal(normalizeMode('unknown_mode'), MODE_AGENT_LED)
 })

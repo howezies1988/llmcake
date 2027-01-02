@@ -95,10 +95,10 @@ onUnmounted(() => globalThis.window.removeEventListener('keydown', onKey))
   max-height: 86vh;
   overflow-y: auto;
   background: var(--surface);
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 1rem;
   padding: 1.25rem;
-  box-shadow: 0.5rem 0.5rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
   display: grid;
   gap: 1rem;
 }
@@ -108,7 +108,7 @@ onUnmounted(() => globalThis.window.removeEventListener('keydown', onKey))
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  border-bottom: 0.125rem dashed var(--border);
+  border-bottom: 0.125rem dashed var(--ui-border);
   padding-bottom: 0.75rem;
 }
 .lore-chapters {
@@ -117,7 +117,7 @@ onUnmounted(() => globalThis.window.removeEventListener('keydown', onKey))
 }
 .lore-chapter {
   background: var(--surface-alt);
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.75rem;
   padding: 0.85rem 1rem;
   display: grid;

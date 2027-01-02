@@ -47,7 +47,7 @@ async function openStage(page) {
 // The stage controls are drawn at about 28-30px so they don't cover the avatar,
 // with a slightly larger hit area that doesn't overlap the next button's.
 async function controlsAreSmall(page) {
-  const boxes = await page.locator('.stage-zoom .stage-zoom-btn').evaluateAll((els) => els.map((el) => {
+  const boxes = await page.locator('.avatar-stage .stage-zoom .stage-zoom-btn').evaluateAll((els) => els.map((el) => {
     const r = el.getBoundingClientRect()
     const pad = -parseFloat(getComputedStyle(el, '::before').top) || 0
     return { left: r.left, right: r.right, w: r.width, h: r.height, hitLeft: r.left - pad, hitRight: r.right + pad, hit: r.width + 2 * pad }
@@ -100,12 +100,12 @@ test('phone: full screen fills the viewport in portrait and landscape, keeps zoo
 
   // Zoom and pan still work inside the full screen stage.
   const t0 = await worldTransform(page)
-  await page.getByTestId('stage-zoom-in').click()
-  await page.getByTestId('stage-zoom-in').click()
+  await page.locator('.avatar-stage').getByTestId('stage-zoom-in').click()
+  await page.locator('.avatar-stage').getByTestId('stage-zoom-in').click()
   const t1 = await worldTransform(page)
   expect(t1).not.toBe(t0)
   expect(t1).toMatch(/scale\(1\.5\)/)
-  const vp = await page.getByTestId('stage-viewport').boundingBox()
+  const vp = await page.locator('.avatar-stage').getByTestId('stage-viewport').boundingBox()
   const cx = vp.x + vp.width / 2
   const cy = vp.y + vp.height / 2
   await page.mouse.move(cx, cy)

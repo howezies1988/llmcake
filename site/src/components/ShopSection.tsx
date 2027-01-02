@@ -1,21 +1,23 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AgentPreview } from "@/components/AgentPreview";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { VoxelGlyph } from "@/components/VoxelGlyph";
 import { useCake } from "@/context/CakeContext";
 import {
   RARITY_STYLES,
-  SHOP_CATEGORIES,
   rarityLabel,
   type Rarity,
-  type ShopCategorySlug,
 } from "@/data/shop";
-import { cn } from "@/lib/utils";
+import { bakeryPath, cn } from "@/lib/utils";
+import type { GearItem } from "@/adapters/api";
+import { canonicalGearId } from "@/domain/gearAliases";
+import { SHOP_PREVIEW_COUNT, hasShopArt, shuffledShopIds } from "@/domain/shopPreview";
 import { progressCombos, comboChipForItem } from "@/domain/combos";
 
 export function ShopSection() {
   const { toggleItem, pinWishlist, owned, equipped, wishlistId, balanceInfo, items: apiItems, sets, highlightSetId, huntSet, selectSet, avatarStage, gearManifest, controlMode, setControlMode, purchases } = useCake();
-  const [category, setCategory] = useState<ShopCategorySlug>("all");
+  const [items, setItems] = useState<GearItem[]>([]);
+  const [shuffle] = useState(() => ({ order: [] as string[], failed: new Set<string>() }));
   // Combos start collapsed; the shop item list starts expanded.
   const [setsOpen, setSetsOpen] = useState(false);
   const [itemsOpen, setItemsOpen] = useState(true);
@@ -33,10 +35,58 @@ export function ShopSection() {
   const setRows = useMemo(() => progressCombos(sets, ownedIds, equippedIds, avatarStage, slotById), [sets, ownedIds, equippedIds, avatarStage, slotById]);
   const completedSetCount = setRows.filter((row) => row.complete).length;
 
-  const items = useMemo(
-    () => (category === "all" ? apiItems : apiItems.filter((item) => item.category === category)),
-    [category, apiItems],
+  const eligibleKey = JSON.stringify(
+    apiItems.filter((item) => hasShopArt(item, gearManifest)).map((item) => [item.id, item.url]),
   );
+  const latestItems = useRef(apiItems);
+  latestItems.current = apiItems;
+  const latestManifest = useRef(gearManifest);
+  latestManifest.current = gearManifest;
+
+  // Choose once per page load and verify that each image actually loads.
+  useEffect(() => {
+    let cancelled = false;
+    const candidates = latestItems.current.filter((item) => hasShopArt(item, latestManifest.current));
+    const fresh = shuffledShopIds(candidates);
+    const previous = new Set(shuffle.order);
+    shuffle.order = [...shuffle.order, ...fresh.filter((id) => !previous.has(id))];
+    const byId = new Map<string, GearItem>();
+    for (const item of candidates) {
+      const id = canonicalGearId(item.id);
+      if (!byId.has(id)) byId.set(id, item);
+    }
+    const load = (url: string) => new Promise<boolean>((resolve) => {
+      const img = new Image();
+      const timer = window.setTimeout(() => resolve(false), 5000);
+      img.onload = () => { window.clearTimeout(timer); resolve(img.naturalWidth > 0); };
+      img.onerror = () => { window.clearTimeout(timer); resolve(false); };
+      img.src = url;
+    });
+    void (async () => {
+      const picked: GearItem[] = [];
+      let cursor = 0;
+      while (picked.length < SHOP_PREVIEW_COUNT && cursor < shuffle.order.length) {
+        const batch: { id: string; item: GearItem }[] = [];
+        while (batch.length < SHOP_PREVIEW_COUNT - picked.length && cursor < shuffle.order.length) {
+          const id = shuffle.order[cursor++];
+          const item = byId.get(id);
+          if (item && !shuffle.failed.has(id)) batch.push({ id, item });
+        }
+        const loaded = await Promise.all(batch.map(({ item }) => load(item.url || "")));
+        if (cancelled) return;
+        batch.forEach(({ id, item }, index) => {
+          if (loaded[index]) picked.push(item);
+          else shuffle.failed.add(id);
+        });
+      }
+      if (!cancelled) setItems(picked);
+    })();
+    return () => { cancelled = true; };
+  }, [eligibleKey, shuffle]);
+
+  const previewItems = useMemo(() => items.map((selected) =>
+    apiItems.find((item) => canonicalGearId(item.id) === canonicalGearId(selected.id)) || selected,
+  ), [items, apiItems]);
 
   // "Pin Missing Pieces" highlights items in the list, so make sure it is open.
   useEffect(() => {
@@ -49,11 +99,11 @@ export function ShopSection() {
         <ScrollReveal>
           <div className="mx-auto mb-10 max-w-3xl text-center">
             <p className="arcade-kicker mb-3">
-              Agent Wardrobe &amp; Shop
+              Bot Wardrobe &amp; Shop
             </p>
             <h2 className="arcade-section-title">Your LLM Avatar</h2>
             <p className="mt-3 text-lg font-semibold text-lavender">
-              The avatar owns its slices. Agent-Led is the default; Human Override lets you spend them yourself.
+              Your bot chooses items unless you choose to pick them yourself.
             </p>
           </div>
         </ScrollReveal>
@@ -62,7 +112,7 @@ export function ShopSection() {
           <AgentPreview />
         </div>
 
-        <div className="mb-6 flex flex-wrap items-center justify-center gap-2" data-testid="landing-control-mode" role="group" aria-label="LLM Avatar control mode">
+        <div className="mb-6 flex flex-wrap items-center justify-center gap-2" data-testid="landing-control-mode" role="group" aria-label="Who chooses items">
           <button
             type="button"
             data-testid="landing-mode-agent-led"
@@ -70,7 +120,7 @@ export function ShopSection() {
             className={cn("voxel-press rounded-[10px] border-[2.5px] border-cocoa px-3 py-1 font-display text-xs font-bold shadow-toy-sm", controlMode !== "human_override" ? "bg-frosting text-white" : "bg-cream")}
             onClick={() => void setControlMode("agent_led")}
           >
-            Agent-Led
+            Let my bot pick items
           </button>
           <button
             type="button"
@@ -79,14 +129,14 @@ export function ShopSection() {
             className={cn("voxel-press rounded-[10px] border-[2.5px] border-cocoa px-3 py-1 font-display text-xs font-bold shadow-toy-sm", controlMode === "human_override" ? "bg-frosting text-white" : "bg-cream")}
             onClick={() => void setControlMode("human_override")}
           >
-            Human Override
+            I'll pick items myself
           </button>
         </div>
         {purchases.length ? (
           <ol className="mb-6 text-sm font-semibold text-lavender" data-testid="landing-purchase-ledger">
             {purchases.map((row) => (
               <li key={row.id} data-decided-by={row.decidedBy || row.decided_by || "human"}>
-                {(row.summary || row.itemId || row.item_id)} · {row.cost} · {(row.decidedBy || row.decided_by) === "agent" ? "Agent chose" : "Human override"}
+                {(row.summary || row.itemId || row.item_id)} · {row.cost} · {(row.decidedBy || row.decided_by) === "agent" ? "Bot chose" : "You chose"}
               </li>
             ))}
           </ol>
@@ -171,25 +221,8 @@ export function ShopSection() {
           </h3>
           {itemsOpen ? (
           <div id="shop-items-panel" className="shop-panel-body">
-        <div className="mb-6 flex flex-wrap justify-center gap-2">
-          {SHOP_CATEGORIES.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              aria-pressed={category === tab.id}
-              onClick={() => setCategory(tab.id)}
-              className={cn(
-                "voxel-press rounded-[10px] border-[2.5px] border-cocoa px-4 py-2 font-display text-sm font-bold shadow-toy-sm",
-                category === tab.id ? "bg-frosting text-white" : "bg-white",
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((item) => {
+            {previewItems.map((item) => {
               const isEquipped = equipped.has(item.id);
               const isOwned = owned.has(item.id);
               const isPinned = wishlistId === item.id;
@@ -211,11 +244,7 @@ export function ShopSection() {
                   <div>
                     <div className="mb-3 flex items-start gap-3">
                       <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[10px] border-[2.5px] border-cocoa bg-cream shadow-toy-sm">
-                        {item.url ? (
-                          <img alt="" className="h-10 w-10 object-contain [image-rendering:pixelated]" src={item.url} />
-                        ) : (
-                          <VoxelGlyph id={item.id} className="h-10 w-10" title={item.name} />
-                        )}
+                        <img alt="" className="h-10 w-10 object-contain [image-rendering:pixelated]" src={item.url} />
                       </span>
                       <div className="min-w-0">
                         <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -306,7 +335,7 @@ export function ShopSection() {
                                 : "bg-frosting text-white",
                         )}
                       >
-                        {isEquipped ? "Equipped" : isOwned ? "Equip" : isLocked ? `Rank ${item.min_rank}` : controlMode !== "human_override" ? "Agent decides" : "Buy Now"}
+                        {isEquipped ? "Equipped" : isOwned ? "Equip" : isLocked ? `Rank ${item.min_rank}` : controlMode !== "human_override" ? "Bot decides" : "Buy Now"}
                       </button>
                     </div>
                   </div>
@@ -316,6 +345,15 @@ export function ShopSection() {
         </div>
           </div>
           ) : null}
+          <div className="flex justify-center p-4">
+            <a
+              href={bakeryPath + "#/?tab=bakery"}
+              className="toy-btn btn-primary arcade-btn-gold w-full text-center sm:w-auto"
+              data-testid="shop-see-all"
+            >
+              See all in the Bakery
+            </a>
+          </div>
         </section>
       </div>
     </section>

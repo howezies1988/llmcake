@@ -24,6 +24,8 @@ export type GearItem = {
   url?: string;
   owned: boolean;
   equipped: boolean;
+  slot?: string;
+  acquired_at?: number;
 };
 
 export type Treat = {
@@ -179,7 +181,7 @@ export async function postGear(
       ok: false,
       insufficient: false,
       rankLocked: !agentLed,
-      reason: body && typeof body.reason === "string" ? body.reason : (agentLed ? "Agent-Led: prompt the agent, or switch to Human Override." : "Baker Rank too low"),
+      reason: body && typeof body.reason === "string" ? body.reason : (agentLed ? "Ask your bot to choose an item, or switch to picking items yourself." : "Baker Rank too low"),
     };
   }
   if (response.status === 422) {

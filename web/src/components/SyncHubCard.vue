@@ -73,7 +73,7 @@ async function onLiveSync() {
       (res.mergedOnLocal + res.mergedOnPublic) + ' dual-claimed merged).'
     emit('synced')
   } catch (err) {
-    syncError.value = (err && err.message) || 'Live sync failed. Use the handoff link below instead.'
+    syncError.value = (err && err.message) || "Couldn't transfer your slices. Use the transfer link below instead."
   } finally {
     syncing.value = false
   }
@@ -106,7 +106,7 @@ async function onToggleCode() {
     await ensureExport()
     showCode.value = true
   } catch (err) {
-    syncError.value = (err && err.message) || 'Could not export sync code.'
+    syncError.value = (err && err.message) || "Couldn't create a transfer code."
   }
 }
 
@@ -194,7 +194,7 @@ onMounted(() => {
   >
     <div class="card-head">
       <p class="eyebrow">
-        $0 Ledger Sync · Receipts G-Set
+        Transfer your slices
       </p>
       <div class="sync-hub-badges">
         <span
@@ -220,18 +220,16 @@ onMounted(() => {
           v-else-if="!isStaticMode"
           class="sync-pill sync-pill-live"
         >
-          Local Docker Bakery · Sync Ready
+          Ready to transfer
         </span>
       </div>
     </div>
 
     <h2 id="sync-hub-heading">
-      Sync Local &amp; Public Cake Slices
+      Move your cake slices between devices
     </h2>
     <p class="card-sub">
-      Every slice is an immutable receipt. Syncing merges both ledgers and automatically
-      deduplicates slices claimed in both places within 15 minutes — zero server, zero cost.
-      Wardrobe spending stays origin-local so outfits never conflict.
+      Combine the slices saved on your devices. Duplicate slices are counted only once, and each device keeps its own outfits.
     </p>
 
     <!-- Tier 1: Live Bridge (public site when localhost:8787 is reachable) -->
@@ -247,7 +245,7 @@ onMounted(() => {
         type="button"
         @click="onLiveSync"
       >
-        {{ syncing ? 'Syncing…' : 'Sync with Local Bakery Now' }}
+        {{ syncing ? 'Syncing…' : 'Transfer now' }}
       </button>
       <label class="sync-toggle">
         <input
@@ -255,7 +253,7 @@ onMounted(() => {
           type="checkbox"
           @change="onToggleAutoSync"
         >
-        <span>Auto-sync on open</span>
+        <span>Update automatically when opened</span>
       </label>
     </div>
 
@@ -275,7 +273,7 @@ onMounted(() => {
         type="button"
         @click="onToggleQr"
       >
-        {{ showQr ? 'Hide QR Code' : 'Phone Sync QR' }}
+        {{ showQr ? 'Hide QR Code' : 'QR code for your phone' }}
       </button>
       <button
         class="arcade-btn btn-sm btn-muted"
@@ -283,7 +281,7 @@ onMounted(() => {
         type="button"
         @click="onToggleCode"
       >
-        {{ showCode ? 'Hide Bundle Code' : 'Export LLMCAKE2 Code' }}
+        {{ showCode ? 'Hide transfer code' : 'Create transfer code' }}
       </button>
       <button
         v-if="isStaticMode && localStatus !== 'found'"
@@ -304,15 +302,15 @@ onMounted(() => {
       <img
         v-if="qrSvg"
         :src="'data:image/svg+xml;utf8,' + encodeURIComponent(qrSvg)"
-        alt="Sync QR code"
+        alt="Transfer QR code"
         class="sync-qr-box"
       >
       <p
         v-else-if="qrTooLarge"
         class="sync-note"
       >
-        This ledger is too large for a single QR code ({{ exportInfo && exportInfo.receiptCount }} {{ pluralWord(exportInfo && exportInfo.receiptCount, 'slice') }}).
-        Use the <strong>Export LLMCAKE2 Code</strong> button or the Handoff Link instead.
+        There are too many slices for a single QR code ({{ exportInfo && exportInfo.receiptCount }} {{ pluralWord(exportInfo && exportInfo.receiptCount, 'slice') }}).
+        Use the <strong>Create transfer code</strong> button or the Handoff Link instead.
       </p>
       <p
         v-if="qrSvg"
@@ -350,7 +348,7 @@ onMounted(() => {
         v-model="importInput"
         class="backup-input mono"
         data-testid="sync-import-input"
-        placeholder="Paste LLMCAKE2Z:…, LLMCAKE2:…, or LLMCAKE1:… bundle code"
+        placeholder="Paste a transfer code from your other device"
         type="text"
       >
       <button
@@ -360,7 +358,7 @@ onMounted(() => {
         type="button"
         @click="onImportCode"
       >
-        {{ importing ? 'Merging…' : 'Merge Bundle' }}
+        {{ importing ? 'Merging…' : 'Combine slices' }}
       </button>
     </div>
 

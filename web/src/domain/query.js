@@ -12,7 +12,10 @@ export function readQuery(search) {
 }
 
 export function writeQuery(state) {
+  const previous = new URLSearchParams(globalThis.location.search)
   const params = new URLSearchParams()
+  const selectedBot = previous.get('bot_id')
+  if (selectedBot) params.set('bot_id', selectedBot)
   if (state.cake) params.set('cake', state.cake)
   if (state.q) params.set('q', state.q)
   if (state.base) params.set('base', state.base)

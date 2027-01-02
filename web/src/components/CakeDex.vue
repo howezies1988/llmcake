@@ -1042,7 +1042,7 @@ const portionBreakdown = computed(() => {
 
 .case-kicker {
   margin: 0 0 0.2rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1060,10 +1060,10 @@ const portionBreakdown = computed(() => {
   display: inline-flex;
   gap: 0.4rem;
   padding: 0.3rem;
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface);
-  box-shadow: 0.1875rem 0.1875rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .view-toggle .chip {
@@ -1087,22 +1087,22 @@ const portionBreakdown = computed(() => {
   gap: 0.75rem;
   margin: 1.25rem 0 0;
   padding: 0.9rem;
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 1.35rem;
   background: linear-gradient(180deg, var(--surface) 0%, var(--surface-alt) 100%);
-  box-shadow: 0.25rem 0.25rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .stat {
   min-width: 0;
   padding: 0.55rem 0.7rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.9rem;
   background: var(--surface);
 }
 
 .stat dt {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1112,7 +1112,7 @@ const portionBreakdown = computed(() => {
 
 .stat dd {
   margin: 0.1rem 0 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.8rem;
   font-weight: 700;
   line-height: 1.1;
@@ -1157,7 +1157,7 @@ const portionBreakdown = computed(() => {
 .dex-bar {
   margin-top: 0.4rem;
   height: 0.55rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface-alt);
   overflow: hidden;
@@ -1176,7 +1176,7 @@ const portionBreakdown = computed(() => {
   gap: 0.75rem 1rem;
   margin-top: 1rem;
   padding: 0.9rem 1rem;
-  border: 0.1875rem dashed var(--border);
+  border: 0.1875rem dashed var(--ui-border);
   border-radius: 1.2rem;
   background: var(--surface-alt);
 }
@@ -1202,7 +1202,7 @@ const portionBreakdown = computed(() => {
 }
 
 .control-label {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1272,7 +1272,7 @@ const portionBreakdown = computed(() => {
 .empty-case {
   margin-top: 1rem;
   padding: 1.25rem;
-  border: 0.1875rem dashed var(--border);
+  border: 0.1875rem dashed var(--ui-border);
   border-radius: 1.2rem;
   background: var(--surface);
   color: var(--muted);
@@ -1310,11 +1310,11 @@ const portionBreakdown = computed(() => {
   width: 100%;
   min-width: 0;
   padding: 0;
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 1.35rem;
   background: var(--surface);
   color: var(--fg);
-  box-shadow: 0.25rem 0.25rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
   overflow: hidden;
   text-align: left;
   align-items: stretch;
@@ -1335,7 +1335,7 @@ const portionBreakdown = computed(() => {
 .dex-card.is-mystery {
   background: var(--surface-alt);
   border-style: dashed;
-  box-shadow: 0.1875rem 0.1875rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .dex-card.is-mystery::before {
@@ -1354,7 +1354,7 @@ const portionBreakdown = computed(() => {
 
 .dex-card:hover {
   transform: translate(-0.0625rem, -0.125rem);
-  box-shadow: 0.375rem 0.375rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .dex-open {
@@ -1400,10 +1400,10 @@ const portionBreakdown = computed(() => {
   width: 6.5rem;
   height: 6.5rem;
   padding: 0.35rem;
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 1.2rem;
   background: radial-gradient(circle at 50% 40%, var(--surface) 0 55%, var(--surface-alt) 100%);
-  box-shadow: 0.1875rem 0.1875rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .dex-art img {
@@ -1429,7 +1429,7 @@ const portionBreakdown = computed(() => {
   inset: 0;
   display: grid;
   place-items: center;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 900;
   font-size: 2.2rem;
   color: var(--fg);
@@ -1442,10 +1442,10 @@ const portionBreakdown = computed(() => {
   right: -0.6rem;
   padding: 0.05rem 0.5rem;
   border-radius: 62.4375rem;
-  border: 0.125rem solid #2a1b2e;
+  border: 0.125rem solid var(--ui-border);
   background: var(--accent-gold);
   color: #2a1b2e;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 900;
   font-size: 0.74rem;
 }
@@ -1462,7 +1462,7 @@ const portionBreakdown = computed(() => {
 }
 
 .dex-name {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.08rem;
   line-height: 1.2;
   color: var(--fg);
@@ -1477,7 +1477,7 @@ const portionBreakdown = computed(() => {
 .dex-origin {
   display: inline-block;
   padding: 0.05rem 0.55rem;
-  border: 0.09375rem dashed var(--border);
+  border: 0.09375rem dashed var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface-alt);
   color: var(--fg);
@@ -1505,9 +1505,9 @@ const portionBreakdown = computed(() => {
 .dex-locked {
   display: inline-block;
   padding: 0.05rem 0.55rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 62.4375rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -1521,13 +1521,13 @@ const portionBreakdown = computed(() => {
   background: var(--surface);
   color: var(--fg);
   border-left-width: 0.375rem;
-  border-left-color: var(--primary);
+  border-left-color: var(--ui-border);
 }
 
-.dex-best.size-sliver { border-left-color: var(--accent-cyan); }
-.dex-best.size-slice { border-left-color: var(--primary); }
-.dex-best.size-wedge { border-left-color: var(--accent-gold); }
-.dex-best.size-slab { border-left-color: var(--pink-text); }
+.dex-best.size-sliver { border-left-color: var(--ui-border); }
+.dex-best.size-slice { border-left-color: var(--ui-border); }
+.dex-best.size-wedge { border-left-color: var(--ui-border); }
+.dex-best.size-slab { border-left-color: var(--ui-border); }
 
 .dex-locked {
   border-style: dashed;
@@ -1556,7 +1556,7 @@ const portionBreakdown = computed(() => {
   align-items: center;
   gap: 0.35rem 0.5rem;
   padding: 0.55rem 0.9rem 0.75rem;
-  border-top: 0.125rem dotted var(--border);
+  border-top: 0.125rem dotted var(--ui-border);
   margin: 0 0.2rem;
 }
 
@@ -1566,7 +1566,7 @@ const portionBreakdown = computed(() => {
   gap: 0.35rem;
   max-width: 100%;
   padding: 0.02rem 0.5rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface-alt);
   color: var(--fg);
@@ -1579,7 +1579,7 @@ const portionBreakdown = computed(() => {
   height: 0.55rem;
   flex: 0 0 auto;
   border-radius: 50%;
-  border: 0.09375rem solid var(--border);
+  border: 0.09375rem solid var(--ui-border);
   background: var(--primary);
 }
 
@@ -1625,7 +1625,7 @@ const portionBreakdown = computed(() => {
   height: 3.6rem;
   border-width: 0.125rem;
   border-radius: 0.8rem;
-  box-shadow: 0.125rem 0.125rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .dex-card.is-compact .dex-qmark {
@@ -1659,7 +1659,7 @@ const portionBreakdown = computed(() => {
 
   .dex-card.is-compact .dex-foot {
     border-top: 0;
-    border-left: 0.125rem dotted var(--border);
+    border-left: 0.125rem dotted var(--ui-border);
     margin: 0.4rem 0;
     padding: 0.2rem 0.9rem;
     max-width: 20rem;
@@ -1750,7 +1750,7 @@ const portionBreakdown = computed(() => {
   inset: 0;
   display: grid;
   place-items: center;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 900;
   font-size: 3rem;
   color: var(--fg);
@@ -1759,9 +1759,9 @@ const portionBreakdown = computed(() => {
 .dex-dialog .dex-status-pill {
   display: inline-block;
   padding: 0.1rem 0.6rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 62.4375rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -1769,7 +1769,7 @@ const portionBreakdown = computed(() => {
 .dex-dialog .dex-status-pill.is-tasted {
   background: var(--good-bg);
   color: var(--fg);
-  border-color: var(--good-border);
+  border-color: var(--ui-border);
 }
 
 .dex-dialog .dex-status-pill.is-mystery {
@@ -1789,7 +1789,7 @@ const portionBreakdown = computed(() => {
   display: inline-flex;
   gap: 0.35rem;
   padding: 0.1rem 0.6rem;
-  border: 0.09375rem solid var(--border);
+  border: 0.09375rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface-alt);
   font-size: 0.8rem;
@@ -1821,7 +1821,7 @@ const portionBreakdown = computed(() => {
 .dex-dialog .dex-bot {
   gap: 0.35rem;
   padding: 0.02rem 0.5rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface);
   color: var(--fg);
@@ -1833,7 +1833,7 @@ const portionBreakdown = computed(() => {
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 50%;
-  border: 0.09375rem solid var(--border);
+  border: 0.09375rem solid var(--ui-border);
   background: var(--primary);
 }
 
@@ -1854,7 +1854,7 @@ const portionBreakdown = computed(() => {
   flex-direction: column;
   align-items: center;
   padding: 0.3rem 0.2rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.7rem;
   background: var(--surface-alt);
   color: var(--fg);
@@ -1862,14 +1862,14 @@ const portionBreakdown = computed(() => {
 }
 
 .dex-dialog .portion-chip strong {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.1rem;
 }
 
-.dex-dialog .portion-chip.size-sliver { border-top: 0.3125rem solid var(--accent-cyan); }
-.dex-dialog .portion-chip.size-slice { border-top: 0.3125rem solid var(--primary); }
-.dex-dialog .portion-chip.size-wedge { border-top: 0.3125rem solid var(--accent-gold); }
-.dex-dialog .portion-chip.size-slab { border-top: 0.3125rem solid var(--pink-text); }
+.dex-dialog .portion-chip.size-sliver { border-top: 0.3125rem solid var(--ui-border); }
+.dex-dialog .portion-chip.size-slice { border-top: 0.3125rem solid var(--ui-border); }
+.dex-dialog .portion-chip.size-wedge { border-top: 0.3125rem solid var(--ui-border); }
+.dex-dialog .portion-chip.size-slab { border-top: 0.3125rem solid var(--ui-border); }
 
 .dex-dialog .portion-chip.is-zero {
   opacity: 0.7;
@@ -1883,7 +1883,7 @@ const portionBreakdown = computed(() => {
 
 .dex-dialog .dialog-history h4 {
   margin: 0 0 0.5rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.8rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1901,15 +1901,15 @@ const portionBreakdown = computed(() => {
 
 .dex-dialog .history-item {
   padding: 0.6rem 0.8rem;
-  border: 0.125rem solid var(--border);
-  border-left: 0.375rem solid var(--primary);
+  border: 0.125rem solid var(--ui-border);
+  border-left: 0.375rem solid var(--ui-border);
   border-radius: 0.8rem;
   background: var(--surface-alt);
 }
 
-.dex-dialog .history-item.size-sliver { border-left-color: var(--accent-cyan); }
-.dex-dialog .history-item.size-wedge { border-left-color: var(--accent-gold); }
-.dex-dialog .history-item.size-slab { border-left-color: var(--pink-text); }
+.dex-dialog .history-item.size-sliver { border-left-color: var(--ui-border); }
+.dex-dialog .history-item.size-wedge { border-left-color: var(--ui-border); }
+.dex-dialog .history-item.size-slab { border-left-color: var(--ui-border); }
 
 .dex-dialog .history-head {
   display: flex;
@@ -1937,7 +1937,7 @@ const portionBreakdown = computed(() => {
 .dex-dialog .mystery-callout {
   margin: 1rem 0 0;
   padding: 0.9rem 1rem;
-  border: 0.1875rem dashed var(--border);
+  border: 0.1875rem dashed var(--ui-border);
   border-radius: 1rem;
   background: var(--surface-alt);
   color: var(--fg);

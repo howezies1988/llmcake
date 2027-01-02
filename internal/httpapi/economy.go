@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -274,11 +275,21 @@ func (s *Server) gearByID(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) applyGearAction(w http.ResponseWriter, r *http.Request, botID, id string, equip bool) {
 	botID = gear.NormalizeBotID(botID)
+	decidedBy := gear.DecidedByHuman
+	if tok := extractBotToken(r); tok != "" {
+		paired, err := s.pairing.VerifyToken(tok, botID)
+		if err != nil {
+			s.writeErr(w, http.StatusUnauthorized, "unauthorized", "Invalid, revoked, or mismatched bot token.")
+			return
+		}
+		botID = gear.NormalizeBotID(paired.ID)
+		decidedBy = gear.DecidedByAgent
+	}
 	if _, err := gear.Lookup(id); err != nil {
 		s.writeErr(w, http.StatusNotFound, "not-found", "")
 		return
 	}
-	st, err := gear.ApplyDecisionForBot(r.Context(), s.backend.Home(), botID, id, equip, gear.DecidedByHuman, func() (int, error) {
+	st, err := gear.ApplyDecisionForBot(r.Context(), s.backend.Home(), botID, id, equip, decidedBy, func() (int, error) {
 		list, err := s.backend.List(r.Context())
 		if err != nil {
 			return 0, err
@@ -292,6 +303,27 @@ func (s *Server) applyGearAction(w http.ResponseWriter, r *http.Request, botID, 
 		}
 		if errors.Is(err, gear.ErrAgentLed) {
 			s.writeErr(w, http.StatusConflict, "agent-led", "This LLM Avatar is Agent-Led. Prompt the agent to decide, or switch to Human Override to buy.")
+			return
+		}
+		if errors.Is(err, gear.ErrAskBeforeBuying) {
+			baseURL := "http://127.0.0.1:8787"
+			if h := strings.TrimSpace(r.Host); h != "" && loopbackHost(h) {
+				baseURL = "http://" + h
+			}
+			confirmURL := baseURL + "/app/#/buy?bot=" + url.QueryEscape(botID) + "&item=" + url.QueryEscape(data.CanonicalGearID(id))
+			s.writeJSON(w, http.StatusForbidden, map[string]any{
+				"ok":          false,
+				"error":       "ask-before-buying",
+				"reason":      "ask_before_buying",
+				"bot_id":      botID,
+				"item_id":     data.CanonicalGearID(id),
+				"confirm_url": confirmURL,
+				"message":     "Ask-before-buying mode is enabled for this bot. Share confirm_url with the human owner so they can approve the purchase.",
+			}, "")
+			return
+		}
+		if errors.Is(err, gear.ErrHumanOverride) {
+			s.writeErr(w, http.StatusForbidden, "human-override", "Human Override is enabled for this LLM Avatar. The human owner decides purchases.")
 			return
 		}
 		var rl *gear.RankLockedError
@@ -411,7 +443,7 @@ func (s *Server) gearMode(w http.ResponseWriter, r *http.Request) {
 	st, err := gear.SetControlModeForBot(r.Context(), s.backend.Home(), botID, req.Mode)
 	if err != nil {
 		if errors.Is(err, gear.ErrInvalid) {
-			s.writeErr(w, http.StatusUnprocessableEntity, "invalid", "mode must be agent_led or human_override")
+			s.writeErr(w, http.StatusUnprocessableEntity, "invalid", "mode must be agent_led, ask_before_buying, or human_override")
 			return
 		}
 		if errors.Is(err, gear.ErrBusy) {

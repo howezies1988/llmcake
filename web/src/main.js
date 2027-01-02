@@ -1,7 +1,9 @@
+import { installFullscreenMenus } from '../../shared/fullscreenMenu.js'
 import { createApp } from 'vue'
 import App from './App.vue'
 import './styles.css'
 import './responsive.css'
+import '../../shared/quietTheme.css'
 
 createApp(App).mount('#app')
 
@@ -19,3 +21,12 @@ if (
     })
   })
 }
+
+const navBase = import.meta.env && import.meta.env.BASE_URL ? import.meta.env.BASE_URL : '/app/'
+let navApp = navBase
+if (!navApp.startsWith('/')) {
+  const path = globalThis.location.pathname
+  navApp = path.includes('/app/') ? path.slice(0, path.indexOf('/app/') + 5) : path.replace(/[^/]*$/, '')
+}
+if (!navApp.endsWith('/')) navApp += '/'
+installFullscreenMenus({ home: navApp.replace(/app\/$/, '') || '/', app: navApp })

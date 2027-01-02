@@ -71,7 +71,7 @@ const kindLabel = computed(() => assistantKindLabel(props.assistantKind))
   flex-shrink: 0;
   border-radius: 0.875rem;
   background: rgba(255, 255, 255, 0.08);
-  border: 0.125rem solid rgba(255, 255, 255, 0.18);
+  border: 0.125rem solid var(--ui-border);
   overflow: visible;
 }
 .reg-avatar-img {
@@ -92,7 +92,7 @@ const kindLabel = computed(() => assistantKindLabel(props.assistantKind))
   border-radius: 62.4375rem;
   background: #2a1b2e;
   color: #ffc82c;
-  border: 0.09375rem solid #ffc82c;
+  border: 0.09375rem solid var(--ui-border);
   line-height: 1.1;
 }
 </style>

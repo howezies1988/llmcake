@@ -3,6 +3,8 @@ package gear
 import (
 	"fmt"
 	"strings"
+
+	"llmcake/data"
 )
 
 // Decision prompt token budgets, measured with cl100k.
@@ -18,8 +20,13 @@ const (
 func BuildDecisionPrompt(botName string, balance int, st State, hint *RedecorateHint) string {
 	_ = botName
 	picks := make([]string, 0, decisionPromptPickLimit)
+	rooms := promptAvailableRooms(st)
+	furnitureRooms := promptFurnitureRooms()
 	for _, it := range Catalog() {
 		if it.Price <= 0 || it.Price > balance || st.Owned[it.ID] {
+			continue
+		}
+		if it.Category == "furniture" && !furnitureFitsRooms(furnitureRooms[it.ID], rooms) {
 			continue
 		}
 		picks = append(picks, fmt.Sprintf("%s %d", it.Name, it.Price))
@@ -40,4 +47,46 @@ func BuildDecisionPrompt(botName string, balance int, st State, hint *Redecorate
 		b.WriteString(hint.Prompt)
 	}
 	return b.String()
+}
+
+func promptAvailableRooms(st State) map[string]bool {
+	rooms := map[string]bool{}
+	add := func(id string) {
+		if id != "" && id != "none" {
+			rooms[id] = true
+		}
+	}
+	if st.Avatar != nil {
+		add(st.Avatar.Stage)
+	}
+	for _, stage := range []string{"living_room", "kitchen", "bedroom", "bathroom"} {
+		if stageOwned(st, stage) {
+			add(stage)
+		}
+	}
+	return rooms
+}
+
+func promptFurnitureRooms() map[string][]string {
+	out := map[string][]string{}
+	rows, err := data.FurnitureCatalog()
+	if err != nil {
+		return out
+	}
+	for _, row := range rows {
+		out[row.ID] = row.Rooms
+	}
+	return out
+}
+
+func furnitureFitsRooms(itemRooms []string, available map[string]bool) bool {
+	if len(itemRooms) == 0 || len(available) == 0 {
+		return false
+	}
+	for _, room := range itemRooms {
+		if available[room] {
+			return true
+		}
+	}
+	return false
 }

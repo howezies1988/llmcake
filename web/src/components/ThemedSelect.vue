@@ -11,6 +11,8 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   size: { type: String, default: 'default' },
   variant: { type: String, default: '' },
+  portalTarget: { type: Object, default: null },
+  summaryTestIds: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['update:modelValue', 'change'])
@@ -29,6 +31,9 @@ const normalized = computed(() =>
         disabled: Boolean(opt.disabled),
         locked: Boolean(opt.locked),
         badge: opt.badge !== undefined && opt.badge !== null ? String(opt.badge) : '',
+        title: typeof opt.title === 'string' ? opt.title : '',
+        details: typeof opt.details === 'string' ? opt.details : '',
+        image: typeof opt.image === 'string' ? opt.image : '',
         index,
       }
     }
@@ -184,6 +189,9 @@ function scrollActiveIntoView(initial = false) {
 }
 
 function onDocPointer(event) {
+  const path = typeof event.composedPath === 'function' ? event.composedPath() : []
+  if (triggerEl.value && path.includes(triggerEl.value)) return
+  if (listEl.value && path.includes(listEl.value)) return
   const target = event.target
   if (triggerEl.value && triggerEl.value.contains(target)) return
   if (listEl.value && listEl.value.contains(target)) return
@@ -409,7 +417,12 @@ onBeforeUnmount(() => {
         class="themed-select__value"
         :class="{ 'is-placeholder': !selected }"
       >
-        <span class="themed-select__label">{{ selected ? selected.label : placeholder }}</span>
+        <img v-if="selected && selected.image" class="themed-select__image" :src="selected.image" alt="" width="28" height="28" :data-testid="variant === 'bot' && summaryTestIds ? 'active-bot-avatar' : undefined">
+        <span v-if="variant === 'bot' && selected && selected.title" class="themed-select__bot">
+          <span class="themed-select__bot-name" :data-testid="summaryTestIds ? 'active-bot-editing' : undefined">{{ selected.title }}</span>
+          <span class="themed-select__bot-details" :data-testid="summaryTestIds ? 'active-bot-details' : undefined">{{ selected.details }}</span>
+        </span>
+        <span v-else class="themed-select__label">{{ selected ? selected.label : placeholder }}</span>
         <span
           v-if="selected && selected.badge"
           class="themed-select__badge"
@@ -433,7 +446,7 @@ onBeforeUnmount(() => {
         />
       </svg>
     </button>
-    <Teleport to="body">
+    <Teleport :to="portalTarget || 'body'">
       <ul
         v-if="open"
         :id="listId"
@@ -489,7 +502,12 @@ onBeforeUnmount(() => {
               />
             </svg>
           </span>
-          <span class="themed-select__label">{{ opt.label }}</span>
+          <img v-if="opt.image" class="themed-select__image" :src="opt.image" alt="" width="28" height="28">
+          <span v-if="variant === 'bot' && opt.title" class="themed-select__bot">
+            <span class="themed-select__bot-name">{{ opt.title }}</span>
+            <span class="themed-select__bot-details">{{ opt.details }}</span>
+          </span>
+          <span v-else class="themed-select__label">{{ opt.label }}</span>
           <span
             v-if="opt.badge"
             class="themed-select__badge"
@@ -512,248 +530,4 @@ onBeforeUnmount(() => {
   </div>
 </template>
 
-<style>
-.themed-select {
-  position: relative;
-  display: block;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  font: inherit;
-  color: var(--fg);
-}
-
-.themed-select__trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  width: 100%;
-  min-height: 2.6rem;
-  padding: 0.3rem 0.7rem 0.3rem 0.85rem;
-  border: 0.1875rem solid var(--border);
-  border-radius: 0.9rem;
-  background: var(--surface);
-  color: var(--fg);
-  font: inherit;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: 0.1875rem 0.1875rem 0 var(--shadow);
-  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
-}
-
-.themed-select__trigger:hover:not(:disabled) {
-  background: var(--surface-alt);
-}
-
-.themed-select__trigger:active:not(:disabled) {
-  transform: translate(0.125rem, 0.125rem);
-  box-shadow: 0.0625rem 0.0625rem 0 var(--shadow);
-}
-
-.themed-select.is-open .themed-select__trigger {
-  background: var(--surface-alt);
-  border-color: var(--primary);
-}
-
-.themed-select__trigger:focus-visible {
-  outline: 0.1875rem solid var(--focus);
-  outline-offset: 0.1875rem;
-}
-
-.themed-select__trigger:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-  box-shadow: none;
-}
-
-.themed-select__value {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.themed-select__label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.themed-select__value.is-placeholder {
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.themed-select__chevron {
-  flex: 0 0 auto;
-  color: var(--pink-text);
-  transition: transform 0.16s ease;
-}
-
-.themed-select.is-open .themed-select__chevron {
-  transform: rotate(180deg);
-}
-
-.themed-select--compact .themed-select__trigger {
-  min-height: 2.3rem;
-  padding: 0.2rem 0.6rem 0.2rem 0.8rem;
-  border-width: 0.125rem;
-  border-radius: 62.4375rem;
-  font-size: 0.85rem;
-  box-shadow: 0.125rem 0.125rem 0 var(--shadow);
-}
-
-.themed-select--stage .themed-select__trigger {
-  min-height: 2.75rem;
-  background: var(--surface-alt);
-  font-family: var(--font-display);
-  font-weight: 700;
-}
-
-.themed-select__menu {
-  z-index: 10000;
-  margin: 0;
-  padding: 0.3rem;
-  list-style: none;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 0.1875rem solid var(--border);
-  border-radius: 0.9rem;
-  background: var(--surface);
-  color: var(--fg);
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  box-shadow: 0.3125rem 0.3125rem 0 var(--shadow);
-  scrollbar-width: thin;
-  scrollbar-color: var(--primary) var(--surface-alt);
-  animation: themed-select-pop 0.12s ease-out;
-  transform-origin: top center;
-}
-
-.themed-select__menu.is-above {
-  transform-origin: bottom center;
-  box-shadow: 0.3125rem -0.3125rem 0 var(--shadow);
-}
-
-.themed-select__menu::-webkit-scrollbar {
-  width: 0.625rem;
-}
-
-.themed-select__menu::-webkit-scrollbar-track {
-  background: var(--surface-alt);
-  border-radius: 62.4375rem;
-}
-
-.themed-select__menu::-webkit-scrollbar-thumb {
-  background: var(--primary);
-  border: 0.125rem solid var(--surface-alt);
-  border-radius: 62.4375rem;
-}
-
-@keyframes themed-select-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .themed-select__menu {
-    animation: none;
-  }
-  .themed-select__chevron {
-    transition: none;
-  }
-}
-
-.themed-select__option {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.6rem;
-  border: 0.125rem solid transparent;
-  border-radius: 0.6rem;
-  color: var(--fg);
-  font-weight: 600;
-  cursor: pointer;
-  user-select: none;
-}
-
-.themed-select__option .themed-select__label {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.themed-select__option.is-active {
-  background: var(--surface-alt);
-  border-color: var(--border);
-}
-
-.themed-select__option.is-selected {
-  background: var(--accent-gold);
-  color: #2a1b2e;
-}
-
-.themed-select__option.is-selected.is-active {
-  border-color: var(--border);
-  box-shadow: 0.125rem 0.125rem 0 var(--shadow);
-}
-
-.themed-select__option.is-disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.themed-select__option.is-locked:not(.is-selected) {
-  color: var(--muted);
-}
-
-.themed-select__check {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 0.9rem;
-  color: #2a1b2e;
-}
-
-.themed-select__badge {
-  margin-left: auto;
-  flex: 0 0 auto;
-  padding: 0 0.5rem;
-  border: 0.125rem solid var(--border);
-  border-radius: 62.4375rem;
-  background: var(--surface-alt);
-  color: var(--fg);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.themed-select__option.is-selected .themed-select__badge {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--fg);
-}
-
-.themed-select__lock {
-  flex: 0 0 auto;
-  font-size: 0.85rem;
-}
-
-.themed-select__empty {
-  padding: 0.5rem 0.6rem;
-  color: var(--muted);
-}
-
-@media (pointer: coarse) {
-  .themed-select--compact .themed-select__trigger {
-    min-height: 2.75rem;
-  }
-}
-</style>
+<style src="./themedSelect.css"></style>

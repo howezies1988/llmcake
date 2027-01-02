@@ -9,6 +9,12 @@ COPY site site
 COPY web web
 COPY shared shared
 COPY scripts/assemble-web.sh scripts/assemble-web.sh
+COPY scripts/generate-static-catalog.mjs scripts/generate-static-catalog.mjs
+COPY data data
+COPY registry/src/avatars.js registry/src/avatars.js
+COPY scripts/generate-404.mjs scripts/generate-404.mjs
+COPY scripts/generate-seo.mjs scripts/generate-seo.mjs
+COPY .version .version
 RUN sh scripts/assemble-web.sh
 
 FROM golang:1.27.5-bookworm AS build

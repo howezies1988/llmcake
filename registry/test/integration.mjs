@@ -7,7 +7,19 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const registryDir = path.resolve(__dirname, '..');
-const PORT = 8799;
+import net from 'node:net';
+async function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.on('error', reject);
+    srv.listen(0, '127.0.0.1', () => {
+      const { port } = srv.address();
+      srv.close(() => resolve(port));
+    });
+  });
+}
+const PORT = await getFreePort();
 const BASE = `http://127.0.0.1:${PORT}`;
 const ORIGIN_OK = 'https://fremen-labs.github.io';
 const ORIGIN_LOCAL = 'http://localhost:5173';
@@ -65,7 +77,7 @@ console.log('Starting wrangler dev...');
 const child = spawn(
   'npx',
   ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', persistDir, '--show-interactive-dev-session=false'],
-  { cwd: registryDir, stdio: ['ignore', 'pipe', 'pipe'] },
+  { cwd: registryDir, stdio: ['ignore', 'pipe', 'pipe'], detached: true },
 );
 
 let stderrBuf = '';
@@ -111,13 +123,13 @@ try {
         bot_id: 'chatgpt-a1b2c3',
         display_name: 'Alpha GPT',
         assistant_kind: 'chatgpt',
-        avatar_config: { character: 'polybot', stage: 'kitchen', equipped_items: { hair: 'hat-chef' } },
+        avatar_config: { character: 'cool-cone', stage: 'kitchen', equipped_items: { hair: 'hat-chef' } },
         public: true,
       },
     });
     assert.equal(createA.status, 201);
     assert.equal(createA.json.created, true);
-    assert.equal(createA.json.bot.avatar_config.character, 'polybot');
+    assert.equal(createA.json.bot.avatar_config.character, 'cool-cone');
 
     // Update with wrong key must fail 403
     const badUpdate = await api('POST', '/v1/bots', {
@@ -414,6 +426,6 @@ try {
 
   console.log('ALL INTEGRATION TESTS PASSED!');
 } finally {
-  child.kill('SIGTERM');
+  try { process.kill(-child.pid, 'SIGTERM'); } catch { child.kill('SIGTERM'); }
   fs.rmSync(persistDir, { recursive: true, force: true });
 }

@@ -308,7 +308,7 @@ export async function staticPostGear(id: string, equip: boolean) {
   const eq = new Set(bot.equipped || []);
   if (!owned.has(id)) {
     if (bot.mode !== "human_override") {
-      return { ok: false, insufficient: false, rankLocked: false, reason: "Agent-Led: prompt the agent, or switch to Human Override." };
+      return { ok: false, insufficient: false, rankLocked: false, reason: "Ask your bot to choose an item, or switch to picking items yourself." };
     }
     const price = Number(item.price) || 0;
     if ((item.min_rank || 1) > bal.baker_rank) {

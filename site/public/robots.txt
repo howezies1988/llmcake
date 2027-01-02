@@ -1,0 +1,9 @@
+# llmcake robots.txt, served at https://fremen-labs.github.io/llmcake/robots.txt
+# Note: GitHub Pages project sites cannot control the host-level
+# https://fremen-labs.github.io/robots.txt, which is the file crawlers read.
+# The sitemap below is also linked from the home page and can be submitted
+# directly in Google Search Console and Bing Webmaster Tools.
+User-agent: *
+Allow: /
+
+Sitemap: https://fremen-labs.github.io/llmcake/sitemap.xml

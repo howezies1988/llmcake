@@ -1,0 +1,13 @@
+{
+  "name": "llmcake — Reward your AI bots with cake",
+  "short_name": "llmcake",
+  "description": "A bakery for AI bots. Genuine praise earns a slice of cake that levels the bot up.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0614",
+  "theme_color": "#0b0614",
+  "icons": [
+    { "src": "./apple-touch-icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
+  ]
+}

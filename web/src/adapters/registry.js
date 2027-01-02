@@ -1,3 +1,4 @@
+import { isKnownAvatar } from '../../../registry/src/avatars.js'
 import { checkPublicName, NAME_NOT_ALLOWED_MESSAGE } from '../../../shared/namefilter.js'
 import { sharedKindFor, defaultFamilyFor, browserOwnsSharedId, resolveClaimIdentity, rehomeLocalClaims, autoNamedBot, regenerateCakeBot } from './botIdentity.js'
 // Client adapter for llmcake's free public bot registry (Cloudflare Workers + D1).
@@ -10,7 +11,7 @@ const SLICES_PER_CAKE = 7
 const UPLOADED_KEY = 'llmcake.registryUploaded.v1'
 const ALTERNATE_KEYS_KEY = 'llmcake.registryImportedKeys.v1'
 export const REGISTRY_CHANGED_EVENT = 'llmcake:registry-changed'
-export const OWNERSHIP_CONFLICT_MESSAGE = 'This bot is owned on another device; import your sync code from that device to connect it. Your slices are still saved in this browser.'
+export const OWNERSHIP_CONFLICT_MESSAGE = 'This bot is connected to another device. Import the transfer code from that device to connect it here. Your slices are still saved in this browser.'
 
 function readMap(key) {
   try {
@@ -55,12 +56,8 @@ function notifyRegistryChanged(botId) {
 }
 
 function localLedgerClaims() {
-  try {
-    const ledger = JSON.parse(globalThis.localStorage.getItem('llmcake.publicLedger.v1') || 'null')
-    return ledger && Array.isArray(ledger.claims) ? ledger.claims : []
-  } catch {
-    return []
-  }
+  // Deprecated: authoritative claims live in Cloudflare D1, not browser localStorage.
+  return []
 }
 
 function receiptIdFor(c) {
@@ -267,7 +264,7 @@ async function registryFetch(path, { method = 'GET', body, ownerKey, timeoutMs =
       status: 0,
       offline: true,
       unconfigured: true,
-      error: 'Public bot registry URL is not configured yet.',
+      error: "Public profiles aren't available here yet.",
       data: null,
     }
   }
@@ -306,10 +303,16 @@ async function registryFetch(path, { method = 'GET', body, ownerKey, timeoutMs =
       status: 0,
       offline: true,
       unconfigured: false,
-      error: 'Could not reach the public bot registry. Your local slices are safe.',
+      error: "Couldn't reach the public profiles. Your slices are safe.",
       data: null,
     }
   }
+}
+
+function publishedInitialAvatar(avatar) {
+  // Publishing creates or reveals a bot; it never substitutes or overwrites an avatar.
+  if (avatar && isKnownAvatar(avatar.character)) return { character: avatar.character }
+  return {}
 }
 
 export async function registerOrUpdateBot({
@@ -321,6 +324,17 @@ export async function registerOrUpdateBot({
 }) {
   const id = normalizeBotId(bot_id)
   const nameToCheck = String(display_name || id).trim()
+  if (id === 'default' || nameToCheck.toLowerCase() === 'default') {
+    return {
+      ok: false,
+      status: 400,
+      offline: false,
+      unconfigured: false,
+      reason: 'reserved-bot',
+      error: '"default" is reserved. Choose a different bot name.',
+      data: null,
+    }
+  }
   if (!checkPublicName(id, { kind: 'bot_id' }).ok || !checkPublicName(nameToCheck, { kind: 'display_name' }).ok) {
     return {
       ok: false,
@@ -341,7 +355,8 @@ export async function registerOrUpdateBot({
       bot_id: id,
       display_name: display_name || id,
       assistant_kind: kind,
-      avatar_config: avatar_config || {},
+      avatar_config: publishedInitialAvatar(avatar_config),
+      preserve_avatar: true,
       public: Boolean(isPublic),
     },
   })
@@ -356,7 +371,8 @@ export async function registerOrUpdateBot({
           bot_id: id,
           display_name: display_name || id,
           assistant_kind: kind,
-          avatar_config: avatar_config || {},
+          avatar_config: publishedInitialAvatar(avatar_config),
+          preserve_avatar: true,
           public: Boolean(isPublic),
         },
       })

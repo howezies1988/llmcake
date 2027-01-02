@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import BrandLogo from './BrandLogo.vue'
+import AppHeader from './AppHeader.vue'
 import RegistryAvatarThumb from './RegistryAvatarThumb.vue'
 import { isStaticMode } from '../adapters/mode.js'
 import { loadLedger } from '../adapters/staticStore.js'
@@ -49,7 +49,7 @@ async function loadGallery(background = false) {
   }
   if (!isRegistryConfigured()) {
     loading.value = false
-    errorMsg.value = 'Public bot registry is not configured on this build yet.'
+    errorMsg.value = "Public profiles aren't available here yet."
     return
   }
   const res = await fetchBotGallery(sort.value, 60)
@@ -96,24 +96,7 @@ useRegistryRefresh(() => Promise.all([loadMyBots(true), loadGallery(true)]))
     data-testid="registry-gallery-page"
   >
     <div class="cake-link-shell reg-shell">
-      <div class="intro-top">
-        <BrandLogo />
-        <button
-          class="top-nav-btn"
-          type="button"
-          @click="emit('open-bench')"
-        >
-          ← Bakery Bench
-        </button>
-        <button
-          class="top-nav-btn"
-          data-testid="nav-to-leaderboard-btn"
-          type="button"
-          @click="emit('open-leaderboard')"
-        >
-          🏆 Leaderboard
-        </button>
-      </div>
+      <AppHeader />
 
       <section
         class="arcade-card reg-my-bots"
@@ -126,8 +109,7 @@ useRegistryRefresh(() => Promise.all([loadMyBots(true), loadGallery(true)]))
             </p>
             <h1>My Bots Everywhere</h1>
             <p class="card-sub">
-              Combines this browser’s local receipts with cloud slices for every bot whose owner key you hold
-              (including keys imported via Sync QR or Export Code).
+              Shows all slices for the bots you manage, including bots transferred from another device.
             </p>
           </div>
           <button
@@ -151,7 +133,7 @@ useRegistryRefresh(() => Promise.all([loadMyBots(true), loadGallery(true)]))
           class="reg-empty-inline"
         >
           <p class="card-sub">
-            No published bots owned in this browser yet. Publish a bot from the Bakery Bench or import a Sync Code from another device to see your cross-device totals here.
+            You haven't shared any bots from this browser. Publish a bot or import a transfer code from another device to see all your slices here.
           </p>
         </div>
         <div v-else>
@@ -318,7 +300,7 @@ useRegistryRefresh(() => Promise.all([loadMyBots(true), loadGallery(true)]))
 .reg-search-input {
   padding: 0.45rem 0.75rem;
   border-radius: 0.625rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   background: var(--surface-alt);
   color: var(--fg);
   font-size: 0.88rem;
@@ -368,7 +350,7 @@ useRegistryRefresh(() => Promise.all([loadMyBots(true), loadGallery(true)]))
   padding: 0.125rem 0.4375rem;
   border-radius: 62.4375rem;
   background: rgba(255, 200, 44, 0.16);
-  border: 0.0625rem solid rgba(255, 200, 44, 0.4);
+  border: 0.0625rem solid var(--ui-border);
 }
 .reg-bot-card-stats {
   display: flex;
@@ -377,7 +359,7 @@ useRegistryRefresh(() => Promise.all([loadMyBots(true), loadGallery(true)]))
   font-size: 0.84rem;
   opacity: 0.92;
   padding-top: 0.4rem;
-  border-top: 0.0625rem solid rgba(255, 255, 255, 0.12);
+  border-top: 0.0625rem solid var(--ui-border);
 }
 .reg-source-tag {
   margin-left: auto;

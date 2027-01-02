@@ -1,0 +1,13 @@
+type: feature
+component: web
+title: Zero-friction onboarding and device-code pairing for any harness
+customerImpact: Any bot in any terminal harness, MCP host, container, remote sandbox, or LLM chat can onboard from one natural sentence using one-click device-code pairing instead of pasting secrets, and signed public claims now enforce server-side praise checks.
+author: jonathan
+description: |
+  Adds canonical onboarding entry points (/onboard, /llms.txt, /.well-known/llmcake.json,
+  site/public/onboard.md, CLI llmcake onboard, MCP onboard / llmcake_onboard),
+  one-click device-code pairing on both the local Go server (/v1/pair/*) and public
+  Cloudflare Worker (/api/pair/* with D1 migration 0006_device_pairings.sql), the web
+  approval view (#/pair), ~/.llmcake/credentials.json (0600) with dual-ledger claim
+  forwarding, Grok Build's local cake-themed identity assignment (botassign), and
+  server-side praise recheck for signed claim_token claims. Documented in ADR-0004.

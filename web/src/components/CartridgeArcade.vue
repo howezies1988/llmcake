@@ -23,6 +23,7 @@ import LoreCodexModal from './LoreCodexModal.vue'
 import SugarCryptGame from './SugarCryptGame.vue'
 
 const props = defineProps({
+  embedded: { type: Boolean, default: false },
   botId: { type: String, default: 'default' },
   botName: { type: String, default: '' },
 })
@@ -634,6 +635,7 @@ onUnmounted(() => {
         <ChiptuneJukebox />
 
         <button
+          v-if="!embedded"
           class="arcade-btn btn-cyan btn-sm"
           type="button"
           @click="emit('close')"
@@ -665,7 +667,7 @@ onUnmounted(() => {
       data-testid="public-arcade-notice"
     >
       <span>
-        🌐 <strong>Browser Arcade</strong> · Progress saves in this browser. Puzzle wins award trophies &amp; score only (no public cake slices; nothing is sent to the registry).
+        🌐 <strong>Browser Arcade</strong> · Progress saves in this browser. Puzzle wins award trophies &amp; score only (no public cake slices; nothing is published).
       </span>
       <a
         class="arcade-btn btn-secondary btn-sm local-arcade-link"
@@ -1091,7 +1093,7 @@ onUnmounted(() => {
           <div class="card-head">
             <div>
               <p class="eyebrow">
-                Multi-Bot Bakery Leaderboard · Per-Bot Ledgers
+                Bakery Leaderboard
               </p>
               <p class="card-sub">
                 Tracks slices earned and spent (wardrobe and arcade), trophies, milestones, and best cartridge runs across every bot.
@@ -1125,7 +1127,7 @@ onUnmounted(() => {
             v-else
             class="card-sub"
           >
-            No per-bot claims yet — pass bot_id via MCP or POST /v1/claims.
+            No slices yet. Give your bot a compliment to add one.
           </p>
         </div>
 
@@ -1315,10 +1317,10 @@ onUnmounted(() => {
 }
 .cabinet-bezel {
   background: var(--surface);
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 1rem;
   padding: 1rem 1.2rem;
-  box-shadow: 0.375rem 0.375rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -1334,7 +1336,7 @@ onUnmounted(() => {
 .secret-led {
   background: #07130a;
   color: #5cff7e;
-  border: 0.125rem solid #1d5c2d;
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.375rem;
   padding: 0.25rem 0.5rem;
   font-family: ui-monospace, monospace;
@@ -1353,16 +1355,16 @@ onUnmounted(() => {
 .secret-banner {
   background: #07130a;
   color: #5cff7e;
-  border: 0.125rem solid #5cff7e;
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.625rem;
   padding: 0.65rem 0.9rem;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
   font-weight: 700;
 }
 .arcade-error {
   background: var(--bad-bg);
-  border: 0.125rem solid var(--bad-border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.625rem;
   padding: 0.65rem 0.9rem;
   font-weight: 700;
@@ -1391,15 +1393,15 @@ onUnmounted(() => {
 }
 .cart-slot {
   background: var(--surface-alt);
-  border: 0.15625rem solid var(--border);
+  border: 0.15625rem solid var(--ui-border);
   border-radius: 0.75rem;
   padding: 0.9rem;
   display: grid;
   gap: 0.5rem;
 }
 .cart-slot.hidden {
-  border-color: #1d5c2d;
-  box-shadow: 0 0 0.75rem rgba(92, 255, 126, 0.2);
+  border-color: var(--ui-border);
+  box-shadow: var(--ui-card-shadow);
 }
 .cart-head {
   display: flex;
@@ -1418,12 +1420,12 @@ onUnmounted(() => {
   font-weight: 800;
   padding: 0.2rem 0.55rem;
   border-radius: 6.1875rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   background: var(--surface);
 }
 .cart-pill.unlocked {
   background: var(--good-bg);
-  border-color: var(--good-border);
+  border-color: var(--ui-border);
 }
 .cart-sub {
   font-size: 0.88rem;
@@ -1432,7 +1434,7 @@ onUnmounted(() => {
 .cart-progress {
   height: 0.5rem;
   background: var(--surface);
-  border: 0.09375rem solid var(--border);
+  border: 0.09375rem solid var(--ui-border);
   border-radius: 6.1875rem;
   overflow: hidden;
 }
@@ -1454,7 +1456,7 @@ onUnmounted(() => {
 }
 .expand-card {
   background: var(--surface-alt);
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.75rem;
   padding: 0.75rem;
   display: grid;
@@ -1475,7 +1477,7 @@ onUnmounted(() => {
   width: 0.625rem;
   height: 0.625rem;
   border-radius: 0.1875rem;
-  border: 0.09375rem solid var(--border);
+  border: 0.09375rem solid var(--ui-border);
   background: var(--surface);
 }
 .tier-pip.filled {
@@ -1500,7 +1502,7 @@ onUnmounted(() => {
 }
 .pilot-input {
   padding: 0.45rem 0.6rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.5rem;
   background: var(--surface-alt);
   color: var(--fg);
@@ -1515,7 +1517,7 @@ onUnmounted(() => {
   width: 5.25rem;
   height: 5.25rem;
   image-rendering: pixelated;
-  border: 0.15625rem solid var(--border);
+  border: 0.15625rem solid var(--ui-border);
   border-radius: 0.625rem;
   background: #18111c;
 }
@@ -1525,7 +1527,7 @@ onUnmounted(() => {
   gap: 0.4rem;
 }
 .preset-btn {
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   background: var(--surface-alt);
   color: var(--fg);
   border-radius: 0.5rem;
@@ -1542,7 +1544,7 @@ onUnmounted(() => {
   margin: 0;
   background: #07130a;
   color: #5cff7e;
-  border: 0.125rem solid #1d5c2d;
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.5rem;
   padding: 0.5rem;
   font-size: 0.58rem;
@@ -1571,7 +1573,7 @@ onUnmounted(() => {
   height: 0.5rem;
   border-radius: 62.4375rem;
   background: rgba(15, 23, 42, 0.9);
-  border: 0.0625rem solid rgba(255, 210, 77, 0.25);
+  border: 0.0625rem solid var(--ui-border);
   overflow: hidden;
   margin-bottom: 0.75rem;
 }
@@ -1587,15 +1589,15 @@ onUnmounted(() => {
 }
 .award-tile {
   background: #141926;
-  border: 0.125rem solid #2b354b;
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.625rem;
   padding: 0.6rem 0.7rem;
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
 .award-tile.unlocked {
-  border-color: #facc15;
+  border-color: var(--ui-border);
   background: linear-gradient(155deg, #272112 0%, #141926 70%);
-  box-shadow: 0 0.25rem 0.875rem rgba(250, 204, 21, 0.18);
+  box-shadow: var(--ui-card-shadow);
 }
 .award-top {
   display: flex;
@@ -1614,10 +1616,10 @@ onUnmounted(() => {
   border-radius: 62.4375rem;
   font-weight: 800;
 }
-.rarity-pill.bronze { background: rgba(217, 119, 6, 0.28); color: #fdba74; border: 0.0625rem solid rgba(251, 146, 60, 0.45); }
-.rarity-pill.silver { background: rgba(148, 163, 184, 0.25); color: #e2e8f0; border: 0.0625rem solid rgba(203, 213, 225, 0.45); }
-.rarity-pill.gold { background: rgba(250, 204, 21, 0.24); color: #fde047; border: 0.0625rem solid rgba(250, 204, 21, 0.55); }
-.rarity-pill.mythic { background: rgba(192, 132, 252, 0.26); color: #e9d5ff; border: 0.0625rem solid rgba(192, 132, 252, 0.55); }
+.rarity-pill.bronze { background: rgba(217, 119, 6, 0.28); color: #fdba74; border: 0.0625rem solid var(--ui-border); }
+.rarity-pill.silver { background: rgba(148, 163, 184, 0.25); color: #e2e8f0; border: 0.0625rem solid var(--ui-border); }
+.rarity-pill.gold { background: rgba(250, 204, 21, 0.24); color: #fde047; border: 0.0625rem solid var(--ui-border); }
+.rarity-pill.mythic { background: rgba(192, 132, 252, 0.26); color: #e9d5ff; border: 0.0625rem solid var(--ui-border); }
 .award-tile h4 {
   margin: 0 0 0.22rem;
   font-size: 0.82rem;
@@ -1631,7 +1633,7 @@ onUnmounted(() => {
 }
 .award-foot {
   font-size: 0.68rem;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-sans);
 }
 .award-done { color: #fde047; font-weight: 700; }
 .award-prog { color: #94a3b8; font-weight: 600; }
@@ -1639,7 +1641,7 @@ onUnmounted(() => {
 .v6-seed-row { display: flex; gap: 0.5rem; margin-top: 0.625rem; }
 .v6-seed-input { flex: 1; min-width: 0; font-family: monospace; text-transform: uppercase; }
 .v6-mini-list { display: flex; flex-direction: column; gap: 0.375rem; margin-top: 0.625rem; }
-.v6-mini-row { display: flex; justify-content: space-between; align-items: center; gap: 0.625rem; padding: 0.375rem 0.625rem; border-radius: 0.375rem; background: rgba(255,255,255,0.04); font-size: 0.84rem; font-family: monospace; }
+.v6-mini-row { display: flex; justify-content: space-between; align-items: center; gap: 0.625rem; padding: 0.375rem 0.625rem; border-radius: 0.375rem; background: rgba(255,255,255,0.04); font-size: 0.84rem; font-family: var(--font-sans); }
 .daily-reset { margin: 0.5rem 0 0; }
 .bot-ledger-row { flex-wrap: wrap; justify-content: flex-start; row-gap: 0.25rem; }
 .bot-ledger-row > :first-child { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
@@ -1647,26 +1649,26 @@ onUnmounted(() => {
 .daily-reset-badge {
   display: inline-block;
   padding: 0.1875rem 0.5rem;
-  border: 0.0625rem solid var(--border);
+  border: 0.0625rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface);
   color: var(--fg);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
 }
 .badge-cyan { padding: 0.1875rem 0.5rem; border-radius: 62.4375rem; background: rgba(56,189,248,0.16); color: #7dd3fc; font-size: 0.78rem; font-weight: 700; }
-.btn-crimson { background: linear-gradient(135deg, #9f1239, #e11d48); color: #fff1f2; border-color: #fb7185; box-shadow: 0 0 0.875rem rgba(244, 63, 94, 0.45); }
-.crypt-difficulty { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1875rem 0.375rem; border: 0.125rem solid #3b3352; border-radius: 0.375rem; background: #15111f; }
-.crypt-difficulty-label { font-family: monospace; font-size: 0.625rem; letter-spacing: 0.08em; color: #94a3b8; margin-right: 0.25rem; }
-.crypt-diff-btn { font-family: monospace; font-size: 0.6875rem; font-weight: 700; color: #cbd5e1; background: #221c31; border: 0.0625rem solid #3b3352; border-radius: 0.25rem; padding: 0.25rem 0.5rem; cursor: pointer; }
+.btn-crimson { background: linear-gradient(135deg, #9f1239, #e11d48); color: #fff1f2; border-color: var(--ui-border); box-shadow: var(--ui-card-shadow); }
+.crypt-difficulty { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1875rem 0.375rem; border: 0.125rem solid var(--ui-border); border-radius: 0.375rem; background: #15111f; }
+.crypt-difficulty-label { font-family: var(--font-sans); font-size: 0.625rem; letter-spacing: 0.08em; color: #94a3b8; margin-right: 0.25rem; }
+.crypt-diff-btn { font-family: var(--font-sans); font-size: 0.6875rem; font-weight: 700; color: #cbd5e1; background: #221c31; border: 0.0625rem solid var(--ui-border); border-radius: 0.25rem; padding: 0.25rem 0.5rem; cursor: pointer; }
 .crypt-diff-btn small { opacity: 0.75; margin-left: 0.125rem; }
 .crypt-diff-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.crypt-diff-btn.active.diff-casual { background: #14532d; border-color: #4ade80; color: #dcfce7; }
-.crypt-diff-btn.active.diff-standard { background: #1e3a5f; border-color: #60a5fa; color: #dbeafe; }
-.crypt-diff-btn.active.diff-nightmare { background: #581c3f; border-color: #f472b6; color: #fce7f3; }
-.crypt-diff-burnt { font-family: monospace; font-size: 0.6875rem; font-weight: 700; color: #fecaca; }
+.crypt-diff-btn.active.diff-casual { background: #14532d; border-color: var(--ui-border); color: #dcfce7; }
+.crypt-diff-btn.active.diff-standard { background: #1e3a5f; border-color: var(--ui-border); color: #dbeafe; }
+.crypt-diff-btn.active.diff-nightmare { background: #581c3f; border-color: var(--ui-border); color: #fce7f3; }
+.crypt-diff-burnt { font-family: var(--font-sans); font-size: 0.6875rem; font-weight: 700; color: #fecaca; }
 @media (max-width: 40rem) {
   .crypt-difficulty {
     display: grid;
@@ -1690,7 +1692,7 @@ onUnmounted(() => {
   gap: 0.75rem;
   padding: 0.65rem 0.9rem;
   border-radius: 0.625rem;
-  border: 0.0625rem solid rgba(114, 241, 184, 0.35);
+  border: 0.0625rem solid var(--ui-border);
   background: rgba(20, 32, 42, 0.78);
   color: #e6f7f0;
   font-size: 0.85rem;
@@ -1706,7 +1708,7 @@ onUnmounted(() => {
   margin: 0;
   padding: 0.6rem 0.85rem;
   border-radius: 0.5rem;
-  border: 0.0625rem solid rgba(255, 209, 102, 0.45);
+  border: 0.0625rem solid var(--ui-border);
   background: rgba(66, 48, 16, 0.55);
   color: #ffe8a3;
   font-size: 0.85rem;
@@ -1725,7 +1727,7 @@ onUnmounted(() => {
   gap: 0.2rem;
   padding: 0.55rem 0.7rem;
   border-radius: 0.5rem;
-  border: 0.0625rem solid rgba(255, 255, 255, 0.12);
+  border: 0.0625rem solid var(--ui-border);
   background: rgba(16, 12, 24, 0.55);
 }
 

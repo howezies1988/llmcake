@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -20,27 +21,31 @@ import (
 )
 
 type botLeaderboardRow struct {
-	BotID             string `json:"bot_id"`
-	BotName           string `json:"bot_name"`
-	Slices            int    `json:"slices"`
-	FullCakes         int    `json:"full_cakes"`
-	FavoriteCake      string `json:"favorite_cake,omitempty"`
-	LastPraise        string `json:"last_praise,omitempty"`
-	LastCake          string `json:"last_cake,omitempty"`
-	LastSeenUnixMs    int64  `json:"last_seen_unix_ms,omitempty"`
-	ShoutoutsReceived int    `json:"shoutouts_received"`
-	BestCryptScore    int    `json:"best_crypt_score"`
-	BestMudScore      int    `json:"best_mud_score"`
-	MilestonesEarned  int    `json:"milestones_earned"`
-	AwardsUnlocked    int    `json:"awards_unlocked"`
-	CharacterID       string `json:"character_id,omitempty"`
-	CharacterName     string `json:"character_name,omitempty"`
-	AvatarURL         string `json:"avatar_url,omitempty"`
-	AvatarSVGURL      string `json:"avatar_svg_url,omitempty"`
-	Stage             string `json:"stage,omitempty"`
-	Spent             int    `json:"spent"`
-	Balance           int    `json:"balance"`
-	EquippedCount     int    `json:"equipped_count"`
+	BotID               string `json:"bot_id"`
+	BotName             string `json:"bot_name"`
+	Slices              int    `json:"slices"`
+	FullCakes           int    `json:"full_cakes"`
+	FavoriteCake        string `json:"favorite_cake,omitempty"`
+	LastPraise          string `json:"last_praise,omitempty"`
+	LastCake            string `json:"last_cake,omitempty"`
+	LastSeenUnixMs      int64  `json:"last_seen_unix_ms,omitempty"`
+	ShoutoutsReceived   int    `json:"shoutouts_received"`
+	BestCryptScore      int    `json:"best_crypt_score"`
+	BestMudScore        int    `json:"best_mud_score"`
+	MilestonesEarned    int    `json:"milestones_earned"`
+	AwardsUnlocked      int    `json:"awards_unlocked"`
+	CharacterID         string `json:"character_id,omitempty"`
+	CharacterName       string `json:"character_name,omitempty"`
+	AvatarURL           string `json:"avatar_url,omitempty"`
+	AvatarSVGURL        string `json:"avatar_svg_url,omitempty"`
+	Stage               string `json:"stage,omitempty"`
+	Spent               int    `json:"spent"`
+	Balance             int    `json:"balance"`
+	EquippedCount       int    `json:"equipped_count"`
+	LeaderboardPosition int    `json:"leaderboard_position,omitempty"`
+	StreakDays          int    `json:"streak_days"`
+	BestStreakDays      int    `json:"best_streak_days"`
+	BakerRankTitle      string `json:"baker_rank_title,omitempty"`
 }
 
 type botsResponseJSON struct {
@@ -53,10 +58,18 @@ func (s *Server) botsList(w http.ResponseWriter, r *http.Request) {
 		s.writeErr(w, http.StatusMethodNotAllowed, "method-not-allowed", "")
 		return
 	}
-	list, err := s.backend.List(r.Context())
+	rows, shoutouts, err := s.collectBots(r.Context())
 	if err != nil {
 		s.writeErr(w, http.StatusInternalServerError, "internal", "")
 		return
+	}
+	s.writeJSON(w, http.StatusOK, botsResponseJSON{Bots: rows, Shoutouts: shoutouts}, "")
+}
+
+func (s *Server) collectBots(ctx context.Context) ([]botLeaderboardRow, []social.Shoutout, error) {
+	list, err := s.backend.List(ctx)
+	if err != nil {
+		return nil, nil, err
 	}
 	byID := map[string]*botLeaderboardRow{}
 	cakeCounts := map[string]map[string]int{}
@@ -231,7 +244,16 @@ func (s *Server) botsList(w http.ResponseWriter, r *http.Request) {
 		}
 		return rows[i].BotID < rows[j].BotID
 	})
-	s.writeJSON(w, http.StatusOK, botsResponseJSON{Bots: rows, Shoutouts: recentShoutouts}, "")
+	now := time.Now()
+	for i := range rows {
+		rows[i].LeaderboardPosition = i + 1
+		bid := gear.NormalizeBotID(rows[i].BotID)
+		bal := buildBalance(recordsForBot(list.Records, bid), rows[i].Spent, now)
+		rows[i].StreakDays = bal.StreakDays
+		rows[i].BestStreakDays = bal.BestStreakDays
+		rows[i].BakerRankTitle = bal.BakerRankTitle
+	}
+	return rows, recentShoutouts, nil
 }
 
 type milestonesListJSON struct {

@@ -726,7 +726,7 @@ const resultLine = computed(() => {
             </div>
             <div>
               <p class="case-kicker">
-                Tasting card<span v-if="detail.seq !== null"> · claim #{{ detail.seq }}</span>
+                Tasting card<span v-if="detail.seq !== null"> · slice #{{ detail.seq }}</span>
               </p>
               <h3 id="tasting-dialog-title">
                 {{ detail.name }}
@@ -780,20 +780,20 @@ const resultLine = computed(() => {
               </dd>
             </div>
             <div v-if="detail.seq !== null">
-              <dt>Ledger #</dt>
+              <dt>History #</dt>
               <dd>{{ detail.seq }}</dd>
             </div>
             <div
               v-if="detail.id"
               class="meta-id"
             >
-              <dt>Claim ID</dt>
+              <dt>Receipt ID</dt>
               <dd>
                 <span class="mono">{{ detail.id }}</span>
                 <button
                   class="copy-btn"
                   type="button"
-                  :aria-label="`Copy full claim ID ${detail.id}`"
+                  :aria-label="`Copy full receipt ID ${detail.id}`"
                   @click="copyId"
                 >
                   {{ copied ? 'Copied!' : 'Copy ID' }}
@@ -840,7 +840,7 @@ const resultLine = computed(() => {
 
 .case-kicker {
   margin: 0 0 0.2rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -858,10 +858,10 @@ const resultLine = computed(() => {
   display: inline-flex;
   gap: 0.4rem;
   padding: 0.3rem;
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface);
-  box-shadow: 0.1875rem 0.1875rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .view-toggle .chip {
@@ -875,23 +875,23 @@ const resultLine = computed(() => {
   gap: 0.75rem;
   margin: 1.25rem 0 0;
   padding: 0.9rem;
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 1.35rem;
   background:
     linear-gradient(180deg, var(--surface) 0%, var(--surface-alt) 100%);
-  box-shadow: 0.25rem 0.25rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .stat {
   min-width: 0;
   padding: 0.55rem 0.7rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.9rem;
   background: var(--surface);
 }
 
 .stat dt {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -901,7 +901,7 @@ const resultLine = computed(() => {
 
 .stat dd {
   margin: 0.1rem 0 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.8rem;
   font-weight: 700;
   line-height: 1.1;
@@ -922,7 +922,7 @@ const resultLine = computed(() => {
 .dex-bar {
   margin-top: 0.4rem;
   height: 0.55rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface-alt);
   overflow: hidden;
@@ -951,19 +951,19 @@ const resultLine = computed(() => {
   flex-direction: column;
   align-items: center;
   padding: 0.2rem 0.1rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.6rem;
   background: var(--surface-alt);
   color: var(--fg);
 }
 
-.size-bar.size-sliver { border-top: 0.3125rem solid var(--accent-cyan); }
-.size-bar.size-slice { border-top: 0.3125rem solid var(--primary); }
-.size-bar.size-wedge { border-top: 0.3125rem solid var(--accent-gold); }
-.size-bar.size-slab { border-top: 0.3125rem solid var(--pink-text); }
+.size-bar.size-sliver { border-top: 0.3125rem solid var(--ui-border); }
+.size-bar.size-slice { border-top: 0.3125rem solid var(--ui-border); }
+.size-bar.size-wedge { border-top: 0.3125rem solid var(--ui-border); }
+.size-bar.size-slab { border-top: 0.3125rem solid var(--ui-border); }
 
 .size-bar-n {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 1.15rem;
 }
@@ -979,7 +979,7 @@ const resultLine = computed(() => {
   gap: 0.75rem 1rem;
   margin-top: 1rem;
   padding: 0.9rem 1rem;
-  border: 0.1875rem dashed var(--border);
+  border: 0.1875rem dashed var(--ui-border);
   border-radius: 1.2rem;
   background: var(--surface-alt);
 }
@@ -1003,7 +1003,7 @@ const resultLine = computed(() => {
 }
 
 .control-label {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1050,7 +1050,7 @@ const resultLine = computed(() => {
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  border: 0.09375rem solid var(--border);
+  border: 0.09375rem solid var(--ui-border);
   background: var(--primary);
 }
 
@@ -1077,7 +1077,7 @@ const resultLine = computed(() => {
 .empty-case {
   margin-top: 1rem;
   padding: 1.25rem;
-  border: 0.1875rem dashed var(--border);
+  border: 0.1875rem dashed var(--ui-border);
   border-radius: 1.2rem;
   background: var(--surface);
   color: var(--muted);
@@ -1100,7 +1100,7 @@ const resultLine = computed(() => {
 .day-heading::after {
   content: "";
   flex: 1 1 auto;
-  border-top: 0.1875rem dotted var(--border);
+  border-top: 0.1875rem dotted var(--ui-border);
   opacity: 0.6;
 }
 
@@ -1204,11 +1204,11 @@ const resultLine = computed(() => {
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
   padding: 1.4rem;
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 1.5rem;
   background: var(--surface);
   color: var(--fg);
-  box-shadow: 0.5rem 0.5rem 0 var(--shadow);
+  box-shadow: var(--ui-floating-shadow);
   animation: tasting-pop 0.22s ease-out;
 }
 
@@ -1242,10 +1242,10 @@ const resultLine = computed(() => {
   width: 8rem;
   height: 8rem;
   padding: 0.4rem;
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 1.2rem;
   background: radial-gradient(circle at 50% 40%, var(--surface) 0 55%, var(--surface-alt) 100%);
-  box-shadow: 0.1875rem 0.1875rem 0 var(--shadow);
+  box-shadow: var(--ui-floating-shadow);
 }
 
 .tasting-dialog .dialog-art img {
@@ -1269,7 +1269,7 @@ const resultLine = computed(() => {
 .tasting-dialog .origin-pill {
   display: inline-block;
   padding: 0.1rem 0.6rem;
-  border: 0.125rem dashed var(--border);
+  border: 0.125rem dashed var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface-alt);
   color: var(--fg);
@@ -1280,7 +1280,7 @@ const resultLine = computed(() => {
 .tasting-dialog .dialog-quote {
   margin: 1.1rem 0 0;
   padding: 0.9rem 1rem;
-  border-left: 0.3125rem solid var(--primary);
+  border-left: 0.3125rem solid var(--ui-border);
   border-radius: 0.4rem 1rem 1rem 0.4rem;
   background: var(--surface-alt);
 }
@@ -1304,7 +1304,7 @@ const resultLine = computed(() => {
 
 .tasting-dialog .dialog-lore h4 {
   margin: 0 0 0.25rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.8rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1320,13 +1320,13 @@ const resultLine = computed(() => {
 
 .tasting-dialog .dialog-meta > div {
   padding: 0.5rem 0.7rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.8rem;
   background: var(--surface-alt);
 }
 
 .tasting-dialog .dialog-meta dt {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;

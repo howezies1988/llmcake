@@ -834,7 +834,7 @@ onUnmounted(() => {
   font-size: 0.72rem;
   background: rgba(255, 210, 77, 0.2);
   color: #fde047;
-  border: 0.0625rem solid rgba(255, 210, 77, 0.5);
+  border: 0.0625rem solid var(--ui-border);
   border-radius: 62.4375rem;
   padding: 0.15rem 0.55rem;
 }
@@ -842,7 +842,7 @@ onUnmounted(() => {
   font-size: 0.72rem;
   background: rgba(244, 63, 94, 0.25);
   color: #fda4af;
-  border: 0.0625rem solid rgba(244, 63, 94, 0.6);
+  border: 0.0625rem solid var(--ui-border);
   border-radius: 62.4375rem;
   padding: 0.15rem 0.55rem;
 }
@@ -851,9 +851,9 @@ onUnmounted(() => {
   padding: 0.55rem 0.85rem;
   border-radius: 0.625rem;
   background: linear-gradient(90deg, #2e1065, #1e1b4b);
-  border: 0.125rem solid #facc15;
+  border: 0.125rem solid var(--ui-border);
   color: #fef08a;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-sans);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -870,12 +870,12 @@ onUnmounted(() => {
 .crt-bezel {
   position: relative;
   background: var(--crt-bg);
-  border: 0.125rem solid var(--crt-border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 0.75rem;
   padding: 0.75rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   overflow: hidden;
-  box-shadow: inset 0 0 1.75rem rgba(0, 0, 0, 0.75);
+  box-shadow: var(--ui-card-shadow);
 }
 .crt-scanlines {
   position: absolute;
@@ -897,7 +897,7 @@ onUnmounted(() => {
   font-weight: 700;
   padding-bottom: 0.5rem;
   margin-bottom: 0.5rem;
-  border-bottom: 0.0625rem dashed var(--crt-border);
+  border-bottom: 0.0625rem dashed var(--ui-border);
 }
 .inf-warn {
   color: #fb7185;
@@ -927,7 +927,7 @@ onUnmounted(() => {
 .inline-mud-prompt {
   margin-top: 0.5rem;
   padding-top: 0.45rem;
-  border-top: 0.0625rem dashed var(--crt-border);
+  border-top: 0.0625rem dashed var(--ui-border);
   font-size: 0.72rem;
   font-weight: 700;
   color: #fde047;
@@ -961,7 +961,7 @@ onUnmounted(() => {
 }
 .crt-send {
   background: transparent;
-  border: 0.0625rem solid var(--crt-border);
+  border: 0.0625rem solid var(--ui-border);
   color: var(--crt-fg);
   font-family: inherit;
   font-size: 0.72rem;
@@ -978,7 +978,7 @@ onUnmounted(() => {
 }
 .cmd-chip {
   background: rgba(255, 255, 255, 0.04);
-  border: 0.0625rem solid var(--crt-border);
+  border: 0.0625rem solid var(--ui-border);
   color: var(--crt-fg);
   font-family: inherit;
   font-size: 0.7rem;
@@ -988,7 +988,7 @@ onUnmounted(() => {
 }
 .cmd-chip:hover { background: rgba(255, 255, 255, 0.11); }
 .cmd-chip-hot {
-  border-color: #fde047;
+  border-color: var(--ui-border);
   color: #fde047;
   background: rgba(253, 224, 71, 0.1);
 }
@@ -999,7 +999,7 @@ onUnmounted(() => {
 }
 .crt-card {
   background: var(--crt-bg);
-  border: 0.0625rem solid var(--crt-border);
+  border: 0.0625rem solid var(--ui-border);
   border-radius: 0.625rem;
   padding: 0.65rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;

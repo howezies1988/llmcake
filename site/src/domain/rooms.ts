@@ -1,4 +1,4 @@
-import { bakeryStaticAsset, isStaticSite } from "@/lib/utils";
+import { bakeryStaticAsset, isStaticLive as isStaticSite } from "@/lib/utils";
 import type { FurniturePiece, GearItem } from "@/adapters/api";
 
 export type StageLayout = {

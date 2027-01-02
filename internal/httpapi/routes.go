@@ -108,6 +108,15 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/v1/dev/grant", s.devGrant)
 	s.mux.HandleFunc("/v1/sync/export", s.syncExport)
 	s.mux.HandleFunc("/v1/sync", s.syncPost)
+	s.mux.HandleFunc("/llms.txt", s.llmsTxt)
+	s.mux.HandleFunc("/onboard", s.onboardGuide)
+	s.mux.HandleFunc("/.well-known/llmcake.json", s.wellKnown)
+	s.mux.HandleFunc("/v1/leaderboard", s.leaderboard)
+	s.mux.HandleFunc("/v1/pair/start", s.pairStart)
+	s.mux.HandleFunc("/v1/pair/status", s.pairStatus)
+	s.mux.HandleFunc("/v1/pair/approve", s.pairApprove)
+	s.mux.HandleFunc("/v1/pair/poll", s.pairPoll)
+	s.mux.HandleFunc("/v1/pair/revoke", s.pairRevoke)
 	s.mux.HandleFunc("/v1/health", s.health)
 	s.mux.HandleFunc("/v1", s.missingV1)
 	s.mux.HandleFunc("/v1/", s.missingV1)
@@ -158,6 +167,16 @@ func (s *Server) postClaim(w http.ResponseWriter, r *http.Request) {
 	// bot needs no registration step: GET /v1/bots derives the roster from
 	// the bot ids recorded on ledger lines.
 	botID, botName := claimBotIdentity(body, r.Header)
+	if tok := extractBotToken(r); tok != "" {
+		paired, err := s.pairing.VerifyToken(tok, botID)
+		if err != nil {
+			s.writeErr(w, http.StatusUnauthorized, "unauthorized", "Invalid, revoked, or mismatched bot token. Run llmcake onboard --pair to re-pair.")
+			return
+		}
+		botID, botName = paired.ID, paired.Name
+	} else {
+		botID, botName = s.assignClaimBot(r.Context(), botID, botName, false)
+	}
 	var (
 		res engine.Result
 	)

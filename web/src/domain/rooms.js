@@ -66,6 +66,37 @@ export function previewRoom(stage, preview, catalog) {
   return stage && stage !== 'none' ? stage : 'none'
 }
 
+// Older furniture has only x/y coordinates. Give it a room placement so it can
+// still be previewed and displayed in the room where it is sold.
+function placedFurniture(row, room) {
+  if (furnitureFitsRoom(row, room)) return row
+  if (!row || !row.url || !STAGE_PX[room] || !Array.isArray(row.rooms) || !row.rooms.includes(room)) return null
+  if (row.slots && row.slots[room]) return null
+  const [stageW, stageH] = STAGE_PX[room]
+  const w = Number(row.width)
+  const h = Number(row.height)
+  if (!(w > 0) || !(h > 0) || row.x == null || row.y == null) return null
+  const x = Number(row.x)
+  const y = Number(row.y)
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null
+  const width = Math.min(100, (w / stageW) * 0.82 * (stageH / 512) * 100)
+  const height = Math.min(100, (h / 512) * 0.82 * 100)
+  return {
+    ...row,
+    slots: {
+      ...(row.slots || {}),
+      [room]: {
+        left: Math.max(0, Math.min(x, 100 - width)),
+        top: Math.max(0, Math.min(y, 100 - height)),
+        width,
+        height,
+        anchor: 'center',
+        z: 0,
+      },
+    },
+  }
+}
+
 export function previewFurniture(equipped, preview, catalog, stage) {
   const room = previewRoom(stage, preview, catalog)
   if (room === 'none') return []
@@ -73,7 +104,9 @@ export function previewFurniture(equipped, preview, catalog, stage) {
   if (preview && preview.category === 'furniture' && !ids.includes(preview.id)) {
     ids.push(preview.id)
   }
-  const placed = furnitureFromCatalog(ids, catalog).filter((row) => furnitureFitsRoom(row, room))
+  const placed = furnitureFromCatalog(ids, catalog)
+    .map((row) => placedFurniture(row, room))
+    .filter(Boolean)
   const seen = new Set(placed.map((row) => row.id))
   for (const row of catalog || []) {
     if (row && row.fixture && furnitureFitsRoom(row, room) && !seen.has(row.id)) placed.push(row)

@@ -1,0 +1,15 @@
+type: feature
+component: site
+title: Make the public site easier to find with SEO and GEO
+customerImpact: Search engines and AI answer engines can read what llmcake is without running JavaScript, and shared links show a preview image.
+author: jonathan
+description: |
+  The home page gets a canonical URL, Open Graph and Twitter cards with a
+  1200x630 preview image, a manifest, and JSON-LD for WebSite, Organization,
+  SoftwareApplication, and FAQPage. A build step writes crawlable home page
+  text into the HTML for clients that do not run JavaScript. The page adds an
+  About llmcake section with a definition, key facts, a comparison, and an FAQ.
+  The build also ships robots.txt, sitemap.xml, llms-full.txt, and an IndexNow
+  key, extends llms.txt with a definition, and marks the hash-routed bakery app
+  and the 404 page noindex.
+docs:

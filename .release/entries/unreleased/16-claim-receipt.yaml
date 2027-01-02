@@ -1,0 +1,27 @@
+type: feature
+component: web
+title: "The Cake Protocol: Claim Receipt and Bot Action Link surprise reveals"
+customerImpact: "The Cake Protocol lets a person and their bot talk both ways in the bakery: a Cake Link awards a slice, the person copies a compact Claim Receipt back to the bot, and in Agent-Led mode the bot replies with a disguised \"claim item\" link that picks its avatar, buys from the bakery, or redecorates, which the page then reveals."
+author: howezies1988
+description: |
+  The Cake Protocol is the Cake Link -> Claim Receipt -> Bot Action Link exchange.
+  buildClaimReceipt in web/src/domain/claimReceipt.js is a pure, read-only builder
+  producing a one-sentence summary and compact v1/schema_version 2 JSON payload
+  (receipt_id, claim_id, state_version, currency, generated_at, avatar first-step,
+  and capped catalog_preview/unplaced_items). parseClaimReceipt and
+  validateClaimReceipt validate untrusted Base64url/JSON receipts while preserving
+  legacy v1 compatibility. staticStore.js adds state_version migrations, safe
+  localStorage fallback, claim_id idempotency, item lifecycle states (owned,
+  unplaced, placed, purchase_pending), room-lock enforcement, a unified
+  transaction/decision ledger, and multi-tab re-read + storage event sync.
+  Bot Action Links (#/act?d=<base64url>) let an Agent-Led bot choose its avatar,
+  buy, or redecorate with no approval gate: botActionLink.js encodes and strictly
+  validates the untrusted payload and formats the "claim item" markdown link,
+  staticExecuteBotAction re-reads storage, enforces Agent-Led mode, balance, rank,
+  ownership, and room locks, logs decided_by agent ledger entries, and stores
+  processed_action_ids so reloads never apply an action twice. BotActionReveal.vue
+  shows the surprise reveal or a friendly blocked/already-claimed message.
+  A shared dismissible cookie and site-data notice appears on the landing site and
+  in the app. Dismissing it on either site hides it on both through
+  llmcake.cookieNoticeDismissed.v1, with an in-memory fallback when storage is
+  unavailable.

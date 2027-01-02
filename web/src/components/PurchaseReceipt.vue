@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import BrandLogo from './BrandLogo.vue'
+import AppHeader from './AppHeader.vue'
 import { decodePurchasePayload } from '../adapters/purchaseLinks.js'
 import { decidedByLabel } from '../domain/controlMode.js'
 
@@ -22,16 +22,7 @@ const payload = computed(() => decoded.value.payload)
     data-testid="purchase-receipt"
   >
     <div class="cake-link-shell">
-      <div class="cake-link-nav">
-        <BrandLogo />
-        <button
-          class="top-nav-btn"
-          type="button"
-          @click="emit('open-bench', payload && payload.bot_id)"
-        >
-          ← Bakery Bench
-        </button>
-      </div>
+      <AppHeader />
       <section
         v-if="decoded.ok && payload"
         class="arcade-card cake-link-card"
@@ -56,7 +47,7 @@ const payload = computed(() => decoded.value.payload)
           type="button"
           @click="emit('open-bench', payload.bot_id)"
         >
-          View wallet ledger
+          View slice history
         </button>
       </section>
       <section
@@ -66,7 +57,7 @@ const payload = computed(() => decoded.value.payload)
       >
         <h1>Purchase link unreadable</h1>
         <p class="card-sub">
-          {{ decoded.error }}
+          Check that you opened the whole link, or ask your bot for a new one.
         </p>
       </section>
     </div>

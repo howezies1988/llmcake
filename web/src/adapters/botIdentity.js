@@ -12,7 +12,6 @@ import { loadMyBots, saveMyBots, loadActiveBotId, kindLabel } from './myBots.js'
 import { checkPublicName } from '../../../shared/namefilter.js'
 import { CAKE_NAMES } from './cakeNames.js'
 
-const LEDGER_KEY = 'llmcake.publicLedger.v1'
 const STATE_KEY = 'llmcake.registryState.v1'
 
 // Shared ids -> "Name your AI" kind.
@@ -75,14 +74,6 @@ function readJson(key, fallback) {
     return parsed == null ? fallback : parsed
   } catch {
     return fallback
-  }
-}
-
-function writeJson(key, value) {
-  try {
-    if (globalThis.localStorage) globalThis.localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // Storage unavailable.
   }
 }
 
@@ -239,25 +230,7 @@ export function regenerateCakeBot(botId) {
  * Move this browser's local slices recorded under a shared id to a unique id.
  * Only touches localStorage. Returns the number of moved claims.
  */
-export function rehomeLocalClaims(fromId, toId, toName) {
-  const from = normalizeBotId(fromId)
-  const to = normalizeBotId(toId)
-  if (from === to) return 0
-  const ledger = readJson(LEDGER_KEY, null)
-  if (!ledger || !Array.isArray(ledger.claims)) return 0
-  let moved = 0
-  for (const c of ledger.claims) {
-    if (c && normalizeBotId(c.bot_id) === from) {
-      c.bot_id = to
-      if (toName) c.bot_name = toName
-      moved += 1
-    }
-  }
-  if (ledger.seen_links && typeof ledger.seen_links === 'object') {
-    for (const row of Object.values(ledger.seen_links)) {
-      if (row && normalizeBotId(row.bot_id) === from) row.bot_id = to
-    }
-  }
-  if (moved) writeJson(LEDGER_KEY, ledger)
-  return moved
+export function rehomeLocalClaims() {
+  // Deprecated: authoritative claims live in Cloudflare D1, not browser localStorage.
+  return 0
 }

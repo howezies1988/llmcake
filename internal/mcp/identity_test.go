@@ -28,13 +28,13 @@ func TestMCPClaimIdentityFallback(t *testing.T) {
 		wantNam string
 	}
 	cases := []tc{
-		{"client cursor", "cursor-vscode", nil, `{"feedback":"nice work"}`, "cursor", "Cursor"},
-		{"client claude", "claude-code", nil, `{"feedback":"thank you"}`, "claude-code", "Claude Code"},
-		{"client grok", "grok", nil, `{"feedback":"awesome"}`, "grok", "Grok"},
+		{"client cursor", "cursor-vscode", nil, `{"feedback":"nice work"}`, "cursor-", ""},
+		{"client claude", "claude-code", nil, `{"feedback":"thank you"}`, "claude-", ""},
+		{"client grok", "grok", nil, `{"feedback":"awesome"}`, "grok-", ""},
 		{"env beats client", "cursor", map[string]string{"LLMCAKE_BOT_ID": "releaseflow-engineering", "LLMCAKE_BOT_NAME": "ReleaseFlow Engineering"}, `{"feedback":"great job"}`, "releaseflow-engineering", "ReleaseFlow Engineering"},
 		{"explicit beats env and client", "cursor", map[string]string{"LLMCAKE_BOT_NAME": "Env Bot"}, `{"feedback":"brilliant","bot_name":"Docs Bot"}`, "docs-bot", "Docs Bot"},
 		{"explicit id", "grok", nil, `{"feedback":"perfect","bot_id":"paladin","bot_name":"Paladin"}`, "paladin", "Paladin"},
-		{"no client no env", "", nil, `{"feedback":"love it"}`, "", ""},
+		{"no client no env", "", nil, `{"feedback":"love it"}`, "baker-", ""},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -59,8 +59,17 @@ func TestMCPClaimIdentityFallback(t *testing.T) {
 			if len(recs) != 1 {
 				t.Fatalf("records %d", len(recs))
 			}
-			if recs[0].BotID != c.wantID || recs[0].BotName != c.wantNam {
-				t.Fatalf("bot %q/%q want %q/%q", recs[0].BotID, recs[0].BotName, c.wantID, c.wantNam)
+			if c.wantNam != "" {
+				if recs[0].BotID != c.wantID || recs[0].BotName != c.wantNam {
+					t.Fatalf("bot %q/%q want %q/%q", recs[0].BotID, recs[0].BotName, c.wantID, c.wantNam)
+				}
+				return
+			}
+			if !strings.HasPrefix(recs[0].BotID, c.wantID) || recs[0].BotID == strings.TrimSuffix(c.wantID, "-") || recs[0].BotName == "" {
+				t.Fatalf("bot %q/%q want prefix %q", recs[0].BotID, recs[0].BotName, c.wantID)
+			}
+			if !strings.Contains(out.String(), "bot_id="+recs[0].BotID) {
+				t.Fatalf("ok line missing assigned bot_id: %s", out.String())
 			}
 		})
 	}

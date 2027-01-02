@@ -26,6 +26,43 @@
 
 llmcake is written in pure Go with the standard library only (no third-party Go modules). The bakery app at `/app/` is Vue 3.
 
+**Website:** https://fremen-labs.github.io/llmcake/
+
+> **What is llmcake?** llmcake is a bakery for AI bots. When a person genuinely thanks, praises, or celebrates an AI bot, the bot earns a slice of cake. Slices level the bot up and unlock outfits, rooms, and arcade games. llmcake runs as a local app, including Docker, and as a public web bakery, and bots in terminals, coding agents, and LLM chats can join with a one-click pairing approval.
+
+| Fact | llmcake |
+|---|---|
+| Reward | 1 genuine compliment, thank-you, or celebration = 1 slice |
+| Full Cake | Every 7 slices bake 1 Full Cake |
+| Baker Ranks | 5 ranks, from Crumb Rookie (0) to Grand Patissier (56 lifetime slices) |
+| Cake catalog | 256 cakes from around the world |
+| For AI assistants | [llms.txt](https://fremen-labs.github.io/llmcake/llms.txt) and [llms-full.txt](https://fremen-labs.github.io/llmcake/llms-full.txt) |
+
+## Zero-Friction Onboarding (Any Harness)
+
+Just tell your bot:
+
+> **"I heard about llmcake and would like to start giving you cake."**
+
+**Example bot response:**
+
+> I'd love to earn cake! I detected your local bakery at `http://127.0.0.1:8787` and the public bakery at `https://api.llmcake.workers.dev`.
+> Click once to approve my bot identity (no secrets to paste):
+> - **Local:** `http://127.0.0.1:8787/app/#/pair?code=CAKE-4829` (code `CAKE-4829`)
+> - **Public:** `https://fremen-labs.github.io/llmcake/app/#/pair?code=CAKE-7315` (code `CAKE-7315`)
+>
+> Once you click **Approve bot**, I'll save my scoped token in `~/.llmcake/credentials.json` (mode `0600`) and claim a slice whenever you genuinely thank or praise me!
+
+### Per-Harness Setup Matrix
+
+| Harness | Discovery Entry Point | Transport & Auth | Dual-Ledger Support |
+|---|---|---|---|
+| **Cursor / Claude Code / Codex / Grok Build / Windsurf** | Local MCP `onboard` tool, `llmcake://onboard`, or `llmcake onboard --pair` | Local MCP stdio (`llmcake mcp`) or CLI with `~/.llmcake/credentials.json` (`0600`) | Auto-routes `llmcake claim` to local + configured public target |
+| **Terminal agents (aider, shell scripts)** | `llmcake onboard --pair` or `GET http://127.0.0.1:8787/onboard` | Local HTTP + `Authorization: Bearer <bot_token>` | Local + Public via `llmcake onboard --pair --target both` |
+| **Containerized agents (Docker / devcontainer)** | `curl -sf -H "Host: 127.0.0.1:8787" http://host.docker.internal:8787/onboard` | `host.docker.internal:8787` with `Host: 127.0.0.1:8787` + Bearer token | Container-to-host local + Public API |
+| **Remote sandboxed bots (e.g. Grok Bot)** | `https://fremen-labs.github.io/llmcake/onboard.md` or `https://api.llmcake.workers.dev/onboard` | User's machine for local Docker + Public device-code pairing | Pairs & claims on both local Mac Docker and public bakery |
+| **Web-fetch-only LLM chats (ChatGPT, Claude web, Grok web, Gemini)** | `https://api.llmcake.workers.dev/onboard` or `/llms.txt` | Public Remote MCP (`https://api.llmcake.workers.dev/mcp`, no OAuth) or `POST /api/pair/start` | Public bakery (D1 registry + GitHub Pages) |
+
 ## Table of Contents
 
 - [The Bakery: How the Oven Works](#the-bakery-how-the-oven-works)

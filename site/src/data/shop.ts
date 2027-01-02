@@ -8,7 +8,7 @@ export type Rarity = "common" | "uncommon" | "epic" | "legendary";
 
 export const SHOP_CATEGORIES: { id: ShopCategorySlug; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "outfits_hats", label: "Hats" },
+  { id: "outfits_hats", label: "Headwear" },
   { id: "desk_objects", label: "Desk Objects" },
   { id: "hobbies", label: "Hobbies" },
 ];

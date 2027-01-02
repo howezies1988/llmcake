@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AboutFaqSection } from "@/components/AboutFaqSection";
 import { AvatarLibrary } from "@/components/AvatarLibrary";
 import { DocsApiSection } from "@/components/DocsApiSection";
 import { EconomySection } from "@/components/EconomySection";
@@ -62,6 +63,7 @@ export default function App() {
           <RewardsSection />
           <LeaderboardPreview />
           <DocsApiSection />
+          <AboutFaqSection />
         </main>
         <Footer />
         <Toast />

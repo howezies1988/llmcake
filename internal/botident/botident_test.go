@@ -12,9 +12,10 @@ func TestFromClientName(t *testing.T) {
 		"cursor-vscode": {"cursor", "Cursor"},
 		"Cursor":        {"cursor", "Cursor"},
 		"claude-code":   {"claude-code", "Claude Code"},
-		"claude-ai":     {"claude-ai", "Claude Ai"},
+		"claude-ai":     {"claude-code", "Claude Code"},
 		"grok":          {"grok", "Grok"},
 		"grok-bot":      {"grok", "Grok"},
+		"grok-build":    {"grok-build", "Grok Build"},
 		"windsurf":      {"windsurf", "Windsurf"},
 		"ReleaseFlow":   {"releaseflow", "ReleaseFlow"},
 		"Visual Studio": {"visual-studio", "Visual Studio"},
@@ -72,6 +73,30 @@ func TestResolveHook(t *testing.T) {
 	for _, c := range cases {
 		if got := ResolveHook([]byte(c.raw), lookup(c.env)); got != c.want {
 			t.Errorf("%s: got %+v want %+v", c.name, got, c.want)
+		}
+	}
+}
+
+func TestFamilyAndIsGeneric(t *testing.T) {
+	cases := []struct {
+		id  Identity
+		fam string
+		gen bool
+	}{
+		{Identity{}, "baker", true},
+		{Identity{"cursor", "Cursor"}, "cursor", true},
+		{Identity{"grok", "Grok"}, "grok", true},
+		{Identity{"default", "Primary Baker"}, "baker", true},
+		{Identity{"grok-build", "Grok Build"}, "", false},
+		{Identity{"releaseflow-engineering", "ReleaseFlow Engineering"}, "", false},
+		{Identity{"grok-red-velvet-a1b2", "Red Velvet Grok"}, "", false},
+	}
+	for _, c := range cases {
+		if got := Family(c.id); got != c.fam {
+			t.Errorf("Family(%+v)=%q want %q", c.id, got, c.fam)
+		}
+		if got := IsGeneric(c.id); got != c.gen {
+			t.Errorf("IsGeneric(%+v)=%v want %v", c.id, got, c.gen)
 		}
 	}
 }

@@ -5,6 +5,7 @@
 /web/node_modules/
 /web/dist/
 /web/dist-app/
+/web/dist-home-live-e2e/
 /site/node_modules/
 /site/dist/
 /web/playwright-report/
@@ -14,3 +15,4 @@ web/public/wasm/
 /llmcake
 /llmcake-wasm
 /web/dist-attrib-static/
+/web/dist-seo-e2e/

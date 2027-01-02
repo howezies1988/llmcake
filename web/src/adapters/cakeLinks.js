@@ -104,14 +104,29 @@ export function parseHashRoute(hashStr = '') {
   if (pathPart === 'purchase') {
     return { route: 'purchase', paramD: params.get('d') || '' }
   }
-  if (pathPart === 'setup' || pathPart === 'onboarding') {
-    return { route: 'setup', paramD: '' }
+  if (pathPart === 'act') {
+    return { route: 'act', paramD: params.get('d') || '' }
+  }
+  if (pathPart === 'buy') {
+    // Plain chat purchase link: #/buy?bot=<bot_id>&item=<item_id>. Opening it never buys.
+    return {
+      route: 'buy',
+      paramD: '',
+      botId: (params.get('bot') || params.get('bot_id') || '').trim(),
+      itemId: (params.get('item') || params.get('item_id') || '').trim(),
+    }
+  }
+  if (pathPart === 'setup' || pathPart === 'onboarding' || pathPart === 'arcade') {
+    return { route: 'bench', paramD: '' }
+  }
+  if (pathPart === 'pair') {
+    return { route: 'pair', paramD: params.get('code') || params.get('user_code') || '' }
   }
   if (pathPart === 'sync') {
     return { route: 'sync', paramD: params.get('d') || '' }
   }
   if (pathPart === 'leaderboard') {
-    return { route: 'leaderboard', paramD: '' }
+    return { route: 'bench', paramD: '' }
   }
   if (pathPart === 'bots' || pathPart === 'gallery') {
     return { route: 'bots', paramD: '' }

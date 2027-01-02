@@ -2,6 +2,30 @@
 import { checkPublicName, nameNotAllowedBody } from '../../shared/namefilter.js';
 import { evaluatePraiseText } from './positive.js';
 import {
+  handleApiBuy,
+  handleApiFetchSpend,
+  handleApiMintSpendKey,
+  handleApiRevokeSpendKey,
+  handleApiCatalog,
+  handleApiClaim,
+  handleApiGetBot,
+  handleApiHealth,
+  handleApiLeaderboard,
+  handleApiPatchMode,
+  handleApiRedecorate,
+  handleApiRegisterBot,
+  handleCreateClaimToken,
+} from './cakeApi.js';
+import { handleLlmsTxt, handleOnboardGuide, handleWellKnownMcpCard } from './llmsTxt.js';
+import { handleApiPairStart, handleApiPairStatus, handleApiPairApprove, handleApiPairPoll, handleApiPairRevoke } from './pairing.js';
+import {
+  RESERVED_BOT_ERROR, hasReservedIdentity, validateAvatarWrite, avatarSql,
+  avatarActor, avatarUpdateEvent, avatarCreateEvent, parseConfig,
+} from './botWrites.js';
+import { handleAvatarsPage, handleBakeryPage, handleBotStatusPage, handleLeaderboardPage } from './statusPages.js';
+import { handleMcpEndpoint } from './mcp.js';
+import { handleOpenApi } from './openapi.js';
+import {
   clampLimit,
   clientIp,
   corsHeaders,
@@ -26,6 +50,7 @@ const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F-\u009F]/;
 const DEDUPE_WINDOW_MS = 15 * 60 * 1000;
 const IP_WINDOW_MS = 60 * 60 * 1000;
 const MAX_WRITES_PER_IP_HOUR = 60;
+const MAX_REGISTRATIONS_PER_IP_HOUR = 5;
 const SLICES_PER_CAKE = 7;
 
 function parseAvatar(raw) {
@@ -56,6 +81,25 @@ async function checkAndRecordIpRateLimit(db, ip, now) {
   return { allowed: true, retryAfterSec: 0 };
 }
 
+async function checkAndRecordRegistrationIpRateLimit(db, ip, now) {
+  const ipHash = await sha256Hex('ip-reg:' + ip);
+  const cutoff = now - IP_WINDOW_MS;
+  await db.prepare('DELETE FROM ip_rate_limits WHERE ip_hash = ? AND bucket_ts < ?')
+    .bind(ipHash, cutoff)
+    .run();
+  const row = await db.prepare(
+    'SELECT COUNT(*) AS cnt FROM ip_rate_limits WHERE ip_hash = ? AND bucket_ts >= ?'
+  ).bind(ipHash, cutoff).first();
+  const count = Number(row?.cnt || 0);
+  if (count >= MAX_REGISTRATIONS_PER_IP_HOUR) {
+    return { allowed: false, retryAfterSec: 300 };
+  }
+  await db.prepare('INSERT INTO ip_rate_limits (ip_hash, bucket_ts) VALUES (?, ?)')
+    .bind(ipHash, now)
+    .run();
+  return { allowed: true, retryAfterSec: 0 };
+}
+
 async function handleUpsertBot(request, env, origin) {
   const parsed = await readJsonBody(request);
   if (!parsed.ok) return jsonResponse({ ok: false, error: parsed.error }, parsed.status, origin);
@@ -68,6 +112,10 @@ async function handleUpsertBot(request, env, origin) {
       400,
       origin,
     );
+  }
+
+  if (hasReservedIdentity(botId, body.display_name, body.bot_name)) {
+    return jsonResponse(RESERVED_BOT_ERROR, 400, origin);
   }
 
   // Public name filter: bot_id and display_name (server-side, authoritative).
@@ -126,14 +174,41 @@ async function handleUpsertBot(request, env, origin) {
     const assistantKind = body.assistant_kind !== undefined
       ? sanitizeAssistantKind(body.assistant_kind)
       : existing.assistant_kind;
-    const avatarConfig = body.avatar_config !== undefined
-      ? sanitizeAvatarConfig(body.avatar_config)
-      : existing.avatar_config;
+    const avatarError = validateAvatarWrite(body, existing.avatar_config);
+    if (avatarError) return jsonResponse(avatarError, 400, origin);
+    const requestedConfig = body.avatar_config !== undefined
+      ? body.avatar_config
+      : (body.avatar !== undefined ? { character: body.avatar } : undefined);
+    let target;
+    if (body.preserve_avatar === true || requestedConfig === undefined) {
+      target = avatarSql('{}', 'preserve');
+    } else {
+      const merge = body.avatar_only === true || body.avatar_patch === true ||
+        (body.avatar_config === undefined && body.avatar !== undefined);
+      target = avatarSql(sanitizeAvatarConfig(requestedConfig), merge ? 'merge' : 'replace');
+    }
     const isPublic = body.public !== undefined ? (body.public ? 1 : 0) : existing.public;
 
-    await env.DB.prepare(
-      'UPDATE bots SET display_name = ?, assistant_kind = ?, avatar_config = ?, public = ?, updated_at = ? WHERE bot_id = ?'
-    ).bind(displayName, assistantKind, avatarConfig, isPublic, now, botId).run();
+    await env.DB.batch([
+      avatarUpdateEvent(env.DB, botId, target, {
+        decidedBy: avatarActor(body), now, requestId: body.request_id || null,
+      }),
+      env.DB.prepare(
+        'UPDATE bots SET display_name = ?, assistant_kind = ?, avatar_config = ' + target.sql +
+        ', public = ?, updated_at = ? WHERE bot_id = ?'
+      ).bind(displayName, assistantKind, ...target.args, isPublic, now, botId),
+    ]);
+    const saved = await env.DB.prepare('SELECT avatar_config FROM bots WHERE bot_id = ?').bind(botId).first();
+    const avatarConfig = saved ? saved.avatar_config : existing.avatar_config;
+    if (body.avatar_only === true) {
+      const requested = requestedConfig.character;
+      if (parseConfig(avatarConfig).character !== requested) {
+        return jsonResponse({
+          ok: false, reason: 'avatar-mismatch',
+          error: 'The saved avatar does not match the requested avatar. Check the bot page before trying again.',
+        }, 409, origin);
+      }
+    }
 
     return jsonResponse({
       ok: true,
@@ -150,17 +225,32 @@ async function handleUpsertBot(request, env, origin) {
     }, 200, origin);
   }
 
+  if (body.update_only === true || body.avatar_only === true || body.avatar_patch === true) {
+    return jsonResponse({
+      ok: false, reason: 'bot-not-found',
+      error: 'No bot yet. Set up Cake Links or publish this bot before changing its avatar.',
+    }, 404, origin);
+  }
+
   const displayName = sanitizeDisplayName(body.display_name, botId);
   if (!checkPublicName(displayName, { kind: 'display_name' }).ok) {
     return jsonResponse(nameNotAllowedBody(), 400, origin);
   }
   const assistantKind = sanitizeAssistantKind(body.assistant_kind);
-  const avatarConfig = sanitizeAvatarConfig(body.avatar_config);
+  const avatarError = validateAvatarWrite(body);
+  if (avatarError) return jsonResponse(avatarError, 400, origin);
+  const avatarConfig = sanitizeAvatarConfig(
+    body.avatar_config !== undefined ? body.avatar_config :
+      (body.avatar !== undefined ? { character: body.avatar } : undefined)
+  );
   const isPublic = body.public === undefined ? 1 : (body.public ? 1 : 0);
 
-  await env.DB.prepare(
+  const create = env.DB.prepare(
     'INSERT INTO bots (bot_id, display_name, assistant_kind, avatar_config, created_at, updated_at, public, owner_key_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-  ).bind(botId, displayName, assistantKind, avatarConfig, now, now, isPublic, ownerKeyHash).run();
+  ).bind(botId, displayName, assistantKind, avatarConfig, now, now, isPublic, ownerKeyHash);
+  const event = avatarCreateEvent(env.DB, botId, avatarConfig, { decidedBy: avatarActor(body), now });
+  if (event) await env.DB.batch([create, event]);
+  else await create.run();
 
   return jsonResponse({
     ok: true,
@@ -316,11 +406,14 @@ async function handleCreateSlice(request, env, origin) {
     );
   }
 
-  await env.DB.prepare(
-    'INSERT INTO slices (id, bot_id, cake_id, cake_name, size, ts, praise, praise_hash, praise_public, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-  ).bind(sliceId, botId, cakeId, cakeName, size, ts, storedPraise, praiseHash, praisePublic, now).run();
-
-  await env.DB.prepare('UPDATE bots SET updated_at = ? WHERE bot_id = ?').bind(now, botId).run();
+  await env.DB.batch([
+    env.DB.prepare(
+      'INSERT INTO slices (id, bot_id, cake_id, cake_name, size, ts, praise, praise_hash, praise_public, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    ).bind(sliceId, botId, cakeId, cakeName, size, ts, storedPraise, praiseHash, praisePublic, now),
+    env.DB.prepare(
+      'UPDATE bots SET balance = balance + 1, total_earned = total_earned + 1, updated_at = ? WHERE bot_id = ?'
+    ).bind(now, botId),
+  ]);
 
   return jsonResponse({
     ok: true,
@@ -537,6 +630,21 @@ async function handleDeleteBot(request, env, origin, rawBotId) {
   return jsonResponse({ ok: true, deleted: botId }, 200, origin);
 }
 
+const ROBOTS_TXT = [
+  ['*', true],
+  ['ChatGPT-User', false],
+  ['OAI-SearchBot', true],
+  ['Claude-User', false],
+  ['Claude-SearchBot', true],
+  ['PerplexityBot', true],
+  ['Google-Extended', true],
+].map(([agent, disallowSpend]) => [
+  'User-agent: ' + agent,
+  'Content-Signal: search=yes, ai-input=yes, ai-train=no',
+  ...(disallowSpend ? ['Disallow: /api/spend/'] : []),
+  'Allow: /',
+].join('\n')).join('\n\n') + '\n';
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -557,6 +665,128 @@ export default {
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
     try {
+      // --- Unified Entry Point & Agent Discovery (/ and /mcp identical; /llms.txt; /.well-known/*) ---
+      if (path === '/' || path === '/mcp') {
+        return await handleMcpEndpoint(request, env, origin, {
+          checkIpLimit: checkAndRecordIpRateLimit,
+          checkRegistrationIpLimit: checkAndRecordRegistrationIpRateLimit,
+        });
+      }
+      if ((request.method === 'GET' || request.method === 'HEAD') && path === '/robots.txt') {
+        return new Response(request.method === 'HEAD' ? null : ROBOTS_TXT, {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
+            ...corsHeaders(origin),
+          },
+        });
+      }
+      if ((request.method === 'GET' || request.method === 'HEAD') && path === '/llms.txt') {
+        return handleLlmsTxt(request, origin, { forcePlain: true });
+      }
+      if (request.method === 'GET' && path === '/.well-known/mcp.json') {
+        return handleWellKnownMcpCard(origin);
+      }
+      if (
+        path === '/.well-known/oauth-protected-resource' ||
+        path.startsWith('/.well-known/oauth-protected-resource/') ||
+        path === '/.well-known/oauth-authorization-server' ||
+        path.startsWith('/.well-known/oauth-authorization-server/')
+      ) {
+        return jsonResponse(
+          {
+            ok: false,
+            error: 'OAuth is not required; this MCP server is keyless. Connect directly without authentication.',
+          },
+          404,
+          origin,
+        );
+      }
+
+      // --- New LLM Cake REST API (/health, /openapi.json, /api/*) ---
+      if (request.method === 'GET' && path === '/health') {
+        return handleApiHealth(origin);
+      }
+      if (request.method === 'GET' && path === '/openapi.json') {
+        return handleOpenApi(origin);
+      }
+      if ((request.method === 'GET' || request.method === 'HEAD') && (path === '/onboard' || path === '/onboard.md')) {
+        return handleOnboardGuide(request, origin);
+      }
+      if (request.method === 'POST' && path === '/api/pair/start') {
+        return await handleApiPairStart(request, env, origin, checkAndRecordRegistrationIpRateLimit);
+      }
+      if (request.method === 'GET' && path === '/api/pair/status') {
+        return await handleApiPairStatus(request, env, origin, url);
+      }
+      if (request.method === 'POST' && path === '/api/pair/approve') {
+        return await handleApiPairApprove(request, env, origin, checkAndRecordIpRateLimit);
+      }
+      if (request.method === 'POST' && path === '/api/pair/poll') {
+        return await handleApiPairPoll(request, env, origin, checkAndRecordIpRateLimit);
+      }
+      if (request.method === 'POST' && path === '/api/pair/revoke') {
+        return await handleApiPairRevoke(request, env, origin, checkAndRecordIpRateLimit);
+      }
+      if (request.method === 'POST' && path === '/api/bots/register') {
+        return await handleApiRegisterBot(request, env, origin, checkAndRecordRegistrationIpRateLimit);
+      }
+      if (request.method === 'POST' && path === '/api/claim-token') {
+        return await handleCreateClaimToken(request, env, origin, checkAndRecordIpRateLimit);
+      }
+      if (request.method === 'POST' && path === '/api/claim') {
+        return await handleApiClaim(request, env, origin, checkAndRecordIpRateLimit);
+      }
+      if (request.method === 'GET' && path === '/api/catalog') {
+        return await handleApiCatalog(request, env, origin, url);
+      }
+      if (request.method === 'POST' && path === '/api/buy') {
+        return await handleApiBuy(request, env, origin, checkAndRecordIpRateLimit);
+      }
+      if (request.method === 'POST' && path === '/api/redecorate') {
+        return await handleApiRedecorate(request, env, origin, checkAndRecordIpRateLimit);
+      }
+      if (request.method === 'GET' && path === '/api/leaderboard') {
+        return await handleApiLeaderboard(request, env, origin, url);
+      }
+      const apiSpendMatch = path.match(/^\/api\/spend\/([^/]+)\/([^/]+)\/([^/]+)$/);
+      if (apiSpendMatch) {
+        return await handleApiFetchSpend(request, env, origin, url, apiSpendMatch[1], apiSpendMatch[2], apiSpendMatch[3], checkAndRecordIpRateLimit);
+      }
+      const apiBotSpendKeyMatch = path.match(/^\/api\/bot\/([^/]+)\/spend-key$/);
+      if (apiBotSpendKeyMatch && request.method === 'POST') {
+        return await handleApiMintSpendKey(request, env, origin, apiBotSpendKeyMatch[1], checkAndRecordIpRateLimit);
+      }
+      if (apiBotSpendKeyMatch && request.method === 'DELETE') {
+        return await handleApiRevokeSpendKey(request, env, origin, apiBotSpendKeyMatch[1], checkAndRecordIpRateLimit);
+      }
+      const apiBotModeMatch = path.match(/^\/api\/bot\/([^/]+)\/mode$/);
+      if (apiBotModeMatch && request.method === 'PATCH') {
+        return await handleApiPatchMode(request, env, origin, apiBotModeMatch[1], checkAndRecordIpRateLimit);
+      }
+      const apiBotMatch = path.match(/^\/api\/bot\/([^/]+)$/);
+      if (apiBotMatch && request.method === 'GET') {
+        return await handleApiGetBot(request, env, origin, apiBotMatch[1]);
+      }
+
+      // --- Public readable status pages for browsing bots (read-only GET) ---
+      const statusBotMatch = path.match(/^\/bot\/([^/]+)$/);
+      if (statusBotMatch) {
+        return await handleBotStatusPage(request, env, origin, url, statusBotMatch[1]);
+      }
+      if (path === '/leaderboard') {
+        return await handleLeaderboardPage(request, env, origin, url);
+      }
+      if (path === '/avatars') {
+        return await handleAvatarsPage(request, origin, url);
+      }
+      if (path === '/bakery' || path === '/catalog') {
+        return await handleBakeryPage(request, env, origin, url);
+      }
+
+      // --- Preserved legacy /v1/* public registry routes ---
       if (request.method === 'GET' && path === '/v1/health') {
         return jsonResponse({ ok: true, service: 'llmcake-registry' }, 200, origin);
       }
@@ -587,9 +817,9 @@ export default {
       }
 
       return jsonResponse({ ok: false, error: 'Not found.' }, 404, origin);
-    } catch (err) {
+    } catch {
       return jsonResponse(
-        { ok: false, error: 'Internal server error.', detail: String(err?.message || err) },
+        { ok: false, error: 'Internal server error.' },
         500,
         origin,
       );

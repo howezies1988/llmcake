@@ -48,3 +48,6 @@ export function staticCatalogUrl(url: string | undefined) {
 export const avatarLibraryPath = isStaticSite ? `${siteBase}#/avatars` : "/avatars";
 export const homePath = isStaticSite ? siteBase : "/";
 
+
+/** Public root deployments also use D1; retain the original provider mode for the hero card. */
+export const isStaticLive = isStaticSite || Boolean(import.meta.env.VITE_SHARED_PAGES) || import.meta.env.VITE_STATIC_MODE === "1";

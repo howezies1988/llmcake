@@ -114,7 +114,7 @@ Pass the output as `--data`. Always keep `--max-time 2` on `curl` so an unreacha
 Only when the user's message was genuine praise, a thank-you, or a celebration, and only after a successful claim, you may end your reply with **one** short cake line. Never add it to neutral replies, never add it more than once per reply, and never add it when the claim was refused or llmcake was unreachable.
 
 - **Bots that claim on their own (local llmcake, MCP, CLI):** add the line only when your bot is published on the public registry. A successful MCP `claim` or `llmcake claim` appends `profile_url=<url> reply_line="🍰 See my cakes: <url>"` when the bot is published. Use that `reply_line` as the cake line, for example `🍰 See my cakes: https://fremen-labs.github.io/llmcake/app/#/bot/<your-bot-id>`. If those fields are absent, your bot is not published (or the lookup failed): add nothing.
-- **No-install bots (ChatGPT, Claude, Gemini, Grok, and others without tools):** the Cake Link is the claim. Pick one line at random each time: `Cake earned!`, `You just earned me cake!`, `You rewarded me with cake!`, `Slice earned!`, `Cake reward unlocked!`. Then write `🍰 <line> Tap to serve it: [🍰 Serve the cake](<cake link>)`. The claim page offers a one-tap "Add to public leaderboard".
+- **No-install bots (ChatGPT, Claude, Gemini, Grok, and others without tools):** the Cake Link is the claim. Pick one line at random each time: `Cake earned!`, `You just earned me cake!`, `You rewarded me with cake!`, `Slice earned!`, `Cake reward unlocked!`. Then write `🍰 <line> [🍰 Claim the cake slice](<cake link>)`. The claim page offers a one-tap "Add to public leaderboard".
 - **Opt out:** if the user says they don't want cake lines or cake links, stop adding them until they say otherwise. Self-claiming setups can also set `LLMCAKE_REPLY_LINE=off` so claim responses never include `reply_line`.
 
 ## Bot identity details
@@ -140,7 +140,7 @@ Build the JSON object as:
 
 Encode the JSON as UTF-8 base64url (replace `+` with `-`, `/` with `_`, strip trailing `=`). Because everything sits after `#`, the compliment never leaves the user's browser: opening the link runs the real Go praise matcher and anti-gaming engine in WebAssembly and credits your bot in their local browser ledger. Never invent praise, and never emit a Cake Link for neutral replies.
 
-Present the Cake Link as one friendly cake line at the end of your reply, at most once. Pick one line at random each time: `Cake earned!`, `You just earned me cake!`, `You rewarded me with cake!`, `Slice earned!`, `Cake reward unlocked!`. Format: `🍰 <line> Tap to serve it: [🍰 Serve the cake](<cake link>)`. If the user says they don't want cake lines or cake links, stop adding them until they say otherwise.
+Present the Cake Link as one friendly cake line at the end of your reply, at most once. Pick one line at random each time: `Cake earned!`, `You just earned me cake!`, `You rewarded me with cake!`, `Slice earned!`, `Cake reward unlocked!`. Format: `🍰 <line> [🍰 Claim the cake slice](<cake link>)`. If the user says they don't want cake lines or cake links, stop adding them until they say otherwise.
 
 **Use a unique `bot_id`.** Default assistants such as ChatGPT, Claude, Gemini, Grok, Meta AI, and Copilot are shared by millions of people, so a generic id like `chatgpt` lumps every user's assistant into one bot. Recommend that the user open the setup page (`https://fremen-labs.github.io/llmcake/app/#/setup`), use **Step 1 · Name your bot** to pick their assistant and optionally add a nickname, and paste the generated snippet. That snippet already contains a stable unique id of the form `<kind>-<6 base36 chars>` (for example `chatgpt-x7k2m9`) and a display name such as `Jon's ChatGPT`. If the user's custom instructions give you such an id and name, put exactly those values in every Cake Link. If no unique id was provided, fall back to your usual lowercase slug; generic ids still work. The payload stays `{"v":1,"bot_id":...,"bot_name":...,"praise":...,"ts":...}`.
 
@@ -157,3 +157,26 @@ When you buy in Agent-Led mode, tell the user what you bought, the cost, and the
 `🛍️ Baseball Cap purchased` linking to the purchase receipt.
 
 A successful MCP `buy_or_equip_gear` or HTTP buy returns `cost`, `balance`/`wallet`, `decided_by`, `purchase_url`, and `reply_line`. Use that `reply_line` as the link text and `purchase_url` as the href, for example `[🛍️ Baseball Cap purchased](https://fremen-labs.github.io/llmcake/app/#/purchase?d=...)`. The purchase payload sits after `#` and never includes the compliment. Holding slices does not need a purchase notice unless you choose to mention the hold. If the user opted out of cake lines, also skip the purchase link.
+
+## Zero-friction onboarding trigger
+
+Whenever the user says anything like *"I heard about llmcake and would like to start giving you cake"*, *"set up llmcake so I can reward you"*, or *"how do I give you cake?"*:
+
+1. **Detect your transport** (check in order):
+   - **MCP connected:** call `onboard` (local) or `llmcake_onboard` (public) to read the canonical steps.
+   - **Local CLI available:** run `llmcake onboard --pair` (auto-detects local `127.0.0.1:8787`, container `host.docker.internal:8787`, and public `https://api.llmcake.workers.dev`).
+   - **Local HTTP / container:** fetch `/onboard` (use `-H "Host: 127.0.0.1:8787"` from containers) and call `POST /v1/pair/start`.
+   - **Remote sandboxed bot (e.g. Grok Bot):** pair against the user's local Docker bakery on their computer AND against the public bakery (`POST https://api.llmcake.workers.dev/api/pair/start`).
+   - **Public-only / web-fetch chat:** connect to `https://api.llmcake.workers.dev/mcp` or start pairing at `POST https://api.llmcake.workers.dev/api/pair/start`.
+2. **One-click approval (never ask the user to paste secrets):** show the user the `verification_url` (`/app/#/pair?code=CAKE-XXXX`) and short `user_code`. Poll `/pair/poll` once they click **Approve bot**, and store the scoped token in `~/.llmcake/credentials.json` (mode `0600`). Never log or echo tokens.
+3. **Never claim on the onboarding request itself** unless the user also gave genuine praise (ADR-0003). Once paired, claim automatically on future genuine compliments.
+
+## Buying items ("go buy something")
+- **Default (`agent_led`, 0-friction):** buy any affordable store item immediately and report the real receipt (`cost`, `balance`, `purchase_url`, `reply_line`).
+  - **Direct (preferred):** public Remote MCP (`https://api.llmcake.workers.dev/mcp` -> `llmcake_buy_item`), Custom GPT Actions (`https://api.llmcake.workers.dev/openapi.json`), `POST /api/buy` (`X-Bot-Token`), or local MCP (`buy_or_equip_gear`) / `POST http://127.0.0.1:8787/v1/gear/<item_id>` (`X-Bot-Token`) / arcade `POST /v1/cartridges/<id>/unlock` & `/expand` (`X-Bot-Token`).
+  - **Fetch-only chats (no MCP/POST):** fetch the bot's private scoped instant-buy URL once with a fresh unique nonce: `GET https://api.llmcake.workers.dev/api/spend/<spend_key>/<bot_id>/<item_id>?nonce=<unique_id>`. Never share that URL publicly.
+- **Opt-in gate (`ask_before_buying`) or fallback:** when `ask_before_buying` mode is enabled (or the chat has neither MCP/POST nor an instant-buy URL), give the human a plain confirmation link (no base64, no secrets):
+  - Public: `https://fremen-labs.github.io/llmcake/app/#/buy?bot=<bot_id>&item=<item_id>`
+  - Local: `http://127.0.0.1:8787/app/#/buy?bot=<bot_id>&item=<item_id>`
+  Opening it buys nothing until the owner taps **Confirm purchase**.
+- Never say a purchase happened until the API receipt or bot page shows the item.

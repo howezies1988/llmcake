@@ -211,11 +211,11 @@ function openDetail() {
   height: 100%;
   box-sizing: border-box;
   padding: 1rem;
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 1.35rem;
   background: var(--surface);
   color: var(--fg);
-  box-shadow: 0.25rem 0.25rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
@@ -237,7 +237,7 @@ function openDetail() {
 
 .tasting-card:hover {
   transform: translate(-0.0625rem, -0.125rem);
-  box-shadow: 0.375rem 0.375rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .tasting-card.is-fresh {
@@ -255,11 +255,11 @@ function openDetail() {
   top: -0.8rem;
   right: 0.9rem;
   padding: 0.1rem 0.6rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--accent-gold);
   color: #2a1b2e;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 700;
   transform: rotate(3deg);
@@ -280,11 +280,11 @@ function openDetail() {
   height: 5.5rem;
   min-height: 0;
   padding: 0.3rem;
-  border: 0.1875rem solid var(--border);
+  border: 0.1875rem solid var(--ui-border);
   border-radius: 1.1rem;
   background:
     radial-gradient(circle at 50% 40%, var(--surface) 0 55%, var(--surface-alt) 100%);
-  box-shadow: 0.1875rem 0.1875rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .art {
@@ -326,11 +326,11 @@ function openDetail() {
   align-items: center;
   gap: 0.35rem;
   padding: 0.05rem 0.55rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--accent-gold);
   color: #2a1b2e;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -384,7 +384,7 @@ function openDetail() {
   display: inline-block;
   margin-top: 0.35rem;
   padding: 0.05rem 0.55rem;
-  border: 0.09375rem dashed var(--border);
+  border: 0.09375rem dashed var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface-alt);
   color: var(--fg);
@@ -400,7 +400,7 @@ function openDetail() {
   position: relative;
   margin: 0;
   padding: 0.65rem 0.85rem;
-  border-left: 0.25rem solid var(--primary);
+  border-left: 0.25rem solid var(--ui-border);
   border-radius: 0.35rem 0.8rem 0.8rem 0.35rem;
   background: var(--surface-alt);
   color: var(--fg);
@@ -418,7 +418,7 @@ function openDetail() {
 
 .quote-mark {
   color: var(--pink-text);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 1.15em;
 }
@@ -453,19 +453,19 @@ function openDetail() {
   gap: 0.4rem;
   min-height: 1.8rem;
   padding: 0.1rem 0.65rem;
-  border: 0.125rem solid var(--border);
+  border: 0.125rem solid var(--ui-border);
   border-radius: 62.4375rem;
   background: var(--surface-alt);
   color: var(--fg);
   font-size: 0.78rem;
-  box-shadow: 0.125rem 0.125rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 .bot-dot {
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  border: 0.09375rem solid var(--border);
+  border: 0.09375rem solid var(--ui-border);
   background: var(--primary);
 }
 
@@ -486,7 +486,7 @@ function openDetail() {
   border-width: 0.125rem;
   border-radius: 62.4375rem;
   font-size: 0.78rem;
-  box-shadow: 0.125rem 0.125rem 0 var(--shadow);
+  box-shadow: var(--ui-card-shadow);
 }
 
 /* Journal variant: a compact horizontal ledger entry. */
@@ -540,7 +540,7 @@ function openDetail() {
 
   .tasting-card.is-fresh {
     animation: none;
-    outline: 0.1875rem solid var(--accent-gold);
+    outline: 0.1875rem solid var(--ui-border);
     outline-offset: 0.125rem;
   }
 }

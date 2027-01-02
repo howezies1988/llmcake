@@ -117,7 +117,7 @@ async function onShareCard() {
               class="claim-id mono"
             >#{{ shortId }}</span>
             <button
-              :aria-label="`Copy full claim ID ${claimId}`"
+              :aria-label="`Copy full receipt ID ${claimId}`"
               class="copy-btn"
               type="button"
               @click="copyId"

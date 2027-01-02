@@ -659,7 +659,7 @@ watch(
   <div
     v-if="spec"
     ref="rootEl"
-    aria-label="Agent avatar"
+    aria-label="Bot avatar"
     class="agent-avatar agent-avatar-sprite"
     :data-clip="clip"
     :data-idle-rest="idleHolding ? '1' : '0'"
@@ -786,7 +786,7 @@ watch(
         >
         <img
           ref="portraitImage"
-          alt="Agent avatar"
+          alt="Bot avatar"
           class="agent-avatar-fallback"
           :src="isStaticMode ? portraitSrc(character, cacheKey) : fallbackAvatarSrc"
           @load="measurePortrait($event.target)"

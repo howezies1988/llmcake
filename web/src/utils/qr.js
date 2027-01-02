@@ -327,5 +327,5 @@ export function generateQrSvg(text, { darkColor = '#2a1b2e', lightColor = '#fffa
       }
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges" role="img" aria-label="Sync QR code"><rect width="${dim}" height="${dim}" fill="${lightColor}"/><path d="${parts.join('')}" fill="${darkColor}"/></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges" role="img" aria-label="Transfer QR code"><rect width="${dim}" height="${dim}" fill="${lightColor}"/><path d="${parts.join('')}" fill="${darkColor}"/></svg>`
 }

@@ -3,7 +3,7 @@ import { avatarLibraryPath, bakeryPath, homePath, siteAsset } from "@/lib/utils"
 const LINKS = [
   { label: "Bakery", href: bakeryPath },
   { label: "How It Works", href: `${homePath}#how` },
-  { label: "Wardrobe", href: `${homePath}#shop` },
+  { label: "Wardrobe", href: `${bakeryPath}#/?tab=wardrobe` },
   { label: "Rewards", href: `${homePath}#rewards` },
   { label: "Leaderboard", href: `${bakeryPath}#/leaderboard` },
   { label: "Avatars", href: avatarLibraryPath },
@@ -27,7 +27,7 @@ export function Footer() {
         <div>
           <p className="arcade-logo-word">LLM CAKE</p>
           <p className="mt-2 max-w-sm font-semibold text-lavender">
-            Kind words in. Cake, rank, and cabinets out.
+            Kind words give your bot cake, higher ranks, and games.
           </p>
         </div>
         <nav className="flex flex-wrap gap-3" aria-label="Footer">

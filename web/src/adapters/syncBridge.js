@@ -163,12 +163,12 @@ export async function exportCurrentSyncBundle() {
 export async function previewIncomingBundle(rawCode) {
   const trimmed = String(rawCode || '').trim()
   if (!trimmed) {
-    return { ok: false, error: 'Paste a sync code or open a sync link first.', bundle: null }
+    return { ok: false, error: 'Paste a transfer code or open a transfer link first.', bundle: null }
   }
   if (isStaticMode) {
     const decoded = await decodeSyncBundle(trimmed)
     if (!decoded || !decoded.ok || !decoded.bundle) {
-      return { ok: false, error: (decoded && decoded.error) || 'Could not decode sync bundle.', bundle: null }
+      return { ok: false, error: (decoded && decoded.error) || "Couldn't read that transfer code.", bundle: null }
     }
     return { ok: true, error: '', bundle: decoded.bundle }
   }
@@ -188,7 +188,7 @@ export async function previewIncomingBundle(rawCode) {
         bundle: { v: 2, origin: obj.origin || 'public', receipts },
       }
     } catch {
-      return { ok: false, error: 'Could not decode sync bundle.', bundle: null }
+      return { ok: false, error: "Couldn't read that transfer code.", bundle: null }
     }
   }
   if (trimmed.startsWith('LLMCAKE2Z:')) {
@@ -217,19 +217,19 @@ export async function previewIncomingBundle(rawCode) {
       bundle: { v: 2, origin: 'public', receipts: [], compressedPreviewPending: true },
     }
   }
-  return { ok: false, error: 'Unrecognized sync code (expected LLMCAKE2:, LLMCAKE2Z:, or LLMCAKE1:).', bundle: null }
+  return { ok: false, error: "That transfer code isn't recognized.", bundle: null }
 }
 
 // Tier 2/3: Apply an incoming bundle code to whichever ledger is active (static or local).
 export async function applyIncomingSyncCode(rawCode) {
   const trimmed = String(rawCode || '').trim()
   if (!trimmed) {
-    return { ok: false, error: 'Sync code is empty.' }
+    return { ok: false, error: 'The transfer code is empty.' }
   }
   if (isStaticMode) {
     const decoded = await decodeSyncBundle(trimmed)
     if (!decoded || !decoded.ok || !decoded.bundle) {
-      return { ok: false, error: (decoded && decoded.error) || 'Could not decode sync bundle.' }
+      return { ok: false, error: (decoded && decoded.error) || "Couldn't read that transfer code." }
     }
     if (decoded.bundle.owner_keys && typeof decoded.bundle.owner_keys === 'object') {
       importOwnerKeysMap(decoded.bundle.owner_keys)

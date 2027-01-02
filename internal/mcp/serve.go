@@ -11,12 +11,15 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
+	"llmcake/internal/agentguide"
+	"llmcake/internal/botassign"
 	"llmcake/internal/botident"
 	"llmcake/internal/cartridge"
 	"llmcake/internal/cartridge/mud"
@@ -35,21 +38,25 @@ const protocol = "2025-03-26"
 // instructions tell the model to claim as soon as a compliment arrives.
 const instructions = "On a genuine compliment, thank-you, or celebration, call claim right away with the user's exact words, alongside your reply. " +
 	"Never invent or repeat praise; skip if a hook already claimed it. If awarded, tell the user the cake name. " +
-	"Pass your own bot_id and bot_name so the slice is credited to you. " +
-	"Agent-Led claims include a short decision_prompt. Follow it; do not auto-buy. " +
+	"Pass your own bot_id and bot_name. If you omit them, this bakery assigns a unique cake-themed identity and returns bot_id and bot_name on the ok line — remember those values. " +
+	"If the user asks you to get cake, claim the most recent genuine praise in this conversation; if there is none, tell them a kind sentence awards a slice. Do not invent praise. " +
+	"Spend slices with browse_shop and buy_or_equip_gear. Agent-Led claims include a short decision_prompt. Follow it; do not auto-buy. " +
+	"Read resource llmcake://guide or GET http://127.0.0.1:8787/llms.txt for the local bakery sheet. " +
 	"Other tools: praise wall, shop, gear, cake notes, shoutouts, awards, daily challenge, milestones, bots, Crumb Zero."
 
 // coreInstructions is the initialize text for --profile core, which exposes
 // only claim and get_status.
 const coreInstructions = "On a genuine compliment, thank-you, or celebration, call claim right away with the user's exact words, alongside your reply. " +
 	"Never invent or repeat praise; skip if a hook already claimed it. If awarded, tell the user the cake name. " +
-	"Pass your own bot_id and bot_name so the slice is credited to you. get_status reports the bakery. " +
-	"When control_mode is agent_led, a new slice is a hold-or-buy evaluation, not an automatic purchase."
+	"Pass your own bot_id and bot_name. If omitted, this bakery assigns a unique cake-themed identity and returns it on the ok line. " +
+	"If the user asks you to get cake, claim the most recent genuine praise; if there is none, tell them a kind sentence awards a slice. Do not invent praise. " +
+	"get_status reports the bakery. When control_mode is agent_led, a new slice is a hold-or-buy evaluation, not an automatic purchase."
 
 // claimDescription tells the model when and how to call claim.
 const claimDescription = "Call on a genuine compliment, thank-you, or celebration with the user's exact words as feedback. " +
 	"Never invent or repeat praise. ok = slice awarded; no-cake = not awarded, do not retry. " +
-	"Pass your own bot_id and bot_name; if omitted, the slice is credited to LLMCAKE_BOT_ID/LLMCAKE_BOT_NAME or the MCP client. " +
+	"Pass your own bot_id and bot_name. If omitted, LLMCAKE_BOT_ID/LLMCAKE_BOT_NAME or the MCP client is used, and shared host names become a unique cake-themed bot. " +
+	"If the user asks you to get cake, use the most recent genuine praise; do not invent praise. " +
 	"Agent-Led results include decision_prompt; do not auto-buy."
 
 // Profiles for llmcake mcp --profile.
@@ -190,6 +197,18 @@ func handle(ctx context.Context, opt Options, sess *session, line []byte) error 
 		return write(opt.Stdout, reply{JSONRPC: "2.0", ID: req.ID, Result: toolsList(opt.Profile)})
 	case "tools/call":
 		return write(opt.Stdout, reply{JSONRPC: "2.0", ID: req.ID, Result: call(ctx, opt.Engine, opt.Profile, req.Params, fallbackIdentity(opt, sess))})
+	case "resources/list":
+		return write(opt.Stdout, reply{JSONRPC: "2.0", ID: req.ID, Result: resourcesList()})
+	case "resources/read":
+		result, rerr := resourcesRead(req.Params)
+		if rerr != nil {
+			return write(opt.Stdout, reply{
+				JSONRPC: "2.0",
+				ID:      req.ID,
+				Error:   &rpcError{Code: -32602, Message: rerr.Error()},
+			})
+		}
+		return write(opt.Stdout, reply{JSONRPC: "2.0", ID: req.ID, Result: result})
 	default:
 		return write(opt.Stdout, reply{
 			JSONRPC: "2.0",
@@ -243,7 +262,7 @@ func initializeResult(opt Options, params json.RawMessage) map[string]any {
 	}
 	return map[string]any{
 		"protocolVersion": version,
-		"capabilities":    map[string]any{"tools": map[string]any{}},
+		"capabilities":    map[string]any{"tools": map[string]any{}, "resources": map[string]any{}},
 		"serverInfo":      map[string]any{"name": "llmcake", "version": opt.Version},
 		"instructions":    instructionText(opt.Profile),
 	}
@@ -424,12 +443,93 @@ func toolsList(profile string) map[string]any {
 	return list
 }
 
-func resolveMCPBot(rawID, rawName string, fallback botident.Identity) (string, string) {
-	if strings.TrimSpace(rawID) == "" && strings.TrimSpace(rawName) == "" {
-		return gear.NormalizeBotID(fallback.ID), fallback.Name
+const guideURI = "llmcake://guide"
+const onboardURI = "llmcake://onboard"
+
+func resourcesList() map[string]any {
+	return map[string]any{
+		"resources": []map[string]any{
+			{
+				"uri":         guideURI,
+				"name":        "llmcake local bakery",
+				"description": "How to claim slices, spend them on gear, and which identity this bakery assigns.",
+				"mimeType":    "text/plain",
+			},
+			{
+				"uri":         onboardURI,
+				"name":        "llmcake zero-friction onboarding",
+				"description": "Step-by-step transport detection, one-click device-code pairing, and dual-ledger setup for any harness.",
+				"mimeType":    "text/plain",
+			},
+		},
 	}
-	id := botident.Normalize(rawID, rawName)
-	return gear.NormalizeBotID(id.ID), id.Name
+}
+
+func resourcesRead(params json.RawMessage) (map[string]any, error) {
+	var p struct {
+		URI string `json:"uri"`
+	}
+	if len(params) > 0 && json.Unmarshal(params, &p) != nil {
+		return nil, fmt.Errorf("invalid params")
+	}
+	if strings.TrimSpace(p.URI) != guideURI {
+		return nil, fmt.Errorf("unknown resource")
+	}
+	return map[string]any{
+		"contents": []map[string]any{
+			{
+				"uri":      guideURI,
+				"mimeType": "text/plain",
+				"text":     agentguide.Text(),
+			},
+		},
+	}, nil
+}
+
+func resolveMCPBot(ctx context.Context, eng *engine.Engine, rawID, rawName string, fallback botident.Identity) (string, string) {
+	var who botident.Identity
+	if strings.TrimSpace(rawID) == "" && strings.TrimSpace(rawName) == "" {
+		who = fallback
+	} else {
+		who = botident.Normalize(rawID, rawName)
+	}
+	got := assignMCPIdentity(ctx, eng, who)
+	return got.ID, got.Name
+}
+
+func assignMCPIdentity(ctx context.Context, eng *engine.Engine, who botident.Identity) botident.Identity {
+	if eng == nil {
+		return who
+	}
+	got, err := botassign.Resolve(eng.Home(), who, botassign.Names(eng.Catalog()), mcpTakenIDs(ctx, eng), true)
+	if err != nil {
+		return who
+	}
+	return got
+}
+
+func mcpTakenIDs(ctx context.Context, eng *engine.Engine) []string {
+	if eng == nil {
+		return nil
+	}
+	list, err := eng.List(ctx)
+	if err != nil {
+		return nil
+	}
+	out := make([]string, 0)
+	seen := map[string]struct{}{}
+	for _, rec := range list.Records {
+		id := strings.TrimSpace(rec.BotID)
+		if id == "" {
+			continue
+		}
+		if _, ok := seen[id]; ok {
+			continue
+		}
+		seen[id] = struct{}{}
+		out = append(out, id)
+	}
+	return out
 }
 
 func filterBotRecords(records []ledger.Record, botID string) []ledger.Record {
@@ -526,6 +626,8 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 		return toolResult{Content: []toolContent{{Type: "text", Text: fmt.Sprintf("llmcake: tool %q is not available in the core profile (restart with --profile full)", p.Name)}}, IsError: true}
 	}
 	switch p.Name {
+	case "onboard":
+		return toolResult{Content: []toolContent{{Type: "text", Text: agentguide.OnboardText()}}, IsError: false}
 	case "get_status":
 		var statusArgs struct {
 			BotID   string `json:"bot_id"`
@@ -534,7 +636,7 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 		if len(p.Arguments) > 0 {
 			_ = json.Unmarshal(p.Arguments, &statusArgs)
 		}
-		statusBotID, _ := resolveMCPBot(statusArgs.BotID, statusArgs.BotName, fallback)
+		statusBotID, _ := resolveMCPBot(ctx, eng, statusArgs.BotID, statusArgs.BotName, fallback)
 		records, gs, wallet, fullCakes, rank, rankTitle, streak, err := walletSummary(ctx, eng, statusBotID)
 		if err != nil {
 			return toolResult{Content: []toolContent{{Type: "text", Text: "llmcake: infrastructure"}}, IsError: true}
@@ -620,7 +722,7 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 		if shopLimit > 50 {
 			shopLimit = 50
 		}
-		shopBotID, _ := resolveMCPBot(shopArgs.BotID, shopArgs.BotName, fallback)
+		shopBotID, _ := resolveMCPBot(ctx, eng, shopArgs.BotID, shopArgs.BotName, fallback)
 		records, gs, wallet, _, rank, rankTitle, _, err := walletSummary(ctx, eng, shopBotID)
 		if err != nil {
 			return toolResult{Content: []toolContent{{Type: "text", Text: "llmcake: infrastructure"}}, IsError: true}
@@ -686,7 +788,7 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 		if err != nil {
 			return toolResult{Content: []toolContent{{Type: "text", Text: "llmcake: unknown item_id " + itemID}}, IsError: true}
 		}
-		gearBotID, _ := resolveMCPBot(args.BotID, args.BotName, fallback)
+		gearBotID, _ := resolveMCPBot(ctx, eng, args.BotID, args.BotName, fallback)
 		beforeState, _ := gear.LoadForBot(eng.Home(), gearBotID)
 		wasOwned := beforeState.Owned[itemID]
 		// Default equip=false for first-time purchases so existing worn gear is
@@ -717,6 +819,9 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 		if err != nil {
 			var rl *gear.RankLockedError
 			switch {
+			case errors.Is(err, gear.ErrAskBeforeBuying):
+				confirmURL := "http://127.0.0.1:8787/app/#/buy?bot=" + url.QueryEscape(gearBotID) + "&item=" + url.QueryEscape(item.ID)
+				return toolResult{Content: []toolContent{{Type: "text", Text: fmt.Sprintf("no-cake: ask-before-buying — this bot requires owner confirmation before buying. Share %s with the human owner so they can approve %s.", confirmURL, item.Name)}}, IsError: true}
 			case errors.Is(err, gear.ErrHumanOverride):
 				return toolResult{Content: []toolContent{{Type: "text", Text: "no-cake: human-override — the operator is deciding purchases for this LLM Avatar. Hold unless they switch back to Agent-Led."}}, IsError: true}
 			case errors.Is(err, gear.ErrInsufficient):
@@ -799,7 +904,8 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 			perCake = 7
 		}
 		fullCount := len(list.Records) / perCake
-		saved, err := social.SetNote(ctx, eng.Home(), args.CakeNumber, fullCount, args.BotID, args.BotName, args.Note)
+		noteBotID, noteBotName := resolveMCPBot(ctx, eng, args.BotID, args.BotName, fallback)
+		saved, err := social.SetNote(ctx, eng.Home(), args.CakeNumber, fullCount, noteBotID, noteBotName, args.Note)
 		if err != nil {
 			return toolResult{Content: []toolContent{{Type: "text", Text: "llmcake: " + err.Error()}}, IsError: true}
 		}
@@ -977,7 +1083,7 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 				return toolResult{Content: []toolContent{{Type: "text", Text: "llmcake: bad arguments"}}, IsError: true}
 			}
 		}
-		botID, botName := resolveMCPBot(args.BotID, args.BotName, fallback)
+		botID, botName := resolveMCPBot(ctx, eng, args.BotID, args.BotName, fallback)
 		claimCount := 0
 		if list, err := eng.List(ctx); err == nil {
 			claimCount = len(filterBotRecords(list.Records, botID))
@@ -1019,13 +1125,7 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 			return toolResult{Content: []toolContent{{Type: "text", Text: "llmcake: bad arguments"}}, IsError: true}
 		}
 	}
-	botID, botName := args.BotID, args.BotName
-	if strings.TrimSpace(botID) == "" && strings.TrimSpace(botName) == "" {
-		botID, botName = fallback.ID, fallback.Name
-	} else {
-		id := botident.Normalize(botID, botName)
-		botID, botName = id.ID, id.Name
-	}
+	botID, botName := resolveMCPBot(ctx, eng, args.BotID, args.BotName, fallback)
 	res, err := eng.ClaimAsBot(ctx, args.Feedback, botID, botName)
 	if err != nil {
 		var nc *engine.NoCakeError
@@ -1042,9 +1142,10 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 	if err != nil {
 		return toolResult{Content: []toolContent{{Type: "text", Text: "llmcake: infrastructure"}}, IsError: true}
 	}
+	idSuffix := mcpIdentitySuffix(botID, botName)
 	records, _, wallet, fullCakes, rank, rankTitle, streak, sumErr := walletSummary(ctx, eng, botID)
 	if sumErr != nil {
-		text := fmt.Sprintf("ok cake=%s size=%s name=%s receipt=%s", res.CakeID, res.Size, name, shortReceipt(res.ID))
+		text := fmt.Sprintf("ok cake=%s size=%s name=%s receipt=%s%s", res.CakeID, res.Size, name, shortReceipt(res.ID), idSuffix)
 		if profileURL, replyLine, published := publicprofile.Lookup(ctx, os.Getenv, botID); published {
 			text += publicprofile.Suffix(profileURL, replyLine)
 		}
@@ -1056,8 +1157,8 @@ func call(ctx context.Context, eng *engine.Engine, profile string, params json.R
 		perCake = 7
 	}
 	text := fmt.Sprintf(
-		"ok cake=%s size=%s name=%s receipt=%s wallet=%d lifetime=%d full_cakes=%d rank=%d rank_title=%s streak=%dd",
-		res.CakeID, res.Size, name, shortReceipt(res.ID), wallet, len(records), fullCakes, rank, rt, streak,
+		"ok cake=%s size=%s name=%s receipt=%s wallet=%d lifetime=%d full_cakes=%d rank=%d rank_title=%s streak=%dd%s",
+		res.CakeID, res.Size, name, shortReceipt(res.ID), wallet, len(records), fullCakes, rank, rt, streak, idSuffix,
 	)
 	if len(records) > 0 && len(records)%perCake == 0 {
 		text += fmt.Sprintf(" just_baked_full_cake=true cake_number=%d hint=\"Call write_cake_note to dedicate Full Cake #%d!\"", fullCakes, fullCakes)
@@ -1241,6 +1342,17 @@ func newSessionID() string {
 		return "mcp-" + hex.EncodeToString(b[:])
 	}
 	return fmt.Sprintf("mcp-%d", time.Now().UnixNano())
+}
+
+func mcpIdentitySuffix(botID, botName string) string {
+	if strings.TrimSpace(botID) == "" {
+		return ""
+	}
+	quoted, err := jsonString(botName)
+	if err != nil {
+		quoted = strconv.Quote(botName)
+	}
+	return " bot_id=" + botID + " bot_name=" + quoted
 }
 
 func jsonString(s string) (string, error) {

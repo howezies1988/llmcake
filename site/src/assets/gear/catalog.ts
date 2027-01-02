@@ -1,4 +1,4 @@
-import { bakeryStaticAsset, isStaticSite } from "@/lib/utils";
+import { bakeryStaticAsset, isStaticLive as isStaticSite } from "@/lib/utils";
 import { GEAR_ALIASES, canonicalGearId } from "../../domain/gearAliases";
 import { canonicalAvatarId } from "../../domain/avatarAliases";
 
@@ -1453,6 +1453,17 @@ export function handSideForSku(sku: string) {
   return LEFT_HAND_SKUS[sku] ? "left" : "right";
 }
 
+// These cap drawings point left; the default character direction is right.
+// Flip around the image center so the existing head anchor stays in place.
+function orientOverlayArt(style: Record<string, string | undefined> | null, sku: string): Record<string, string | undefined> | null {
+  if (!style || !style.transform) return style;
+  const canon = canonicalGearId(sku);
+  if ((canon === "baseball-cap" || canon === "rainbow-cap")) {
+    return { ...style, transform: style.transform + " scaleX(-1)", transformOrigin: style.transformOrigin || "50% 50%" };
+  }
+  return style;
+}
+
 export function overlayStyle(
   sku: string,
   offsets?: Record<string, AnchorNudge> | null,
@@ -1470,10 +1481,10 @@ export function overlayStyle(
     scale: row.scale || 1,
     rotation_deg: 0,
   };
+  void face;
   const stuck = stickFit(fit, baseline);
   const style = fittedOverlayStyle(item, offsets, stuck) || fittedOverlayStyle(item, offsets, baseline) || overlayBox(row.slot, item, offsets, fit, baseline || fit);
-  void face;
-  return style;
+  return orientOverlayArt(style, sku) as Record<string, string | undefined>;
 }
 
 export type GearOverlayItem = {
@@ -1510,11 +1521,11 @@ export function pngOverlayStyle(
   face = 1,
 ) {
   if (!item) return {};
+  void face;
   const slot = item.anchor || item.slot || "";
   const stuck = stickFit(fit, baseline);
   const style = fittedOverlayStyle(item, offsets, stuck) || fittedOverlayStyle(item, offsets, baseline) || overlayBox(slot, item, offsets, fit, baseline || fit) || {};
-  void face;
-  return style;
+  return orientOverlayArt(style as Record<string, string | undefined>, String(item.sku || "")) || {};
 }
 
 for (const [oldId, newId] of Object.entries(GEAR_ALIASES)) {

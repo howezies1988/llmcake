@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { openBakeryTab } from './nav.js'
 import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { claimThankYou, startPage } from './home-server.js'
@@ -18,7 +19,7 @@ test.afterEach(async () => {
 
 async function openBotRow(page) {
   await page.goto(ctx.origin + '/app/')
-  await page.getByTestId('open-arcade-btn').click()
+  await openBakeryTab(page, 'arcade')
   const row = page.getByTestId('arcade-bot-row-default')
   await expect(row).toBeVisible()
   return row

@@ -48,6 +48,9 @@ type parsed struct {
 // 3 infrastructure, and 4 catalog, lexicon, or another bug at load time.
 func Run(ctx context.Context, opt Options) int {
 	opt = withDefaults(opt)
+	if len(opt.Args) > 0 && opt.Args[0] == "onboard" {
+		return onboard(ctx, opt, opt.Args[1:])
+	}
 	p, code := parseArgs(opt.Args, opt.Stderr)
 	if code != 0 {
 		return code

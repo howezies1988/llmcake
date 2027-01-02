@@ -14,6 +14,7 @@ import {
   staticGetGearCatalog,
   staticGetGearManifest,
   staticGetAvatarOptions,
+  staticGetRoomView,
   staticPostGear,
   staticPatchAvatar,
   staticPostWishlist,
@@ -139,15 +140,21 @@ export async function getGearManifest() {
 
 export async function getAvatarState(botId = '') {
   if (isStaticMode) {
-    const options = await staticGetAvatarOptions(botId)
-    const [gear, ledger, balance] = await Promise.all([staticGetGear(botId), staticGetClaims(), staticGetBalance(botId)])
+    const [options, gear, ledger, balance, room] = await Promise.all([
+      staticGetAvatarOptions(botId),
+      staticGetGear(botId),
+      staticGetClaims(),
+      staticGetBalance(botId),
+      staticGetRoomView(botId),
+    ])
     return {
-      character: options.avatar.character,
-      avatar: options.avatar,
+      ...room,
+      character: options.avatar ? options.avatar.character : gear.avatar.character,
+      avatar: options.avatar || gear.avatar,
       equipped: gear.items.filter((item) => item.equipped).map((item) => item.id),
       ledger,
       balance,
-      state_hash: 'static',
+      state_hash: room.state_hash,
     }
   }
   const response = await globalThis.fetch(botQuery('/v1/avatar/state', botId), {
@@ -281,7 +288,7 @@ export async function postGear(id, equip, botId = '', decidedBy = '') {
     return {
       ok: false,
       error: 'agent-led',
-      reason: typeof body.reason === 'string' ? body.reason : 'This LLM Avatar is Agent-Led. Prompt the agent to decide, or switch to Human Override to buy.',
+      reason: typeof body.reason === 'string' ? body.reason : 'Your bot chooses its own items. Ask your bot, or choose to pick items yourself.',
     }
   }
   return {

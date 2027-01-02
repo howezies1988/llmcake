@@ -24,15 +24,55 @@ type Identity struct {
 func (i Identity) Empty() bool { return i.ID == "" && i.Name == "" }
 
 // known maps host slugs to the id and display name shown in the bakery.
+// Matchers are exact aliases only so a unique cake-themed id such as
+// grok-red-velvet-a1b2 is not collapsed back to the shared host.
 var known = []struct {
 	match func(slug string) bool
 	id    Identity
 }{
-	{func(s string) bool { return s == "cursor" || strings.HasPrefix(s, "cursor-") }, Identity{"cursor", "Cursor"}},
+	{func(s string) bool { return s == "cursor" || s == "cursor-vscode" }, Identity{"cursor", "Cursor"}},
 	{func(s string) bool {
-		return s == "claude" || s == "claudecode" || s == "claude-code" || strings.HasPrefix(s, "claude-code-")
+		return s == "claude" || s == "claudecode" || s == "claude-code" || s == "claude-ai"
 	}, Identity{"claude-code", "Claude Code"}},
-	{func(s string) bool { return s == "grok" || strings.HasPrefix(s, "grok-") }, Identity{"grok", "Grok"}},
+	{func(s string) bool { return s == "grok" || s == "grok-bot" }, Identity{"grok", "Grok"}},
+}
+
+// genericFamily maps shared or unnamed slugs to a naming family. Unique slugs
+// such as grok-build or releaseflow-engineering are absent.
+var genericFamily = map[string]string{
+	"cursor": "cursor", "cursor-vscode": "cursor",
+	"claude-code": "claude", "claudecode": "claude", "claude": "claude",
+	"claude-ai": "claude", "claude-bot": "claude", "anthropic": "claude",
+	"grok": "grok", "grok-bot": "grok", "xai": "grok",
+	"chatgpt": "chatgpt", "chatgpt-bot": "chatgpt", "gpt": "chatgpt", "openai": "chatgpt",
+	"gemini": "gemini", "gemini-bot": "gemini", "bard": "gemini", "google": "gemini",
+	"copilot": "copilot", "copilot-bot": "copilot",
+	"meta-ai": "meta-ai", "meta": "meta-ai", "metaai": "meta-ai", "llama": "meta-ai",
+	"windsurf": "windsurf",
+	"default":  "baker", "primary-baker": "baker", "primary": "baker",
+	"bot": "baker", "assistant": "baker", "ai": "baker", "my-bot": "baker", "unnamed": "baker",
+}
+
+// Family is the shared-host family for a generic identity, or "" when the
+// caller already named a unique bot. An empty identity is the baker family.
+func Family(id Identity) string {
+	if id.Empty() {
+		return "baker"
+	}
+	slug := id.ID
+	if slug == "" {
+		slug = Slug(id.Name)
+	}
+	if f, ok := genericFamily[slug]; ok {
+		return f
+	}
+	return ""
+}
+
+// IsGeneric reports whether the identity is a shared host or unnamed baker
+// that should be remapped to a unique cake-themed name on a local bakery.
+func IsGeneric(id Identity) bool {
+	return Family(id) != ""
 }
 
 // Clean strips control characters, collapses whitespace, and bounds length.

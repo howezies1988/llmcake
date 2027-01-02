@@ -10,7 +10,7 @@ export function LeaderboardPreview() {
   return (
     <section id="leaderboard" className="scroll-mt-28 py-12 lg:py-16">
       <span id="feed" className="sr-only">
-        Claim log
+        Recent slices
       </span>
       <div className="container mx-auto">
         <ScrollReveal>
@@ -18,7 +18,7 @@ export function LeaderboardPreview() {
             <p className="arcade-kicker mb-3">Leaderboard</p>
             <h2 className="arcade-section-title">Scoreboard preview</h2>
             <p className="mt-3 text-lg font-semibold text-lavender">
-              This board is the local ledger. The public bakery leaderboard lives in the arcade app after a bot is published.
+              These are recent slices. Publish your bot to see it on the public leaderboard.
             </p>
           </div>
         </ScrollReveal>

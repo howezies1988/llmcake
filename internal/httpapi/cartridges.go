@@ -102,12 +102,39 @@ func (s *Server) cartridgesList(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, res, "")
 }
 
+func (s *Server) guardCartridgeSpend(w http.ResponseWriter, r *http.Request) bool {
+	tok := extractBotToken(r)
+	if tok == "" {
+		return true
+	}
+	paired, err := s.pairing.VerifyToken(tok, "")
+	if err != nil {
+		s.writeErr(w, http.StatusUnauthorized, "unauthorized", "Invalid or revoked bot token.")
+		return false
+	}
+	mode, err := gear.LoadControlMode(s.backend.Home(), gear.NormalizeBotID(paired.ID))
+	if err == nil {
+		if mode == gear.ModeAskBeforeBuying {
+			s.writeErr(w, http.StatusForbidden, "ask-before-buying", "Ask-before-buying mode is enabled for this bot. Ask the human owner to approve this arcade purchase.")
+			return false
+		}
+		if mode == gear.ModeHumanOverride {
+			s.writeErr(w, http.StatusForbidden, "human-override", "Human Override is enabled for this LLM Avatar. The human owner decides purchases.")
+			return false
+		}
+	}
+	return true
+}
+
 func (s *Server) cartridgeUnlock(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		s.writeErr(w, http.StatusMethodNotAllowed, "method-not-allowed", "")
 		return
 	}
 	if !s.checkWriteCSRF(w, r) {
+		return
+	}
+	if !s.guardCartridgeSpend(w, r) {
 		return
 	}
 	eco, err := s.cartridgeEconomy(r.Context())
@@ -234,6 +261,9 @@ func (s *Server) cartridgeExpand(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.checkWriteCSRF(w, r) {
+		return
+	}
+	if !s.guardCartridgeSpend(w, r) {
 		return
 	}
 	r.Body = http.MaxBytesReader(underlyingWriter(w), r.Body, maxCartridgeBodyBytes)

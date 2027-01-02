@@ -384,34 +384,34 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.spectator-tv { background: #100b1e; border: 0.125rem solid #4c3b7a; border-radius: 0.875rem; padding: 1rem; color: #f8fafc; font-family: ui-monospace, monospace; }
+.spectator-tv { background: #100b1e; border: 0.125rem solid var(--ui-border); border-radius: 0.875rem; padding: 1rem; color: #f8fafc; font-family: var(--font-sans); }
 .tv-topbar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
 .tv-eyebrow { margin: 0 0 0.2rem; font-size: 0.72rem; color: #38bdf8; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
 .tv-topbar h3 { margin: 0; font-size: 1.05rem; color: #ffd24d; }
 .tv-badge { padding: 0.12rem 0.45rem; border-radius: 62.4375rem; font-size: 0.65rem; font-weight: 700; }
-.badge-gold { background: rgba(255, 210, 77, 0.2); color: #ffd24d; border: 0.0625rem solid #ffd24d; }
-.badge-cyan { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 0.0625rem solid #38bdf8; }
-.badge-crimson { background: rgba(244, 63, 94, 0.25); color: #fda4af; border: 0.0625rem solid #f43f5e; }
+.badge-gold { background: rgba(255, 210, 77, 0.2); color: #ffd24d; border: 0.0625rem solid var(--ui-border); }
+.badge-cyan { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 0.0625rem solid var(--ui-border); }
+.badge-crimson { background: rgba(244, 63, 94, 0.25); color: #fda4af; border: 0.0625rem solid var(--ui-border); }
 .tv-top-actions { display: flex; gap: 0.45rem; }
 .tv-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(16.25rem, 0.85fr); gap: 1rem; align-items: start; }
 @media (max-width: 900px) { .tv-layout { grid-template-columns: 1fr; } }
-.tv-hud-strip { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.78rem; padding: 0.45rem 0.7rem; background: #19112f; border: 0.0625rem solid #35275c; border-radius: 0.5rem; margin-bottom: 0.55rem; color: #e2e8f0; }
-.tv-canvas-bezel { background: #070510; border: 0.1875rem solid #35275c; border-radius: 0.625rem; padding: 0.45rem; display: flex; justify-content: center; overflow: auto; }
+.tv-hud-strip { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.78rem; padding: 0.45rem 0.7rem; background: #19112f; border: 0.0625rem solid var(--ui-border); border-radius: 0.5rem; margin-bottom: 0.55rem; color: #e2e8f0; }
+.tv-canvas-bezel { background: #070510; border: 0.1875rem solid var(--ui-border); border-radius: 0.625rem; padding: 0.45rem; display: flex; justify-content: center; overflow: auto; }
 .tv-canvas { image-rendering: pixelated; max-width: 100%; height: auto; }
-.tv-transport { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.65rem; padding: 0.5rem 0.65rem; background: #19112f; border: 0.0625rem solid #35275c; border-radius: 0.5rem; }
-.tv-btn { background: #261b47; color: #f8fafc; border: 0.0625rem solid #4c3b7a; border-radius: 0.4375rem; padding: 0.35rem 0.65rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; }
-.tv-btn:hover { border-color: #38bdf8; }
-.tv-btn-gold { background: #422b12; border-color: #ffd24d; color: #ffd24d; }
-.tv-btn-cyan { background: #0e2e42; border-color: #38bdf8; color: #bae6fd; }
+.tv-transport { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.65rem; padding: 0.5rem 0.65rem; background: #19112f; border: 0.0625rem solid var(--ui-border); border-radius: 0.5rem; }
+.tv-btn { background: #261b47; color: #f8fafc; border: 0.0625rem solid var(--ui-border); border-radius: 0.4375rem; padding: 0.35rem 0.65rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; }
+.tv-btn:hover { border-color: var(--ui-border); }
+.tv-btn-gold { background: #422b12; border-color: var(--ui-border); color: #ffd24d; }
+.tv-btn-cyan { background: #0e2e42; border-color: var(--ui-border); color: #bae6fd; }
 .tv-speeds { display: inline-flex; gap: 0.25rem; }
-.tv-speed-btn { background: #1b1334; color: #cbd5e1; border: 0.0625rem solid #3f3066; border-radius: 0.375rem; padding: 0.25rem 0.45rem; cursor: pointer; font-size: 0.72rem; }
-.tv-speed-btn.active { background: #ff6ba9; color: #12091b; border-color: #ff6ba9; font-weight: 700; }
+.tv-speed-btn { background: #1b1334; color: #cbd5e1; border: 0.0625rem solid var(--ui-border); border-radius: 0.375rem; padding: 0.25rem 0.45rem; cursor: pointer; font-size: 0.72rem; }
+.tv-speed-btn.active { background: #ff6ba9; color: #12091b; border-color: var(--ui-border); font-weight: 700; }
 .tv-scrubber { flex: 1; min-width: 6.875rem; accent-color: #38bdf8; }
 .tv-frame-count { font-size: 0.74rem; color: #94a3b8; }
 .tv-sidebar { display: flex; flex-direction: column; gap: 0.75rem; }
-.tv-box { background: #161029; border: 0.0625rem solid #35275c; border-radius: 0.625rem; padding: 0.75rem; }
+.tv-box { background: #161029; border: 0.0625rem solid var(--ui-border); border-radius: 0.625rem; padding: 0.75rem; }
 .tv-box-head { margin: 0 0 0.45rem; font-size: 0.7rem; letter-spacing: 0.08em; color: #38bdf8; }
-.tv-live-call { margin: 0 0 0.6rem; padding: 0.5rem 0.6rem; background: #21163d; border-left: 0.1875rem solid #ffd24d; border-radius: 0.375rem; font-size: 0.82rem; color: #fef08a; }
+.tv-live-call { margin: 0 0 0.6rem; padding: 0.5rem 0.6rem; background: #21163d; border-left: 0.1875rem solid var(--ui-border); border-radius: 0.375rem; font-size: 0.82rem; color: #fef08a; }
 .tv-ticker { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.72rem; color: #cbd5e1; max-height: 10.625rem; overflow-y: auto; }
 .tv-turn-tag { color: #38bdf8; font-weight: 700; margin-right: 0.25rem; }
 .tv-gear-line { margin: 0.25rem 0; font-size: 0.76rem; }
@@ -419,6 +419,6 @@ onUnmounted(() => {
 .rar.common { background: #334155; color: #e2e8f0; }
 .rar.magic { background: #1d4ed8; color: #dbeafe; }
 .rar.legendary { background: #b45309; color: #fef08a; }
-.tv-summary { margin-top: 0.6rem; padding-top: 0.55rem; border-top: 0.0625rem dashed #35275c; font-size: 0.75rem; color: #e2e8f0; }
+.tv-summary { margin-top: 0.6rem; padding-top: 0.55rem; border-top: 0.0625rem dashed var(--ui-border); font-size: 0.75rem; color: #e2e8f0; }
 .tv-summary p { margin: 0.35rem 0 0; color: #94a3b8; }
 </style>

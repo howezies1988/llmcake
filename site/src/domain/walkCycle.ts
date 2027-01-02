@@ -470,10 +470,10 @@ export function handSwing(stride: number, face: number) {
 }
 
 export function handArtCounterFlip(face: number) {
-  return face < 0 ? -1 : 1;
+  void face;
+  return 1;
 }
 
 export function visualHandSide(anchorLeftPct: number, face: number) {
-  void face;
-  return anchorLeftPct;
+  return face < 0 ? 100 - anchorLeftPct : anchorLeftPct;
 }

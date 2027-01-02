@@ -1,4 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
+
+// Workers share builds created during one Playwright run.
+process.env.LLMCAKE_E2E_RUN ||= randomUUID()
 
 // Chromium only. Each test starts llmcake serve on its own temporary home.
 export default defineConfig({

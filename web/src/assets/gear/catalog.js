@@ -1065,7 +1065,8 @@ export function portraitSrc(character, cacheKey) {
   character = canonicalAvatarId(character)
   if (isStaticMode) {
     const base = (import.meta.env && import.meta.env.BASE_URL) ? import.meta.env.BASE_URL : './'
-    const norm = base.endsWith('/') ? base : base + '/'
+    let norm = base.endsWith('/') ? base : base + '/'
+    if (import.meta.env && import.meta.env.VITE_SHARED_HOMEPAGE) norm += 'app/'
     return norm + 'static-assets/avatars/' + encodeURIComponent(character || 'bacondude') + '.png'
   }
   const v = cacheKey || 0
@@ -1371,7 +1372,18 @@ export function handSideForSku(sku) {
   return LEFT_HAND_SKUS[sku] ? 'left' : 'right'
 }
 
-export function overlayStyle(sku, offsets, fit, baseline, face = 1) {
+// These cap drawings point left; the default character direction is right.
+// Flip around the image center so the existing head anchor stays in place.
+function orientOverlayArt(style, sku) {
+  if (!style || !style.transform) return style
+  const canon = canonicalGearId(sku)
+  if ((canon === "baseball-cap" || canon === "rainbow-cap")) {
+    return { ...style, transform: style.transform + " scaleX(-1)", transformOrigin: style.transformOrigin || "50% 50%" }
+  }
+  return style
+}
+
+export function overlayStyle(sku, offsets, fit, baseline) {
   sku = canonicalGearId(sku)
   const row = gearOverlays[sku]
   if (!row) return null
@@ -1384,8 +1396,7 @@ export function overlayStyle(sku, offsets, fit, baseline, face = 1) {
   }
   const stuck = stickFit(fit, baseline)
   const style = fittedOverlayStyle(item, offsets, stuck) || fittedOverlayStyle(item, offsets, baseline) || overlayBox(row.slot, item, offsets, fit, baseline || fit)
-  void face
-  return style
+  return orientOverlayArt(style, sku)
 }
 
 export const gearGlyphs = {
@@ -1624,13 +1635,12 @@ export function overlaysFromManifest(ids, items) {
   }).filter(Boolean)
 }
 
-export function pngOverlayStyle(item, offsets, fit, baseline, face = 1) {
+export function pngOverlayStyle(item, offsets, fit, baseline) {
   if (!item) return {}
   const slot = item.anchor || item.slot
   const stuck = stickFit(fit, baseline)
   const style = fittedOverlayStyle(item, offsets, stuck) || fittedOverlayStyle(item, offsets, baseline) || overlayBox(slot, item, offsets, fit, baseline || fit) || {}
-  void face
-  return style
+  return orientOverlayArt(style, String(item.sku || "")) || {}
 }
 
 for (const [oldId, newId] of Object.entries(GEAR_ALIASES)) {

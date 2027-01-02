@@ -22,6 +22,14 @@ type Props = {
   className?: string;
 };
 
+function portalTargetOf(el: HTMLElement | null): HTMLElement {
+  const root = el?.getRootNode();
+  if (root instanceof ShadowRoot) {
+    return (root.querySelector(".live-avatar-embed") as HTMLElement | null) || document.body;
+  }
+  return document.body;
+}
+
 function normalize(options: Array<ThemedSelectOption | string>): ThemedSelectOption[] {
   return options.map((opt) => (typeof opt === "string" ? { value: opt, label: opt } : opt));
 }
@@ -104,6 +112,8 @@ export function ThemedSelect({ value, options, onChange, id, ariaLabel, testId, 
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: PointerEvent) => {
+      const path = event.composedPath();
+      if ((triggerRef.current && path.includes(triggerRef.current)) || (listRef.current && path.includes(listRef.current))) return;
       const target = event.target as Node;
       if (triggerRef.current?.contains(target) || listRef.current?.contains(target)) return;
       setOpen(false);
@@ -124,7 +134,9 @@ export function ThemedSelect({ value, options, onChange, id, ariaLabel, testId, 
 
   useEffect(() => {
     if (!open || activeIndex < 0) return;
-    const el = document.getElementById(optionId(activeIndex));
+    const root = triggerRef.current?.getRootNode();
+    const scope = root instanceof ShadowRoot ? root : document;
+    const el = scope.getElementById(optionId(activeIndex));
     el?.scrollIntoView({ block: "nearest" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, activeIndex]);
@@ -311,7 +323,7 @@ export function ThemedSelect({ value, options, onChange, id, ariaLabel, testId, 
               })}
               {list.length === 0 ? <li className="px-2 py-1 text-cocoa/60">Nothing to pick yet</li> : null}
             </ul>,
-            document.body,
+            portalTargetOf(triggerRef.current),
           )
         : null}
     </div>

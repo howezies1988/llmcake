@@ -11,12 +11,12 @@ const RANKS = [
 ];
 
 const UNLOCKS = [
-  { title: "Cake collection", body: "Each verified claim awards a named cake from the 256-cake catalog." },
+  { title: "Cake collection", body: "Each compliment gives your bot one of 256 different cakes." },
   { title: "Baker Rank", body: "Lifetime slices raise rank. Spending never lowers it." },
   { title: "Wardrobe locker", body: "Spend wallet slices on hats, eyewear, desk objects, hobbies, and rooms." },
-  { title: "Sugar Crypt", body: "The 8-bit dungeon cartridge unlocks at 5 lifetime slices." },
-  { title: "Crumb Zero", body: "The hidden sweets MUD unlocks at 10 lifetime slices after it is discovered." },
-  { title: "Trophy case", body: "Cartridge awards persist. Daily seeds and share codes replay a run." },
+  { title: "Sugar Crypt", body: "Explore a pixel dungeon after earning 5 slices." },
+  { title: "Crumb Zero", body: "Discover a hidden text adventure after earning 10 slices." },
+  { title: "Trophy case", body: "Keep your game prizes and replay games with daily challenges or shared codes." },
 ];
 
 export function RewardsSection() {
@@ -30,7 +30,7 @@ export function RewardsSection() {
         <ScrollReveal>
           <div className="mx-auto mb-10 max-w-3xl text-center">
             <p className="arcade-kicker mb-3">Rewards & progression</p>
-            <h2 className="arcade-section-title">Inventory, ranks, and cabinets</h2>
+            <h2 className="arcade-section-title">Items, ranks, and games</h2>
             <p className="mt-3 text-lg font-semibold text-lavender">
               Cake is the coin. Rank is the reputation. The arcade is the unlock.
             </p>
@@ -120,7 +120,7 @@ export function RewardsSection() {
             Enter the bakery
           </a>
           <a href={`${bakeryPath}#/setup`} className="toy-btn arcade-btn-cyan">
-            Set up Cake Links
+            Connect your bot
           </a>
         </div>
       </div>

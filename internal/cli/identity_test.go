@@ -39,18 +39,19 @@ func readLedgerBots(t *testing.T, home string) []ledgerBot {
 
 func TestCLIAndLocalHookAttributeHostOutOfTheBox(t *testing.T) {
 	cases := []struct {
-		name string
-		args func(home string) []string
-		in   string
-		env  map[string]string
-		want ledgerBot
+		name   string
+		args   func(home string) []string
+		in     string
+		env    map[string]string
+		want   ledgerBot
+		prefix bool
 	}{
-		{"cli cursor", func(h string) []string { return []string{"--home", h, "claim", "nice work"} }, "", map[string]string{"CURSOR_AGENT": "1"}, ledgerBot{"cursor", "Cursor"}},
-		{"cli claude", func(h string) []string { return []string{"--home", h, "claim", "thank you"} }, "", map[string]string{"CLAUDECODE": "1"}, ledgerBot{"claude-code", "Claude Code"}},
-		{"cli env override", func(h string) []string { return []string{"--home", h, "claim", "great job"} }, "", map[string]string{"CURSOR_AGENT": "1", "LLMCAKE_BOT_NAME": "ReleaseFlow Engineering"}, ledgerBot{"releaseflow-engineering", "ReleaseFlow Engineering"}},
-		{"cli plain terminal", func(h string) []string { return []string{"--home", h, "claim", "awesome"} }, "", nil, ledgerBot{}},
-		{"local hook grok", func(h string) []string { return []string{"--home", h, "hook"} }, `{"hook_event_name":"UserPromptSubmit","prompt":"perfect"}`, map[string]string{"GROK_SESSION_ID": "g"}, ledgerBot{"grok", "Grok"}},
-		{"local hook cursor", func(h string) []string { return []string{"hook", "--home", h} }, `{"hook_event_name":"beforeSubmitPrompt","prompt":"brilliant"}`, nil, ledgerBot{"cursor", "Cursor"}},
+		{"cli cursor", func(h string) []string { return []string{"--home", h, "claim", "nice work"} }, "", map[string]string{"CURSOR_AGENT": "1"}, ledgerBot{"cursor-", ""}, true},
+		{"cli claude", func(h string) []string { return []string{"--home", h, "claim", "thank you"} }, "", map[string]string{"CLAUDECODE": "1"}, ledgerBot{"claude-", ""}, true},
+		{"cli env override", func(h string) []string { return []string{"--home", h, "claim", "great job"} }, "", map[string]string{"CURSOR_AGENT": "1", "LLMCAKE_BOT_NAME": "ReleaseFlow Engineering"}, ledgerBot{"releaseflow-engineering", "ReleaseFlow Engineering"}, false},
+		{"cli plain terminal", func(h string) []string { return []string{"--home", h, "claim", "awesome"} }, "", nil, ledgerBot{}, false},
+		{"local hook grok", func(h string) []string { return []string{"--home", h, "hook"} }, `{"hook_event_name":"UserPromptSubmit","prompt":"perfect"}`, map[string]string{"GROK_SESSION_ID": "g"}, ledgerBot{"grok-", ""}, true},
+		{"local hook cursor", func(h string) []string { return []string{"hook", "--home", h} }, `{"hook_event_name":"beforeSubmitPrompt","prompt":"brilliant"}`, nil, ledgerBot{"cursor-", ""}, true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -67,6 +68,12 @@ func TestCLIAndLocalHookAttributeHostOutOfTheBox(t *testing.T) {
 			recs := readLedgerBots(t, home)
 			if len(recs) != 1 {
 				t.Fatalf("records %d out %q", len(recs), out.String())
+			}
+			if c.prefix {
+				if !strings.HasPrefix(recs[0].BotID, c.want.BotID) || recs[0].BotID == strings.TrimSuffix(c.want.BotID, "-") || recs[0].BotName == "" {
+					t.Fatalf("bot %+v want prefix %s", recs[0], c.want.BotID)
+				}
+				return
 			}
 			if recs[0] != c.want {
 				t.Fatalf("bot %+v want %+v", recs[0], c.want)

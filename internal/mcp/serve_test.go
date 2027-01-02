@@ -71,6 +71,65 @@ func TestToolsListAndClaim(t *testing.T) {
 	}
 }
 
+func TestGuideResource(t *testing.T) {
+	eng := testEngine(t)
+	in := strings.Join([]string{
+		`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}`,
+		`{"jsonrpc":"2.0","id":2,"method":"resources/list"}`,
+		`{"jsonrpc":"2.0","id":3,"method":"resources/read","params":{"uri":"llmcake://guide"}}`,
+	}, "\n") + "\n"
+	var out bytes.Buffer
+	if err := Serve(context.Background(), Options{Engine: eng, Stdin: strings.NewReader(in), Stdout: &out, Version: "test"}); err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
+	if len(lines) != 3 {
+		t.Fatalf("got %d lines:\n%s", len(lines), out.String())
+	}
+	var init struct {
+		Result struct {
+			Capabilities map[string]any `json:"capabilities"`
+			Instructions string         `json:"instructions"`
+		} `json:"result"`
+	}
+	if err := json.Unmarshal([]byte(lines[0]), &init); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := init.Result.Capabilities["resources"]; !ok {
+		t.Fatalf("initialize missing resources capability: %+v", init.Result.Capabilities)
+	}
+	if !strings.Contains(init.Result.Instructions, "get cake") {
+		t.Fatalf("instructions missing get-cake path: %q", init.Result.Instructions)
+	}
+	var listed struct {
+		Result struct {
+			Resources []struct {
+				URI string `json:"uri"`
+			} `json:"resources"`
+		} `json:"result"`
+	}
+	if err := json.Unmarshal([]byte(lines[1]), &listed); err != nil {
+		t.Fatal(err)
+	}
+	if len(listed.Result.Resources) != 2 || listed.Result.Resources[0].URI != "llmcake://guide" || listed.Result.Resources[1].URI != "llmcake://onboard" {
+		t.Fatalf("resources %+v", listed.Result.Resources)
+	}
+	var read struct {
+		Result struct {
+			Contents []struct {
+				URI  string `json:"uri"`
+				Text string `json:"text"`
+			} `json:"contents"`
+		} `json:"result"`
+	}
+	if err := json.Unmarshal([]byte(lines[2]), &read); err != nil {
+		t.Fatal(err)
+	}
+	if len(read.Result.Contents) != 1 || !strings.Contains(read.Result.Contents[0].Text, "llmcake (local bakery)") {
+		t.Fatalf("read %+v", read.Result)
+	}
+}
+
 func TestStdoutIsOnlyJSONRPC(t *testing.T) {
 	eng := testEngine(t)
 	in := `{"jsonrpc":"2.0","id":1,"method":"ping"}` + "\n"
@@ -332,7 +391,7 @@ func TestBrowseShopLimit(t *testing.T) {
 	eng.SetAntiGaming(engine.AntiGamingPolicy{})
 	phrases := []string{"Nice work!", "Awesome job!", "Thank you!", "Great job!", "Well done!", "Thanks a lot!", "You nailed it!"}
 	for _, ph := range phrases {
-		if _, err := eng.Claim(context.Background(), ph); err != nil {
+		if _, err := eng.ClaimAsBot(context.Background(), ph, "shopper", "Shopper"); err != nil {
 			t.Fatalf("claim %q: %v", ph, err)
 		}
 	}
@@ -359,21 +418,21 @@ func TestBrowseShopLimit(t *testing.T) {
 		}
 		return shown, total
 	}
-	shown, total := count(browse(`{}`))
+	shown, total := count(browse(`{"bot_id":"shopper"}`))
 	if total <= 10 || shown != 10 {
 		t.Fatalf("default cap: showing=%d of=%d", shown, total)
 	}
-	if shown, total2 := count(browse(`{"limit":3}`)); shown != 3 || total2 != total {
+	if shown, total2 := count(browse(`{"bot_id":"shopper","limit":3}`)); shown != 3 || total2 != total {
 		t.Fatalf("limit 3: showing=%d of=%d", shown, total2)
 	}
 	wantCap := 50
 	if total < wantCap {
 		wantCap = total
 	}
-	if shown, total2 := count(browse(`{"limit":500}`)); shown != wantCap || total2 != total {
+	if shown, total2 := count(browse(`{"bot_id":"shopper","limit":500}`)); shown != wantCap || total2 != total {
 		t.Fatalf("limit 500: showing=%d of=%d", shown, total2)
 	}
-	if shown, _ := count(browse(`{"limit":0}`)); shown != 10 {
+	if shown, _ := count(browse(`{"bot_id":"shopper","limit":0}`)); shown != 10 {
 		t.Fatalf("limit 0 should default to 10, got %d", shown)
 	}
 }

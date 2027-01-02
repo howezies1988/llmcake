@@ -1,0 +1,10 @@
+# Exact historical findings for verified synthetic test fixtures introduced by PR #40.
+# All three values use sequential numeric/hex placeholders and are used only by tests
+# (mocked web requests and a local test Worker). CI scans full git history.
+# These fingerprints apply only to the listed commit, file, rule, and line.
+f01a9cd1c6c19a02adbd11825f5fba4b7cd85385:registry/test/cake_api.mjs:generic-api-key:17
+c3a2bea8530721b9ce006742ab79b1c708136672:registry/test/cake_api.mjs:generic-api-key:29
+c3a2bea8530721b9ce006742ab79b1c708136672:web/src/adapters/cakeApi.test.js:generic-api-key:57
+f01a9cd1c6c19a02adbd11825f5fba4b7cd85385:web/src/adapters/cakeApi.test.js:generic-api-key:57
+c3a2bea8530721b9ce006742ab79b1c708136672:web/src/adapters/cakeApi.test.js:generic-api-key:131
+f01a9cd1c6c19a02adbd11825f5fba4b7cd85385:web/src/adapters/cakeApi.test.js:generic-api-key:131

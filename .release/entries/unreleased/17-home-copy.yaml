@@ -1,0 +1,16 @@
+type: feature
+component: site
+title: Clearer home page and returning cake mascot
+customerImpact: The home page now explains up front how genuine praise earns your bot cake, Get Started opens setup, and the dancing cake mascot is back with its +1 SLICE badge and quips. The full searchable cake catalog is at the bottom of the Bakery tab.
+author: jonathan
+description: |
+  Updates HeroSection and EconomySection copy and metadata, and links Get Started
+  to app/#/setup. Replaces the full-width banner with Grok Build's animated
+  scene beside the Bakery Rabbit so the headline and calls to action appear
+  in the first viewport. Restores detail chips
+  under the three steps and restores CakeMascot, a keyboard-accessible button that
+  cycles quips and shows a still image when reduced motion is preferred.
+  Restores the v1.1.0 CakeDex and CakeGallery catalogs from Stats to the bottom of the Bakery
+  tab and routes cake and filter links there.
+  Ports Grok Build's compact dropdown menu and shared navigation order, which starts
+  with Bakery and ends with Setup, across the home page, app, fullscreen, 404, and registry.

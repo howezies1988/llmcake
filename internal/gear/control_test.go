@@ -72,3 +72,23 @@ func TestHumanPurchaseRequiresOverrideAndAgentPurchaseRequiresAgentLed(t *testin
 		t.Fatalf("agent buy in human_override: %v", err)
 	}
 }
+
+func TestAskBeforeBuyingMode(t *testing.T) {
+	home := t.TempDir()
+	if NormalizeMode(ModeAskBeforeBuying) != ModeAskBeforeBuying {
+		t.Fatalf("NormalizeMode(ask_before_buying) = %q", NormalizeMode(ModeAskBeforeBuying))
+	}
+	if _, err := SetControlModeForBot(context.Background(), home, DefaultBotID, ModeAskBeforeBuying); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ApplyDecisionForBot(context.Background(), home, DefaultBotID, "baseball-cap", false, DecidedByAgent, func() (int, error) { return 4, nil }, nil); err != ErrAskBeforeBuying {
+		t.Fatalf("agent buy in ask_before_buying: got %v, want ErrAskBeforeBuying", err)
+	}
+	st, err := ApplyDecisionForBot(context.Background(), home, DefaultBotID, "baseball-cap", false, DecidedByHuman, func() (int, error) { return 4, nil }, nil)
+	if err != nil {
+		t.Fatalf("human confirm in ask_before_buying: %v", err)
+	}
+	if len(st.Purchases) != 1 || st.Purchases[0].DecidedBy != DecidedByHuman {
+		t.Fatalf("unexpected purchase: %+v", st.Purchases)
+	}
+}

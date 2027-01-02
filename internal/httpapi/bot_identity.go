@@ -1,8 +1,11 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 
+	"llmcake/internal/botassign"
+	"llmcake/internal/botident"
 	"llmcake/internal/cartridge"
 	"net/http"
 	"strings"
@@ -268,4 +271,40 @@ func (s *Server) botDisplayName(records []ledger.Record, botID, explicit string)
 		}
 	}
 	return resolveBotDisplayName(records, botID, "")
+}
+
+// assignClaimBot remaps generic host identities (Grok, Cursor, default, ...)
+// to this install's unique cake-themed bot. Empty HTTP identity stays empty
+// so the default baker still receives unnamed human Give cake.
+func (s *Server) assignClaimBot(ctx context.Context, id, name string, assignEmpty bool) (string, string) {
+	who := botident.Normalize(id, name)
+	if strings.TrimSpace(id) == "" && strings.TrimSpace(name) == "" {
+		who = botident.Identity{}
+	}
+	got, err := botassign.Resolve(s.backend.Home(), who, botassign.Names(s.backend.Catalog()), s.takenBotIDs(ctx), assignEmpty)
+	if err != nil {
+		return id, name
+	}
+	return got.ID, got.Name
+}
+
+func (s *Server) takenBotIDs(ctx context.Context) []string {
+	list, err := s.backend.List(ctx)
+	if err != nil {
+		return nil
+	}
+	out := make([]string, 0, len(list.Records))
+	seen := map[string]struct{}{}
+	for _, rec := range list.Records {
+		id := strings.TrimSpace(rec.BotID)
+		if id == "" {
+			continue
+		}
+		if _, ok := seen[id]; ok {
+			continue
+		}
+		seen[id] = struct{}{}
+		out = append(out, id)
+	}
+	return out
 }
