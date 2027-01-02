@@ -1,2 +1,2 @@
-Real Cake Pixel-Art Sprite Pack
-40 individual PNG sprites (20 flavor designs, each with a slice and matching whole cake). Transparent backgrounds.
+Cake pile sprites rebuilt from the source pack alpha.
+Kept flavors have a solid cake body. Outline-only or gapped flavors are omitted.

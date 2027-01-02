@@ -7,23 +7,14 @@ export const SLICES_PER_CAKE = 7
 export const PILE_CAP = 3
 export const MAX_PILES = 5
 
+// Flavors whose source alpha is outline-only or has open body gaps stay out.
 export const CAKE_FLAVORS = [
-  'blueberry-cheesecake',
-  'blueberry-vanilla',
   'caramel',
-  'chocolate',
-  'chocolate-fudge',
-  'chocolate-ganache',
-  'chocolate-truffle',
   'coffee-walnut',
   'cookies-and-cream',
   'lemon',
-  'matcha',
-  'mixed-berry',
   'raspberry',
   'raspberry-vanilla',
-  'red-velvet',
-  'red-velvet-berry',
   'strawberry',
   'strawberry-vanilla',
   'vanilla-almond',
