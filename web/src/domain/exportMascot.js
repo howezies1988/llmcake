@@ -90,8 +90,8 @@ export async function exportMascotCard({
     const boxY = 84
     const boxW = 420
     const boxH = 380
-    const srcW = mascotEl.naturalWidth || 439
-    const srcH = mascotEl.naturalHeight || 390
+    const srcW = mascotEl.naturalWidth || 443
+    const srcH = mascotEl.naturalHeight || 394
     const scale = Math.min(boxW / srcW, boxH / srcH)
     const drawW = srcW * scale
     const drawH = srcH * scale

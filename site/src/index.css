@@ -3114,7 +3114,8 @@ ul[role="listbox"] label:has(input:checked) * {
   display: block;
   width: 100%;
   height: auto;
-  image-rendering: pixelated;
+  object-fit: contain;
+  image-rendering: auto;
 }
 
 body.arcade-home .hero-cake-badge {

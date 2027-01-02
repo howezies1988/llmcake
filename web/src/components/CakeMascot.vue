@@ -43,7 +43,7 @@ let motionMedia = null
 
 const mascotSrc = computed(() => {
   const base = import.meta.env.BASE_URL
-  return reduceMotion.value ? `${base}voxel-cake-still.png` : `${base}voxel-cake-bounce.gif`
+  return reduceMotion.value ? `${base}cake-mascot-still.png` : `${base}cake-mascot.gif`
 })
 
 function syncReduceMotion() {
@@ -137,12 +137,12 @@ onBeforeUnmount(() => {
       />
     </div>
     <img
-      alt="Bouncing voxel birthday cake mascot with frosting, a candle, and confetti"
+      alt="Bouncing birthday cake mascot with frosting, a cherry, and a blue bow"
       class="mascot-img"
       draggable="false"
-      height="390"
+      height="394"
       :src="mascotSrc"
-      width="439"
+      width="443"
     >
     <div
       v-if="hasTreat('frosting-refill')"

@@ -104,6 +104,18 @@ test('/ renders the landing pixel mascot with no runtime errors', async ({ page 
   expect(errors).toEqual([])
 })
 
+test('/ clicking the cake mascot shows a quip', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto(`${ctx.origin}/`)
+  const cake = page.getByRole('button', { name: 'Poke the cake mascot for a quip' })
+  await expect(cake).toBeVisible()
+  await expect(cake.locator('img')).toHaveAttribute('src', '/cake-mascot.gif')
+  await expect(page.getByText('Select the cake for a quip.')).toBeVisible()
+  await cake.click()
+  await expect(page.locator('#top').getByRole('status')).toHaveText('Shipped clean, earned cream.')
+  expect(errors).toEqual([])
+})
+
 test('/app/avatar shows the live stage and updates after a claim', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto(ctx.origin + '/app/avatar')
