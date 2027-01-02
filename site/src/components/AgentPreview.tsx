@@ -393,6 +393,7 @@ function AgentPreviewView() {
           {plateSrc ? (
             <img alt="" className="avatar-stage-plate" data-testid="avatar-stage-plate" src={plateSrc} />
           ) : null}
+          {plateSrc ? <StageLighting layer="halos" layout={sceneLayout} pieces={roomPieces} /> : null}
           {plateSrc ? <RoomFurniture pieces={roomPieces} room={sceneRoom} /> : null}
           {stageOpen ? (
             <ArcadeMachines
@@ -402,7 +403,7 @@ function AgentPreviewView() {
               unlockedCount={unlockedCount}
             />
           ) : null}
-          {plateSrc ? <StageLighting layout={sceneLayout} pieces={roomPieces} /> : null}
+          {plateSrc ? <StageLighting layer="scrim" layout={sceneLayout} pieces={roomPieces} /> : null}
           {online ? (
             <CakePiles
               balance={balanceInfo.balance}
