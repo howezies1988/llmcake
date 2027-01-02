@@ -622,6 +622,74 @@ body.stage-fullscreen-open .arcade-nav {
   z-index: 4;
 }
 
+.cake-pile-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.avatar-stage.staged.kitchen .cake-pile-layer,
+.avatar-stage.staged.living-room .cake-pile-layer {
+  z-index: 0;
+}
+
+.cake-pile {
+  position: absolute;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  width: 8%;
+  transform: translateX(calc(-50% + var(--cake-clear, 0px)));
+}
+
+.cake-pile-shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -1%;
+  z-index: 0;
+  height: 7%;
+  border-radius: 50%;
+  background: rgb(31 27 24 / 32%);
+}
+
+.cake-pile img {
+  position: relative;
+  display: block;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  /* Keep the flavor colors. A light warm tint and a small dim are enough
+     to sit with the room; the night scrim darkens staged rooms. */
+  filter: saturate(0.70) brightness(0.88) sepia(0.10) hue-rotate(-8deg) drop-shadow(0.0625rem 0 0 #2e0a0a);
+  transform: translateX(var(--cake-jitter, 0px));
+}
+
+.avatar-stage.plain[data-tod="morning"] .cake-pile img {
+  filter: saturate(0.70) brightness(0.88) sepia(0.10) hue-rotate(-8deg) drop-shadow(0.0625rem 0 0 #2e0a0a);
+}
+
+.avatar-stage.plain[data-tod="evening"] .cake-pile img {
+  filter: saturate(0.68) brightness(0.74) sepia(0.12) hue-rotate(-8deg) drop-shadow(0.0625rem 0 0 #2e0a0a);
+}
+
+.avatar-stage.plain[data-tod="night"] .cake-pile img {
+  filter: saturate(0.66) brightness(0.58) sepia(0.10) hue-rotate(-6deg) drop-shadow(0.0625rem 0 0 #2e0a0a);
+}
+
+.cake-pile-cake {
+  width: 100%;
+}
+
+.cake-pile-slice {
+  width: 65%;
+}
+
+.cake-pile img + img {
+  margin-bottom: -48%;
+}
+
 .avatar-stage-plate {
   position: absolute;
   inset: 0;

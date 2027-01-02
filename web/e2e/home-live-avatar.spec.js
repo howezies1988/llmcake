@@ -449,6 +449,62 @@ test('chosen bot walks on the live canvas on the homepage and in the app', async
   }
 })
 
+test('cake piles follow the wallet and stay off the furniture', async ({ page }) => {
+  await mock(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route((url) => url.origin === API || url.hostname.endsWith('workers.dev'), async (route) => {
+    const req = route.request()
+    const url = new URL(req.url())
+    if (req.method() !== 'GET' || !url.pathname.startsWith('/api/bot/')) return route.fallback()
+    const id = decodeURIComponent(url.pathname.slice('/api/bot/'.length))
+    if (id !== 'cake-bot') return route.fallback()
+    return route.fulfill({
+      status: 200,
+      headers: { 'access-control-allow-origin': '*' },
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        bot_id: 'cake-bot',
+        bot_name: 'Cake Bot',
+        display_name: 'Cake Bot',
+        avatar_config: { character: 'cool-cone', stage: 'kitchen', equipped_items: {} },
+        balance: 9,
+        total_earned: 9,
+        owned_items: [{ item_id: 'room-kitchen', id: 'room-kitchen', name: 'Kitchen', category: 'rooms', slot: 'room', acquired_at: 1 }],
+        placed_items: [{ item_id: 'room-kitchen', id: 'room-kitchen', name: 'Kitchen', category: 'rooms', slot: 'room', acquired_at: 1 }],
+        unplaced_items: [],
+        recent_ledger: [],
+      }),
+    })
+  })
+  await page.addInitScript(() => localStorage.setItem('llmcake.activeBotId', 'cake-bot'))
+  await page.goto(origin + '/app/#/?tab=avatar&bot=cake-bot')
+  const live = page.locator('#bakery-panel-avatar').getByTestId('shared-live-avatar')
+  await expect(live).toHaveAttribute('data-bot-id', 'cake-bot')
+  await expect(live.getByTestId('live-avatar-slices')).toHaveText('9 slices')
+  await expect(live.locator('[data-testid="cake-pile-item"][data-kind="cake"]')).toHaveCount(1)
+  await expect(live.locator('[data-testid="cake-pile-item"][data-kind="slice"]')).toHaveCount(2)
+  const kinds = await live.getByTestId('cake-pile').first().locator('[data-kind]').evaluateAll((els) => els.map((el) => el.getAttribute('data-kind')))
+  expect(kinds).toEqual(['cake', 'slice', 'slice'])
+  const cakeBox = await live.locator('[data-testid="cake-pile-item"][data-kind="cake"]').boundingBox()
+  const sliceBox = await live.locator('[data-testid="cake-pile-item"][data-kind="slice"]').first().boundingBox()
+  expect(cakeBox && sliceBox && sliceBox.width / cakeBox.width).toBeGreaterThan(0.58)
+  expect(cakeBox && sliceBox && sliceBox.width / cakeBox.width).toBeLessThan(0.72)
+  const pile = await live.getByTestId('cake-pile').first().boundingBox()
+  const fridge = live.getByTestId('room-furniture-refrigerator')
+  if (await fridge.count()) {
+    const box = await fridge.boundingBox()
+    const overlap = pile && box && pile.x < box.x + box.width && pile.x + pile.width > box.x && pile.y < box.y + box.height && pile.y + pile.height > box.y
+    expect(overlap).toBe(false)
+  }
+  await page.addInitScript(() => localStorage.setItem('llmcake.activeBotId', 'other-bot'))
+  await page.goto(origin + '/app/#/?tab=avatar&bot=other-bot')
+  const empty = page.locator('#bakery-panel-avatar').getByTestId('shared-live-avatar')
+  await expect(empty).toHaveAttribute('data-bot-id', 'other-bot')
+  await expect(empty.getByTestId('live-avatar-slices')).toHaveText('0 slices')
+  await expect(empty.getByTestId('cake-pile-layer')).toHaveCount(0)
+})
+
 test('chosen bot renders a plain room with lighting, zoom and fullscreen', async ({ page }) => {
   await mock(page)
   await page.setViewportSize({ width: 390, height: 844 })
