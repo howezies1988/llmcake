@@ -139,7 +139,8 @@ test('/app/avatar shows the live stage and updates after a claim', async ({ page
 
   await openBakeryTab(page, 'avatar')
   await expect(live).toHaveAttribute('data-character', next)
-  await expect(live.getByTestId('avatar-stage-plate')).toHaveAttribute('src', /stages\/living_room\.png$/)
+  await expect(live.getByTestId('avatar-stage-plate')).toHaveCount(0)
+  await expect(live.locator('.avatar-stage')).toHaveClass(/plain/)
   await openBakeryTab(page, 'bakery')
   await page.getByTestId('bakery-shop-panel').getByRole('tab', { name: 'Rooms' }).click()
   const kitchen = page.locator('.shop-card').filter({

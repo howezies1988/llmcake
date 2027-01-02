@@ -170,9 +170,15 @@ async function expectPlain(live, glasses = false) {
   const kitchen = id !== 'chatgpt-3kwuyb' && id !== 'new-bot'
   await expect(live).toHaveAttribute('data-stage', kitchen ? 'kitchen' : 'none')
   const plate = live.getByTestId('avatar-stage-plate')
-  await expect(plate).toBeVisible()
-  await expect(plate).toHaveAttribute('src', kitchen ? /stages\/kitchen\.png$/ : /stages\/living_room\.png$/)
-  await expect.poll(() => plate.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0)
+  if (kitchen) {
+    await expect(plate).toBeVisible()
+    await expect(plate).toHaveAttribute('src', /stages\/kitchen\.png$/)
+    await expect.poll(() => plate.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0)
+  } else {
+    await expect(plate).toHaveCount(0)
+    await expect(live.locator('.avatar-stage')).toHaveClass(/plain/)
+    await expect(live.locator('.avatar-stage-plate')).toHaveCount(0)
+  }
   // Furniture that the bot does not own is never added.
   await expect(live.locator('.room-furniture')).toHaveCount(0)
   await expect(live.getByTestId('avatar-outfits_hats-pick')).toHaveAttribute('data-value', 'cowboy-hat')
@@ -446,21 +452,29 @@ test('chosen bot walks on the live canvas on the homepage and in the app', async
 test('chosen bot renders a plain room with lighting, zoom and fullscreen', async ({ page }) => {
   await mock(page)
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.addInitScript(() => localStorage.setItem('llmcake.activeBotId', 'other-bot'))
-  for (const url of [origin + '/', origin + '/app/#/?tab=avatar&bot=other-bot']) {
+  await page.addInitScript(() => localStorage.setItem('llmcake.activeBotId', 'chatgpt-3kwuyb'))
+  for (const url of [origin + '/', origin + '/app/#/?tab=avatar&bot=chatgpt-3kwuyb']) {
     await page.goto('about:blank')
     await page.goto(url)
     const live = page.locator(url === origin + '/' ? '#shop' : '#bakery-panel-avatar').getByTestId('shared-live-avatar')
-    await expect(live).toHaveAttribute('data-bot-id', 'other-bot')
-    const plate = live.getByTestId('avatar-stage-plate')
-    await expect(plate).toBeVisible()
-    await expect(plate).toHaveAttribute('src', /stages\/kitchen\.png$/)
-    await expect.poll(() => plate.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0)
+    await expect(live).toHaveAttribute('data-bot-id', 'chatgpt-3kwuyb')
+    await expect(live).toHaveAttribute('data-stage', 'none')
+    await expect(live.getByTestId('avatar-stage-plate')).toHaveCount(0)
+    await expect(live.locator('.avatar-stage')).toHaveClass(/plain/)
     await expect(live.locator('.room-furniture')).toHaveCount(0)
-    await expect(live.getByTestId('avatar-stage-pick')).toHaveAttribute('data-value', 'room-kitchen')
-    await expect(live.getByTestId('stage-tod-layer')).toBeAttached()
+    await expect(live.locator('.stage-tod-scrim')).toHaveCount(0)
+    await expect(live.getByTestId('avatar-stage-pick')).toHaveAttribute('data-value', 'none')
+    await expect(live.locator('.tod-switcher')).toBeVisible()
     await expect(live.getByTestId('stage-zoom-in')).toBeVisible()
     await expect(live.getByTestId('stage-zoom-out')).toBeVisible()
+    await expect(live.locator('.agent-avatar-shadow')).toBeVisible()
+    const backdrop = await live.locator('.avatar-stage').evaluate((stage) => {
+      const plate = stage.querySelector('.avatar-stage-plate')
+      const image = globalThis.getComputedStyle(stage).backgroundImage
+      return { plate: Boolean(plate), image }
+    })
+    expect(backdrop.plate).toBe(false)
+    expect(backdrop.image).not.toMatch(/stages\/|living_room|kitchen|bedroom|bathroom/)
 
     const label = live.getByText('Live avatar', { exact: true })
     await live.evaluate((el) => el.scrollIntoView({ block: 'start' }))
